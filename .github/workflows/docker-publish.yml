@@ -233,6 +233,9 @@ jobs:
         (github.event_name == 'workflow_dispatch' && inputs.deploy_service != '' && inputs.deploy_tag != '')
       )
     runs-on: ubuntu-latest
+    # The deploy key lives in the GitHub environment of the branch: main gets
+    # the prod key (deploy.sh prod), dev the dev key, other branches none.
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     timeout-minutes: 5
     env:
       # `inputs.deploy_service`/`deploy_tag` only exist on
