@@ -7,6 +7,7 @@
     headingDeg,
     stepSchool,
     type Bounds,
+    type Rect,
     type Predator,
   } from '$lib/anim/fish';
 
@@ -92,16 +93,39 @@
     measureAvoid();
   }
 
+  /** The whole text block, for the shark's and the divers' lanes. */
+  let textBox: Rect | undefined;
+
+  /** The ink of one child of the text block: its text and controls, not the empty line after them. */
+  function inkRect(el: Element): Rect {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }
+
   function measureAvoid() {
     if (!avoid) return;
     const rect = avoid.getBoundingClientRect();
-    // A text block across most of a phone leaves no water beside it: only above and below.
-    const wide = rect.width > bounds.width * 0.7;
+    textBox = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+    // On a phone the text fills the width: the school swims above and below it.
+    if (bounds.width < 768) {
+      bounds.avoid = [
+        { left: -bounds.width, top: rect.top, right: bounds.width * 2, bottom: rect.bottom },
+      ];
+      return;
+    }
+    // On a wide screen the block is as wide as its widest line, so the water beside the name stays open.
+    // One box, not one per line: a fish must never be wedged between two lines.
+    const inks = [...avoid.children]
+      .map(inkRect)
+      .filter((r) => r.right > r.left && r.bottom > r.top);
+    if (!inks.length) return;
     bounds.avoid = [
       {
-        left: wide ? -bounds.width : rect.left,
+        left: Math.min(...inks.map((r) => r.left)),
         top: rect.top,
-        right: wide ? bounds.width * 2 : rect.right,
+        right: Math.max(...inks.map((r) => r.right)),
         bottom: rect.bottom,
       },
     ];
@@ -109,7 +133,7 @@
 
   /** A lane for the shark: below the text block if there is room, else above it. */
   function sharkLane(): number {
-    const text = bounds.avoid?.[0];
+    const text = textBox;
     const floor = bounds.height - 90;
     if (!text || floor - (text.bottom + 60) >= 80) {
       const top = text ? text.bottom + 60 : bounds.height * 0.2;
@@ -227,7 +251,7 @@
         measure();
         visitor.kind = kind;
         visitor.x = -220;
-        const clear = (bounds.avoid?.[0]?.bottom ?? 110) + 40;
+        const clear = (textBox?.bottom ?? 110) + 40;
         visitor.y = Math.min(mouth.y - 40, Math.max(clear, mouth.y - 160 - Math.random() * 140));
         visitor.fade = 1;
         visitor.active = true;
