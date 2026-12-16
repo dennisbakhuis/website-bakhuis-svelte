@@ -200,8 +200,9 @@
   box-sizing: border-box;
 }
 
+/* On the home page --descent-bg is the band under the header: Safari tints its bars from the page background. */
 html {
-  background: var(--color-bg);
+  background: var(--descent-bg, var(--color-bg));
   scrollbar-color: var(--color-border-strong) var(--color-bg);
   accent-color: var(--color-accent);
 }
@@ -216,7 +217,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background: var(--descent-bg, var(--color-bg));
   color: var(--color-text);
   caret-color: var(--color-accent);
   font-family: var(--font-body);

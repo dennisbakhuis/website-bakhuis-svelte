@@ -3,6 +3,7 @@
   import { skills, work, likes, tinkering, cvLink, type WorkLink } from '$lib/site';
   import { goHref } from '$lib/go-targets';
   import { startDescent, type DescentState } from '$lib/anim/descent';
+  import { ZONE_THEME_COLOR } from '$lib/zone';
   import { DivelogProvider } from '@divelog/kit';
   import { formatDate, latestMatches } from '@divelog/kit/core';
   import { DiveTile } from '@divelog/kit/widgets';
@@ -65,15 +66,30 @@
   onMount(() => {
     if (!root) return;
     const html = document.documentElement;
+    // Safari tints its bars with theme-color: follow the band under the header, so the
+    // status bar never stays paper-white over the abyss.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    let lastBg = '';
     const stop = startDescent(root, (s) => {
       descent = s;
       html.style.setProperty('--descent-bg', s.header.bg);
       html.style.setProperty('--descent-ink', s.header.ink);
+      if (meta && s.header.bg !== lastBg) {
+        lastBg = s.header.bg;
+        const token = /var\((--[\w-]+)\)/.exec(s.header.bg)?.[1];
+        const colour = token && getComputedStyle(html).getPropertyValue(token).trim();
+        if (colour) meta.content = colour;
+      }
     });
     return () => {
       stop();
       html.style.removeProperty('--descent-bg');
       html.style.removeProperty('--descent-ink');
+      // After the next page has set its zone on <html>, put back that zone's colour.
+      setTimeout(() => {
+        const zone = html.dataset.zone === 'depth' ? 'depth' : 'surface';
+        if (meta) meta.content = ZONE_THEME_COLOR[zone];
+      });
     };
   });
 </script>
