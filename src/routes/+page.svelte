@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { site, skills, work, likes } from '$lib/site';
+  import { skills, work, likes, tinkering, cvLink, type WorkLink } from '$lib/site';
   import { goHref } from '$lib/go-targets';
   import { startDescent, type DescentState } from '$lib/anim/descent';
-  import { DivelogProvider, reveal } from '@divelog/kit';
+  import { DivelogProvider } from '@divelog/kit';
   import { formatDate, latestMatches } from '@divelog/kit/core';
   import { DiveTile } from '@divelog/kit/widgets';
   import Hero from '$lib/components/home/Hero.svelte';
@@ -12,9 +12,11 @@
   import Fish from '$lib/components/home/Fish.svelte';
   import { divelogConfig, diveTile, urls } from '$lib/divelog-config';
   import { WritingTile } from '@blog/kit/widgets';
-  import { blogConfig } from '$lib/blog-config';
+  import { blogConfig, blogUrls } from '$lib/blog-config';
 
   let { data } = $props();
+
+  const DAY_MS = 86_400_000;
 
   const maxDepth = $derived(data.summary?.max_depth_m ?? 40);
   const lastDiveText = $derived(
@@ -27,24 +29,46 @@
       ? urls.dive(data.timeline.latest.number)
       : null,
   );
+  const surfaceDays = $derived.by(() => {
+    const last = data.summary?.last_dive ? Date.parse(data.summary.last_dive) : NaN;
+    return Number.isNaN(last) ? null : Math.max(0, Math.floor((Date.now() - last) / DAY_MS));
+  });
+  const tinker = likes.find((l) => l.id === 'tinkering');
+  const ordered = [...work.filter((w) => w.featured), ...work.filter((w) => !w.featured)];
+
+  function linkHref(link: WorkLink): string {
+    return 'go' in link ? goHref(link.go, link.from) : link.href;
+  }
+  function isExternal(link: WorkLink): boolean {
+    return 'go' in link || !!link.external;
+  }
+
   let descent = $state<DescentState>({
-    progress: 0,
     scroll: 0,
     depth: 0,
-    background: '#eaf4fb',
-    ink: '#0b2a4a',
+    phase: 'surface',
+    deep: { top: Infinity, bottom: Infinity },
+    header: { bg: 'var(--c-surface-light)', ink: 'var(--c-ink-surface)' },
   });
   let root = $state<HTMLElement>();
+  let heroText = $state<HTMLElement>();
+  const middleZone = $derived<'surface' | 'depth'>(
+    typeof window !== 'undefined' &&
+      descent.deep.top <= window.innerHeight / 2 &&
+      descent.deep.bottom > window.innerHeight / 2
+      ? 'depth'
+      : 'surface',
+  );
 
-  // The header lives outside this page, so the palette also goes on <html>
+  // The header lives outside this page, so the band under it goes on <html>
   // for it to pick up; cleared again when navigating away.
   onMount(() => {
     if (!root) return;
     const html = document.documentElement;
-    const stop = startDescent(root, maxDepth, (s) => {
+    const stop = startDescent(root, (s) => {
       descent = s;
-      html.style.setProperty('--descent-bg', s.background);
-      html.style.setProperty('--descent-ink', s.ink);
+      html.style.setProperty('--descent-bg', s.header.bg);
+      html.style.setProperty('--descent-ink', s.header.ink);
     });
     return () => {
       stop();
@@ -54,119 +78,223 @@
   });
 </script>
 
-<div
-  class="descent"
-  bind:this={root}
-  style="--descent-bg: {descent.background}; --descent-ink: {descent.ink}; --descent-progress: {descent.progress}; --descent-scroll: {descent.scroll}"
->
-  <Bubbles progress={descent.progress} />
-  <Fish progress={descent.progress} scroll={descent.scroll} />
-  <DepthGauge depth={descent.depth} progress={descent.progress} {maxDepth} />
+{#snippet arrow()}
+  <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M3 9 L9 3 M4 3 H9 V8" />
+  </svg>
+{/snippet}
 
-  <Hero />
+{#snippet cue(link: WorkLink)}
+  <a
+    class="cue"
+    href={linkHref(link)}
+    target={isExternal(link) ? '_blank' : undefined}
+    rel={isExternal(link) ? 'noopener' : undefined}
+    data-sveltekit-reload={'go' in link ? true : undefined}
+    >{link.label}{#if isExternal(link)}{@render arrow()}<span class="visually-hidden">
+        (opens in a new tab)</span
+      >{/if}</a
+  >
+{/snippet}
 
-  <section class="section container" id="about" use:reveal>
-    <div class="about-grid">
-      <div data-reveal>
-        <p class="kicker">About</p>
-        <h2>From physics PhD to making data <em>useful</em></h2>
-      </div>
-      <div class="about-body">
-        <p data-reveal>
-          I'm a data scientist and engineer at TenneT, the Dutch–German grid operator, with a PhD in
-          experimental physics from the University of Twente — turbulence, bubbles, and a lot of
-          laser light. That is where the habit of measuring things properly comes from.
-        </p>
-        <p data-reveal>
-          Fifteen-plus years of Python later, I build end-to-end machine-learning systems: the
-          model, the pipeline around it, and the boring parts that make it survive contact with
-          production. Lately that means LLMs, and Rust when Python is too slow.
-        </p>
-        <p data-reveal>
-          I write about it on the <a href="/blog">blog</a>, long articles and short
-          <a href="/blog?kind=til">TIL notes</a> alike, and I spend as much time as I can underwater.
-        </p>
-        <ul class="skills" data-reveal>
-          {#each skills as skill (skill)}
-            <li>{skill}</li>
-          {/each}
-        </ul>
-      </div>
-    </div>
-  </section>
+{#snippet contour(label: string)}
+  <div class="contour" aria-hidden="true"><span class="num">{label}</span></div>
+{/snippet}
 
-  <section class="section container" id="likes" use:reveal={{ stagger: 90 }}>
-    <p class="kicker" data-reveal>Things I like</p>
-    <h2 data-reveal>The bit that isn't on LinkedIn</h2>
-    <div class="bento">
-      <div class="bento-item bento-dive" data-reveal>
-        <DivelogProvider config={divelogConfig} skipLink={false}>
-          <DiveTile
-            summary={data.summary}
-            timeline={data.timeline}
-            title={diveTile.title}
-            blurb={diveTile.blurb}
-          />
-        </DivelogProvider>
-      </div>
-      <div class="bento-item" data-reveal>
-        <WritingTile posts={data.writing} config={blogConfig} />
-      </div>
-      {#each likes.filter((l) => l.id !== 'diving' && l.id !== 'writing') as like (like.id)}
-        <a class="bento-item bento-link" href={like.href ?? '#'} data-reveal>
-          <span class="bento-title">{like.title}</span>
-          <span class="bento-blurb">{like.blurb}</span>
-        </a>
-      {/each}
-    </div>
-  </section>
+<div class="descent" bind:this={root}>
+  <Bubbles depth={descent.depth} {maxDepth} zone={middleZone} />
+  <Fish scroll={descent.scroll} deep={descent.deep} avoid={heroText} />
+  <DepthGauge depth={descent.depth} phase={descent.phase} {maxDepth} deep={descent.deep} />
 
-  <section class="section container" id="work" use:reveal={{ stagger: 90 }}>
-    <p class="kicker" data-reveal>Work</p>
-    <h2 data-reveal>Selected things I've built</h2>
-    <div class="work-grid">
-      {#each work as item (item.title)}
-        <article class="card work-card" data-reveal>
-          <p class="work-year num">{item.year}</p>
-          <h3>
-            {#if item.href}
-              <a href={item.href} target="_blank" rel="noopener">{item.title}</a>
-            {:else}
-              {item.title}
-            {/if}
-          </h3>
-          <p class="work-desc">{item.description}</p>
-          <p class="work-tags">
-            {#each item.tags as tag (tag)}
-              <span class="tag">{tag}</span>
+  <Hero bind:textBlock={heroText} />
+
+  <section
+    class="band section"
+    id="about"
+    data-band="shallow"
+    data-zone="depth"
+    data-contour="in"
+    data-depth="20"
+    data-phase="descending"
+  >
+    <div class="container">
+      {@render contour('20 m')}
+      <div class="about-grid">
+        <h2>From physics PhD to making data useful</h2>
+        <div class="about-body">
+          <p>
+            I'm a data scientist and engineer at TenneT, the Dutch–German grid operator, with a PhD
+            in experimental physics from the University of Twente: turbulence, bubbles and a lot of
+            laser light. That is where the habit of measuring things properly comes from.
+          </p>
+          <p>
+            Fifteen-plus years of Python later, I build end-to-end machine-learning systems: the
+            model, the pipeline around it, and the boring parts that make it survive contact with
+            production. Lately that means LLMs, and Rust when Python is too slow.
+          </p>
+          <p>
+            I write it down under <a href={blogUrls.list()}>Writing</a>, in longer articles and
+            short <a href={blogUrls.list({ kind: 'til' })}>TIL</a> notes, and I spend as much time as
+            I can underwater.
+          </p>
+          <p class="skills">
+            <span class="visually-hidden">Skills:</span>
+            {#each skills as skill (skill)}
+              <span class="tag">{skill}</span>
             {/each}
           </p>
-        </article>
-      {/each}
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section container surface-interval" id="contact" use:reveal>
-    <div class="interval-card" data-reveal>
-      <p class="kicker">Surface interval</p>
-      <h2>Get in touch</h2>
+  <section
+    class="band section"
+    id="likes"
+    data-band="mid"
+    data-zone="depth"
+    data-depth="30"
+    data-phase="descending"
+  >
+    <div class="container">
+      {@render contour('30 m')}
+      <h2>The bit that isn't on LinkedIn</h2>
+      <div class="bento">
+        <div class="tile tile-dive">
+          <DivelogProvider config={divelogConfig} skipLink={false}>
+            <DiveTile
+              summary={data.summary}
+              timeline={data.timeline}
+              title={diveTile.title}
+              blurb={diveTile.blurb}
+            />
+          </DivelogProvider>
+        </div>
+        <div class="tile">
+          <WritingTile posts={data.writing} config={blogConfig} />
+        </div>
+        {#if tinker}
+          <div class="tile tile-tinker">
+            <h3 class="tile-title">{tinker.title}</h3>
+            <dl class="tinker">
+              {#each tinkering as item (item.title)}
+                <div>
+                  <dt>{item.title}</dt>
+                  <dd>
+                    {item.text}
+                    {#if item.link}{@render cue(item.link)}{/if}
+                  </dd>
+                </div>
+              {/each}
+            </dl>
+          </div>
+        {/if}
+      </div>
+    </div>
+  </section>
+
+  <div
+    class="band strip"
+    data-band="deep"
+    data-zone="depth"
+    data-depth="40"
+    data-phase="descending"
+    aria-hidden="true"
+  >
+    <div class="container">{@render contour('40 m')}</div>
+  </div>
+
+  <section class="band section work" id="work" data-band="abyss" data-zone="depth">
+    <div class="container">
+      <i class="mark" style="top: 30%" data-depth={maxDepth} data-phase="bottom"></i>
+      <i class="mark" style="top: 70%" data-depth={maxDepth} data-phase="ascending"></i>
+      <div class="work-head">
+        <h2>Selected things I've built</h2>
+        <p class="deepest">Deepest sounding <span class="num">{maxDepth.toFixed(1)} m</span></p>
+      </div>
+      <div class="work-grid">
+        {#each ordered as item (item.title)}
+          <article class="card work-card" class:featured={item.featured}>
+            <p class="work-year num">{item.year}</p>
+            <h3>{item.title}</h3>
+            <p class="work-desc">{item.description}</p>
+            <p class="work-tags">
+              {#each item.tags as tag (tag)}
+                <span class="tag">{tag}</span>
+              {/each}
+            </p>
+            <p class="work-links">
+              {#each item.links as link (link.label)}
+                {@render cue(link)}
+              {/each}
+            </p>
+          </article>
+        {/each}
+      </div>
+      <p class="cv">
+        <a
+          class="btn btn-ghost"
+          href={linkHref(cvLink)}
+          target="_blank"
+          rel="noopener"
+          data-sveltekit-reload>{cvLink.label}{@render arrow()}</a
+        >
+      </p>
+    </div>
+  </section>
+
+  <div class="rise" aria-hidden="true">
+    <div class="band rung" data-band="deep" data-zone="depth">
+      <div class="container">{@render contour('20 m')}</div>
+      <i class="mark" style="top: 50%" data-depth="20" data-phase="ascending"></i>
+    </div>
+    <div class="band rung" data-band="mid" data-zone="depth">
+      <div class="container">{@render contour('10 m')}</div>
+      <i class="mark" style="top: 50%" data-depth="10" data-phase="ascending"></i>
+    </div>
+    <div class="band rung stop" data-band="shallow" data-zone="depth">
+      <div class="container">{@render contour('5 m · safety stop')}</div>
+      <i class="mark" style="top: 0" data-depth="5" data-phase="safety stop"></i>
+      <i class="mark" style="top: 100%" data-depth="5" data-phase="ascending"></i>
+    </div>
+    <div class="band rung" data-band="shoal-2" data-zone="surface" data-contour="out">
+      <div class="container">{@render contour('2 m')}</div>
+      <i class="mark" style="top: 50%" data-depth="2" data-phase="ascending"></i>
+    </div>
+  </div>
+
+  <section
+    class="band section surface-interval"
+    id="contact"
+    data-band="surface-light"
+    data-zone="surface"
+    data-depth="0"
+    data-phase="surfaced"
+  >
+    <div class="container">
+      <h2>Surface interval</h2>
       <p class="interval-text">
-        Interesting problem, a talk, a dive trip? {site.availability.toLowerCase()} — the fastest way
-        is e-mail.
+        Interesting problem, a talk, a dive trip? I'm open to interesting projects, and the contact
+        form reaches my inbox directly.
       </p>
       <div class="cta-row">
-        <a class="btn btn-warm" href="/contact">Send a message</a>
+        <a class="btn btn-solid" href="/contact">Send a message</a>
         <a class="btn btn-ghost" href={goHref('linkedin', 'home-cta')} data-sveltekit-reload
           >LinkedIn</a
         >
       </div>
       {#if data.summary?.last_dive}
-        <p class="last-dive num">
-          Last dive:
+        <p class="last-dive">
+          Last dive
           {#if lastDiveHref}
-            <a href={lastDiveHref}>{lastDiveText}</a>
+            <a class="num" href={lastDiveHref}>{lastDiveText}</a>.
           {:else}
-            {lastDiveText}
+            <span class="num">{lastDiveText}</span>.
+          {/if}
+          {#if surfaceDays !== null}
+            Surface interval so far: <span class="num"
+              >{surfaceDays} {surfaceDays === 1 ? 'day' : 'days'}</span
+            >.
           {/if}
         </p>
       {/if}
@@ -177,27 +305,100 @@
 <style>
   .descent {
     position: relative;
-    background: var(--descent-bg);
-    color: var(--descent-ink);
-    transition: background-color 0.1s linear;
-    overflow: clip;
+    --gauge-clear: 150px;
   }
-  .descent :global(a) {
-    color: inherit;
+  /* Keep content out from under the fixed gauge on the right. */
+  .descent :global(.container) {
+    padding-right: max(
+      var(--space-page-x),
+      calc(var(--gauge-clear) - max(0px, (100vw - var(--container-max)) / 2))
+    );
   }
-  .section {
+
+  .band {
+    color: var(--color-text);
+  }
+  .band > :global(.container) {
     position: relative;
-    padding-top: var(--space-section);
+    z-index: 2;
+  }
+  .band[data-band='surface-light'] {
+    background-color: var(--c-surface-light);
+  }
+  .band[data-band='shoal-2'] {
+    background-color: var(--c-shoal-2);
+  }
+  .band[data-band='shallow'] {
+    background-color: var(--c-shallow);
+  }
+  .band[data-band='mid'] {
+    background-color: var(--c-mid);
+  }
+  .band[data-band='deep'] {
+    background-color: var(--c-deep);
+  }
+  .band[data-band='abyss'] {
+    background-color: var(--c-abyss);
+  }
+
+  .section {
+    padding-top: clamp(56px, 7vw, 96px);
     padding-bottom: var(--space-section);
   }
   .section h2 {
-    font-size: clamp(30px, 4.5vw, 46px);
-    max-width: 22ch;
+    margin: 0 0 0.5em;
+    font-size: clamp(36px, 4.6vw, 56px);
+    font-weight: 700;
+    font-stretch: var(--head-wdth);
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    max-width: 18ch;
+    text-wrap: balance;
   }
-  .section h2 em {
-    font-style: normal;
-    color: var(--color-warm);
+  .section p {
+    text-wrap: pretty;
   }
+
+  .contour {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+    font-size: var(--text-label);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  .contour::after {
+    content: '';
+    flex: 1;
+    height: var(--rule-hair);
+    background: currentColor;
+    opacity: 0.45;
+  }
+  .strip .contour,
+  .rung .contour {
+    margin: 0;
+    height: 100%;
+  }
+  .strip,
+  .rung {
+    position: relative;
+    height: 48px;
+  }
+  .strip > .container,
+  .rung > .container {
+    height: 100%;
+  }
+  .rung.stop {
+    height: 96px;
+  }
+  .mark {
+    position: absolute;
+    left: 0;
+    width: 0;
+    height: 0;
+  }
+
   .about-grid {
     display: grid;
     gap: 40px;
@@ -205,150 +406,212 @@
     align-items: start;
   }
   .about-body {
-    font-size: 1.12rem;
-    line-height: 1.7;
-    max-width: 60ch;
+    font-size: 18px;
+    line-height: 1.65;
+    max-width: 62ch;
   }
   .skills {
-    list-style: none;
-    padding: 0;
-    margin: 20px 0 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-  }
-  .skills li {
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    font-family: var(--font-mono);
-    font-size: 12.5px;
+    gap: 4px 6px;
+    margin: 24px 0 0;
   }
 
   .bento {
-    margin-top: 28px;
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .bento-item {
+  .tile {
     grid-column: span 2;
     min-height: 200px;
-    border-radius: var(--radius-lg);
-    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    padding: 22px;
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
-    text-decoration: none;
-    transition:
-      transform 0.2s ease,
-      border-color 0.2s ease;
+    background: var(--color-bg-elevated);
+    border: var(--rule-hair) solid var(--color-border-strong);
+    border-radius: var(--radius);
   }
-  .bento-dive {
+  .tile-dive {
     grid-column: span 4;
     grid-row: span 2;
   }
-  .bento-link:hover {
-    transform: translateY(-2px);
-    border-color: var(--color-accent);
+  .tile-title {
+    margin: 0 0 12px;
+    font-size: 22px;
   }
-  .bento-title {
-    font-family: var(--font-display);
-    font-size: 20px;
+  .tinker {
+    margin: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .tinker dt {
     font-weight: 600;
-    margin-bottom: 8px;
+    font-size: var(--text-sm);
   }
-  .bento-blurb {
-    opacity: 0.8;
-    font-size: 15px;
+  .tinker dd {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
     line-height: 1.5;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+  .tinker .cue {
+    margin-left: 4px;
   }
 
+  .work {
+    position: relative;
+  }
+  .work-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 32px;
+  }
+  .deepest {
+    margin: 0 0 1.5em;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .deepest .num {
+    color: var(--color-text);
+    font-size: 1.1em;
+  }
   .work-grid {
-    margin-top: 28px;
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .work-card {
-    padding: 24px;
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: color-mix(in srgb, currentColor 16%, transparent);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 24px;
+  }
+  .work-card.featured {
+    grid-column: span 2;
   }
   .work-card h3 {
-    font-size: 20px;
-    margin: 6px 0 10px;
-  }
-  .work-card h3 a {
-    text-decoration: none;
-  }
-  .work-card h3 a:hover {
-    color: var(--color-accent);
+    margin: 4px 0 10px;
+    font-size: var(--text-h3);
   }
   .work-year {
-    font-size: 12.5px;
-    opacity: 0.7;
     margin: 0;
+    font-size: var(--text-label);
+    color: var(--color-text-muted);
   }
   .work-desc {
-    opacity: 0.85;
-    font-size: 15px;
+    margin: 0 0 14px;
+    font-size: var(--text-sm);
     line-height: 1.6;
+    color: var(--color-text-muted);
+    max-width: 62ch;
   }
   .work-tags {
     display: flex;
-    gap: 6px;
     flex-wrap: wrap;
-    margin: 0;
+    gap: 2px 6px;
+    margin: 0 0 18px;
   }
-  .work-card .tag {
-    color: inherit;
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    border-color: color-mix(in srgb, currentColor 20%, transparent);
+  .work-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: auto 0 0;
+  }
+  .cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-hair);
+    text-underline-offset: 3px;
+  }
+  .cue:hover {
+    color: var(--color-link-hover);
+    text-decoration-thickness: var(--rule-mark);
+  }
+  .arrow {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .cv {
+    margin: 28px 0 0;
   }
 
   .surface-interval {
-    padding-bottom: calc(var(--space-section) + 40px);
+    padding-top: var(--space-section);
+    padding-bottom: calc(var(--space-section) + 24px);
   }
-  .interval-card {
-    max-width: 640px;
+  .surface-interval h2 {
+    font-size: clamp(40px, 5.4vw, 68px);
+    line-height: 1;
   }
   .interval-text {
-    font-size: 1.12rem;
-    opacity: 0.85;
-    max-width: 50ch;
+    max-width: 48ch;
+    font-size: var(--text-lede);
+    line-height: 1.4;
+    color: var(--color-text-muted);
   }
   .cta-row {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
-    margin: 24px 0;
+    gap: 12px;
+    margin: 28px 0;
   }
   .last-dive {
-    font-size: 13px;
-    opacity: 0.6;
-  }
-  .last-dive a {
-    color: inherit;
-    text-underline-offset: 3px;
-  }
-  .last-dive a:hover {
-    color: var(--color-accent);
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
   }
 
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1023px) {
+    .descent {
+      --gauge-clear: 28px;
+    }
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (max-width: 880px) {
     .about-grid {
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 8px;
     }
     .bento {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .bento-item,
-    .bento-dive {
+    .tile,
+    .tile-dive {
       grid-column: span 2;
       grid-row: auto;
+    }
+  }
+  @media (max-width: 620px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+    .work-card.featured {
+      grid-column: auto;
     }
   }
 </style>

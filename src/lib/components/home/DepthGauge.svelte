@@ -1,120 +1,235 @@
+<!--
+  @component
+  The depth gauge: a chart neatline graduated in metres down the right edge, with a
+  magenta needle that follows the page's dive profile. It is drawn twice, once in
+  chart ink and once in depth ink, and each face is clipped to the part of the screen
+  over its own bands, so the ink switches in one step exactly at the contour.
+-->
 <script lang="ts">
-  let { depth, progress, maxDepth }: { depth: number; progress: number; maxDepth: number } =
-    $props();
+  import { onMount } from 'svelte';
+  import type { Phase } from '$lib/anim/descent';
 
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
-  const label = $derived(progress < 0.02 ? 'surface' : progress > 0.97 ? 'bottom' : 'descending');
+  let {
+    depth,
+    phase,
+    maxDepth,
+    deep,
+  }: {
+    depth: number;
+    phase: Phase;
+    maxDepth: number;
+    /** The stretch printed in depth ink, in viewport pixels. */
+    deep: { top: number; bottom: number };
+  } = $props();
+
+  const SEGMENT_M = 2;
+  const OVERHANG = 24;
+
+  const scale = $derived(Math.max(10, maxDepth));
+  const ticks = $derived([0, 10, 20, 30, 40, 50, 60].filter((t) => t <= scale));
+  const segments = $derived(
+    Array.from({ length: Math.ceil(scale / SEGMENT_M) }, (_, i) => i).filter((i) => i % 2 === 0),
+  );
+  const needle = $derived(Math.max(0, Math.min(1, depth / scale)));
+
+  let gauge = $state<HTMLElement>();
+  let box = $state({ top: 0, height: 0 });
+
+  function measure() {
+    if (!gauge) return;
+    const rect = gauge.getBoundingClientRect();
+    box = { top: rect.top, height: rect.height };
+  }
+
+  onMount(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  });
+
+  const hole = $derived.by(() => {
+    const lo = -OVERHANG;
+    const hi = box.height + OVERHANG;
+    const top = Math.max(lo, Math.min(hi, deep.top - box.top));
+    const bottom = Math.max(top, Math.min(hi, deep.bottom - box.top));
+    return { top, bottom, hi };
+  });
+  const measured = $derived(box.height > 0);
+  const depthClip = $derived(
+    measured
+      ? `inset(${hole.top}px -${OVERHANG}px ${box.height - hole.bottom}px -${OVERHANG * 4}px)`
+      : 'inset(50%)',
+  );
+  const surfaceClip = $derived.by(() => {
+    if (!measured) return 'none';
+    const l = `-${OVERHANG * 4}px`;
+    const r = `calc(100% + ${OVERHANG}px)`;
+    const t = `-${OVERHANG}px`;
+    const b = `calc(100% + ${OVERHANG}px)`;
+    return `polygon(evenodd, ${l} ${t}, ${r} ${t}, ${r} ${b}, ${l} ${b}, ${l} ${t}, ${l} ${hole.top}px, ${r} ${hole.top}px, ${r} ${hole.bottom}px, ${l} ${hole.bottom}px, ${l} ${hole.top}px)`;
+  });
 </script>
 
-<aside class="gauge" aria-label="Depth gauge: {depth} metres" style="--p: {progress}">
-  <div class="rail">
-    {#each ticks as t (t)}
-      <span class="tick" style="top: {t * 100}%">
-        <span class="tick-label num">{Math.round(t * maxDepth)}</span>
-      </span>
-    {/each}
-    <span class="marker"></span>
-  </div>
-  <div class="readout">
-    <span class="depth num">{depth.toFixed(1)}<small> m</small></span>
-    <span class="state">{label}</span>
-  </div>
+<aside
+  class="gauge"
+  class:surfaced={phase === 'surfaced'}
+  aria-label="Depth gauge: {depth.toFixed(1)} metres, {phase}"
+  bind:this={gauge}
+>
+  {#each ['surface', 'depth'] as zone (zone)}
+    <div
+      class="face"
+      class:overlay={zone === 'depth'}
+      data-zone={zone}
+      aria-hidden="true"
+      style:clip-path={zone === 'depth' ? depthClip : surfaceClip}
+    >
+      <div class="rail">
+        {#each segments as i (i)}
+          <span
+            class="seg"
+            style:top="{((i * SEGMENT_M) / scale) * 100}%"
+            style:height="{(Math.min(SEGMENT_M, scale - i * SEGMENT_M) / scale) * 100}%"
+          ></span>
+        {/each}
+        {#each ticks as t (t)}
+          <span class="tick" style:top="{(t / scale) * 100}%"><span class="num">{t}</span></span>
+        {/each}
+        <span class="needle" style:top="{needle * 100}%"></span>
+      </div>
+      <div class="readout">
+        <span class="reading num">{depth.toFixed(1)}<small> m</small></span>
+        <span class="phase">{phase}</span>
+      </div>
+    </div>
+  {/each}
 </aside>
 
 <style>
   .gauge {
     position: fixed;
-    right: clamp(10px, 2vw, 28px);
-    top: 50%;
-    transform: translateY(-50%);
     z-index: 15;
+    right: clamp(14px, 2.4vw, 36px);
+    top: 50%;
+    height: min(46vh, 380px);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .face {
     display: flex;
     gap: 14px;
-    align-items: stretch;
-    height: 42vh;
-    color: var(--descent-ink, var(--color-text));
-    pointer-events: none;
-    opacity: 0.85;
+    height: 100%;
+    color: var(--color-text);
+  }
+  .face.overlay {
+    position: absolute;
+    inset: 0;
   }
   .rail {
     position: relative;
-    width: 2px;
-    background: color-mix(in srgb, currentColor 25%, transparent);
-    border-radius: 2px;
+    flex: none;
+    width: 10px;
+    box-sizing: border-box;
+    border: var(--rule-ink) solid var(--color-text);
+    background: var(--color-bg-elevated);
+  }
+  .seg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--color-text);
   }
   .tick {
     position: absolute;
-    left: -5px;
-    width: 12px;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
+    right: 100%;
+    width: 6px;
+    height: var(--rule-hair);
+    background: var(--color-text);
   }
-  .tick-label {
+  .tick .num {
     position: absolute;
-    right: 18px;
-    top: -8px;
-    font-size: 10px;
-    opacity: 0.7;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--text-micro);
+    line-height: 1;
+    color: var(--color-text-muted);
   }
-  .marker {
+  .needle {
     position: absolute;
-    left: -5px;
-    top: calc(var(--p) * 100%);
-    width: 12px;
-    height: 12px;
-    margin-top: -6px;
-    border-radius: 50%;
-    background: var(--color-warm);
-    box-shadow: 0 0 0 4px var(--color-warm-soft);
-    transition: top 0.08s linear;
+    left: -13px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 7px 0 7px 10px;
+    border-color: transparent transparent transparent var(--color-accent2);
+    transform: translateY(-50%);
   }
   .readout {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 2px;
     min-width: 64px;
   }
-  .depth {
-    font-size: 22px;
-    font-weight: 500;
-    line-height: 1;
+  .reading {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.1;
   }
-  .depth small {
-    font-size: 12px;
-    opacity: 0.7;
+  .reading small {
+    font-size: var(--text-label);
   }
-  .state {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    opacity: 0.6;
+  .phase {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-stretch: var(--sounding-wdth);
+    font-size: var(--text-micro);
+    color: var(--color-text-muted);
+    white-space: nowrap;
   }
-  @media (max-width: 720px) {
+
+  @media (max-width: 1023px) {
     .gauge {
-      top: auto;
-      bottom: 14px;
-      right: 14px;
+      right: 8px;
+      top: calc(var(--header-h) + 56px);
+      height: min(46vh, 380px);
       transform: none;
-      height: auto;
+      transition: opacity 0.2s ease;
     }
-    .rail {
-      display: none;
+    .gauge.surfaced {
+      opacity: 0;
+      visibility: hidden;
     }
-    .readout {
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--descent-bg, #071426) 80%, transparent);
-      backdrop-filter: blur(8px);
-      border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-      flex-direction: row;
-      align-items: baseline;
+    .face {
+      flex-direction: column-reverse;
+      align-items: center;
       gap: 8px;
     }
-    .depth {
-      font-size: 16px;
+    .rail {
+      flex: 1;
+      width: 6px;
+      border-width: var(--rule-hair);
+    }
+    .tick {
+      display: none;
+    }
+    .needle {
+      left: -9px;
+      border-width: 5px 0 5px 7px;
+    }
+    .readout {
+      min-width: 0;
+      writing-mode: vertical-rl;
+    }
+    .reading {
+      font-size: var(--text-label);
+      font-weight: 600;
+    }
+    .reading small {
+      font-size: var(--text-micro);
+    }
+    .phase {
+      display: none;
     }
   }
 </style>

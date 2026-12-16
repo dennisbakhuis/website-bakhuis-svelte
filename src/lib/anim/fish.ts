@@ -26,7 +26,10 @@ export type Predator = {
   strength?: number;
 };
 
-export type Bounds = { width: number; height: number };
+export type Rect = { left: number; top: number; right: number; bottom: number };
+
+/** The water the school swims in, with blocks it keeps clear of (the hero text). */
+export type Bounds = { width: number; height: number; avoid?: Rect[] };
 
 export const FISH_RULES = {
   neighbourhood: 140,
@@ -43,6 +46,8 @@ export const FISH_RULES = {
   panicSpeed: 2.6,
   panicDecay: 0.8,
   turnRate: 3.2,
+  avoidMargin: 48,
+  avoid: 4,
 };
 
 /** Small deterministic PRNG so schools are reproducible in tests. */
@@ -99,6 +104,28 @@ export function fleeVector(fish: Fish, predator: Predator, rules = FISH_RULES): 
   return { x: (dx / d) * strength, y: (dy / d) * strength };
 }
 
+/**
+ * Steering out of a block the school keeps clear of: towards the nearest edge,
+ * strongest inside the block and fading over `avoidMargin` around it.
+ */
+export function avoidVector(fish: Fish, rect: Rect, rules = FISH_RULES): Vec {
+  const m = rules.avoidMargin;
+  const { x, y } = fish.pos;
+  if (x < rect.left - m || x > rect.right + m || y < rect.top - m || y > rect.bottom + m) {
+    return { x: 0, y: 0 };
+  }
+  const exits = [
+    { d: x - (rect.left - m), v: { x: -1, y: 0 } },
+    { d: rect.right + m - x, v: { x: 1, y: 0 } },
+    { d: y - (rect.top - m), v: { x: 0, y: -1 } },
+    { d: rect.bottom + m - y, v: { x: 0, y: 1 } },
+  ];
+  const nearest = exits.reduce((a, b) => (b.d < a.d ? b : a));
+  const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  const strength = rules.avoid * (inside ? 1 : 1 - Math.min(1, nearest.d / m) * 0.5);
+  return { x: nearest.v.x * strength, y: nearest.v.y * strength };
+}
+
 /** Advance the school by `dt` seconds. Mutates the fish in place. */
 export function stepSchool(
   school: Fish[],
@@ -148,6 +175,11 @@ export function stepSchool(
     if (fish.pos.x > bounds.width - m) force.x -= ((fish.pos.x - bounds.width + m) / m) * edge;
     if (fish.pos.y < top) force.y += ((top - fish.pos.y) / top) * edge;
     if (fish.pos.y > bounds.height - m) force.y -= ((fish.pos.y - bounds.height + m) / m) * edge;
+
+    for (const rect of bounds.avoid ?? []) {
+      const out = avoidVector(fish, rect, rules);
+      force = { x: force.x + out.x, y: force.y + out.y };
+    }
 
     for (const predator of predators) {
       const flee = fleeVector(fish, predator, rules);

@@ -2,7 +2,16 @@
   import { onMount } from 'svelte';
   import { reducedMotion } from '@divelog/kit';
 
-  let { progress }: { progress: number } = $props();
+  let {
+    depth,
+    maxDepth,
+    zone,
+  }: {
+    depth: number;
+    maxDepth: number;
+    /** The zone of the band in the middle of the screen: bubbles take its ink. */
+    zone: 'surface' | 'depth';
+  } = $props();
 
   const COUNT = 14;
   const bubbles = Array.from({ length: COUNT }, (_, i) => ({
@@ -14,8 +23,8 @@
 
   let layer = $state<HTMLElement>();
 
-  // Fewer bubbles the deeper the visitor scrolls: they are a surface thing.
-  const visible = $derived(Math.max(0, Math.round(COUNT * (1 - progress * 1.3))));
+  // Fewer bubbles the deeper the visitor is: they are a surface thing.
+  const visible = $derived(Math.max(2, Math.round(COUNT * (1 - depth / Math.max(1, maxDepth)))));
 
   onMount(() => {
     if (reducedMotion() || !layer) return;
@@ -41,7 +50,7 @@
   });
 </script>
 
-<div class="bubbles" bind:this={layer} aria-hidden="true">
+<div class="bubbles" class:deep={zone === 'depth'} bind:this={layer} aria-hidden="true">
   {#each bubbles as b (b.id)}
     <span
       class="bubble"
@@ -56,25 +65,20 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     overflow: hidden;
   }
   .bubble {
     position: absolute;
     top: 0;
     border-radius: 50%;
-    border: 1.5px solid color-mix(in srgb, var(--descent-ink, #fff) 70%, transparent);
-    background:
-      radial-gradient(
-        circle at 35% 35%,
-        color-mix(in srgb, #fff 70%, transparent) 0,
-        transparent 45%
-      ),
-      color-mix(in srgb, var(--descent-ink, #fff) 14%, transparent);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--descent-ink, #fff) 18%, transparent);
+    border: var(--rule-hair) solid color-mix(in srgb, var(--c-ink-surface) 55%, transparent);
     opacity: 0;
     transform: translateY(110vh);
     transition: visibility 0.3s;
+  }
+  .deep .bubble {
+    border-color: color-mix(in srgb, var(--c-ink-depth) 70%, transparent);
   }
   .bubble.hidden {
     visibility: hidden;
