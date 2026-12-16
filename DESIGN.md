@@ -357,7 +357,7 @@ Chart paper: 2px radii everywhere (`--radius-sm`, `--radius`, `--radius-lg` all 
 
 ### Buttons
 
-Plain chart blocks. `.btn` 44px high, 0 20px padding, 2px radius, Archivo 600 at wdth 108, 16px. **Primary** (`.btn-solid`): `button-bg` with `button-text`, hover `button-hover`; one primary style site-wide (`.btn-warm` is a deprecated alias of it). **Secondary** (`.btn-ghost`): transparent, `text`, 1.5px `border-control`; hover turns border and label `link`. Focus: 2px `focus-ring` outline, offset 2px. No lift on hover.
+Plain chart blocks. `.btn` 44px high, 0 20px padding, 2px radius, Archivo 600 at wdth 108, 16px. **Primary** (`.btn-solid`): `button-bg` with `button-text`, hover `button-hover`; one primary style site-wide. **Secondary** (`.btn-ghost`): transparent, `text`, 1.5px `border-control`; hover turns border and label `link`. Focus: 2px `focus-ring` outline, offset 2px. No lift on hover.
 
 ### Navigation
 
@@ -413,7 +413,7 @@ They stay (Dennis confirmed). They are recoloured to the palette: silhouettes ta
 - **Don't** set anything functional under 12px.
 - **Don't** nest cards, and don't build pages from same-size icon-and-text card grids.
 - **Don't** add shadows, glows or halos; no `box-shadow` except the hairline ring.
-- **Don't** bring amber back; `--color-warm` and `--dl-color-warm` are deprecated aliases of `accent2`.
+- **Don't** bring amber back. The website has no warm token, and the divelog kit keeps `--dl-color-warm` only as a deprecated alias of `accent2` for older hosts.
 - **Don't** put `text-faint`, `accent2`, `error` or tag colours on `surface-2`.
 - **Don't** put graticules, contours or soundings on reading pages.
 
