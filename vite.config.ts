@@ -54,6 +54,11 @@ export default defineConfig({
     port: 4373,
     strictPort: true,
   },
+  // The CSP allows fonts from 'self' only, so a small font subset must stay a
+  // file rather than be inlined as a data: URI the browser then refuses.
+  build: {
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
   // Component tests mount Svelte in jsdom, which needs the browser build of
   // the runtime rather than the server one Vitest resolves by default.
   // Dedupe keeps one copy of these when the kits are linked from local
