@@ -4,6 +4,7 @@ import { env } from '$env/dynamic/private';
 import { divelog } from '$lib/divelog.server';
 import { handleDivelog } from '@divelog/kit/server';
 import { trackEvent, referrerHost } from '$lib/server/umami';
+import { stampZone } from '$lib/zone';
 
 // Endpoints that are machinery rather than pages: the container healthcheck,
 // crawlers hitting the sitemap and robots, the API proxy and the admin.
@@ -27,7 +28,9 @@ const handleSite: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
 
-  const response = await resolve(event);
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) => stampZone(html, pathname),
+  });
 
   const isHtml = (response.headers.get('content-type') ?? '').includes('text/html');
 
