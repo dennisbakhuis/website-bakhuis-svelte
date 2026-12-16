@@ -5,3 +5,6 @@ static
 coverage
 pnpm-lock.yaml
 website-bakhuis-content
+# impeccable tool state (critique snapshots, hook cache); only config.json is tracked
+.impeccable/critique
+.impeccable/hook.cache.json
