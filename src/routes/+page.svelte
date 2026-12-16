@@ -287,38 +287,29 @@
   </div>
 
   <section
-    class="band section surface-interval"
-    id="contact"
+    class="band section surfaced"
+    id="surface"
     data-band="surface-light"
     data-zone="surface"
     data-depth="0"
     data-phase="surfaced"
+    aria-label="Back at the surface"
   >
     <div class="container">
-      <h2>Surface interval</h2>
-      <p class="interval-text">
-        Interesting problem, a talk, a dive trip? I'm open to new projects, and the contact form
-        reaches my inbox directly.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-solid" href="/contact">Send a message</a>
-        <a class="btn btn-ghost" href={goHref('linkedin', 'home-cta')} data-sveltekit-reload
-          >LinkedIn</a
-        >
-      </div>
-      {#if data.summary?.last_dive}
-        <p class="last-dive">
-          Last dive
-          {#if lastDiveHref}
-            <a class="num" href={lastDiveHref}>{lastDiveText}</a>.
-          {:else}
-            <span class="num">{lastDiveText}</span>.
-          {/if}
-          {#if surfaceDays !== null}
-            Surface interval so far: <span class="num"
-              >{surfaceDays} {surfaceDays === 1 ? 'day' : 'days'}</span
-            >.
-          {/if}
+      {@render contour('0 m · surfaced')}
+      {#if surfaceDays !== null && data.summary?.last_dive}
+        <p class="interval">
+          <span class="interval-days num"
+            >{surfaceDays}&nbsp;{surfaceDays === 1 ? 'day' : 'days'}</span
+          >
+          <span class="interval-text">
+            surface interval since the last dive,
+            {#if lastDiveHref}
+              <a class="num" href={lastDiveHref}>{lastDiveText}</a>.
+            {:else}
+              <span class="num">{lastDiveText}</span>.
+            {/if}
+          </span>
         </p>
       {/if}
     </div>
@@ -579,30 +570,30 @@
     margin: 28px 0 0;
   }
 
-  .surface-interval {
-    padding-top: var(--space-section);
-    padding-bottom: calc(var(--space-section) + 24px);
+  .surfaced {
+    --section-pad-top: 72px;
+    padding-bottom: 72px;
   }
-  .surface-interval h2 {
-    font-size: var(--text-section);
-    line-height: 1;
-  }
-  .interval-text {
-    max-width: 48ch;
-    font-size: var(--text-lede);
-    line-height: 1.4;
-    color: var(--color-text-muted);
-  }
-  .cta-row {
+  .interval {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin: 28px 0;
-  }
-  .last-dive {
+    align-items: baseline;
+    gap: 4px 20px;
     margin: 0;
-    font-size: var(--text-sm);
+  }
+  .interval-days {
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-text);
+  }
+  .interval-text {
+    max-width: 52ch;
+    font-size: var(--text-base);
     color: var(--color-text-muted);
+  }
+  .interval-text .num {
+    white-space: nowrap;
   }
 
   .visually-hidden {
