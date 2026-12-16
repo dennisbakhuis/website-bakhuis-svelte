@@ -52,10 +52,12 @@ describe('bands', () => {
     expect(bandColors(bandAt(899, bands))).toEqual({
       bg: 'var(--c-surface-light)',
       ink: 'var(--c-ink-surface)',
+      zone: 'surface',
     });
     expect(bandColors(bandAt(900, bands))).toEqual({
       bg: 'var(--c-shallow)',
       ink: 'var(--c-ink-depth)',
+      zone: 'depth',
     });
   });
 });
@@ -104,7 +106,11 @@ describe('startDescent', () => {
     const last = states.at(-1)!;
     expect(last).toMatchObject({ scroll: 1000, depth: 10, phase: 'descending' });
     expect(last.deep.top).toBe(0);
-    expect(last.header).toEqual({ bg: 'var(--c-shallow)', ink: 'var(--c-ink-depth)' });
+    expect(last.header).toEqual({
+      bg: 'var(--c-shallow)',
+      ink: 'var(--c-ink-depth)',
+      zone: 'depth',
+    });
     stop();
   });
 });

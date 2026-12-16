@@ -199,7 +199,7 @@ SURFACE: **Chart Paper** (#f8fbfc, bg) · **Paper White** (#ffffff, bg-elevated:
 
 DEPTH: **Deep Band** (#13415e, bg) · **Deep Band Elevated** (#185074) · **Mid Band** (#1c6089, surface) · **Shallow Band** (#2170a0, surface-2) · **Depth Ink** (#f5fafd, text) · muted #e2eff6 · faint #c9dfec · rules #28698f / #5590b6 · control edge #9cc0d8. The four depth grounds step 6.3–6.4 L* each (25.9 / 32.2 / 38.6 / 44.9).
 
-Status: success #1b7343 / #a6efc4, error and danger #b3261e / #ffcdc8 (with `-fg` and `-soft` partners), info = the action blue. Code blocks sit on a dark ink panel (`--color-code-bg` #0d2233 / #0b2c42) while the highlighter is `github-dark-default`.
+Status: success #1b7343 / #a6efc4, error and danger #b3261e / #ffcdc8 (with `-fg` and `-soft` partners), info = the action blue. Code blocks sit on a dark ink panel (`--color-code-bg` #0d2233 / #0b2c42) while the highlighter is Shiki's `css-variables` theme, coloured by the `--blog-code-*` tokens (`blog.css` in the blog kit).
 
 ### Named Rules
 
@@ -305,7 +305,7 @@ Widths are applied with `font-stretch` and the width tokens: `--display-wdth` 11
 
 - **Display** (Archivo 700, wdth 118, `--text-display` clamp(50px, 8.6vw, 124px), line-height 0.92, -0.03em, max 9ch): the hero name only.
 - **Page head** (Archivo 700, wdth 115, `--text-h1` clamp(36px, 4.6vw, 56px), 1.02, -0.025em): one per page, sentence case.
-- **Section head** (Archivo 700, wdth 115, `--text-h2` up to 40px; home section heads use `--text-section` clamp(40px, 5.4vw, 68px); the error status uses `--text-status` clamp(64px, 14vw, 112px)): stands alone, no label above it.
+- **Section head** (Archivo 700, wdth 115, `--text-h2` up to 40px; home section heads use `--text-h1` clamp(36px, 4.6vw, 56px) for the dense content sections (About, Likes, Work) and `--text-section` clamp(40px, 5.4vw, 68px) for the closing Surface interval; the error status uses `--text-status` clamp(64px, 14vw, 112px)): stands alone, no label above it.
 - **Title** (Archivo 600, wdth 105, `--text-h3` 22–28px): card and post titles.
 - **Lede** (Inter 400, `--text-lede` 19–24px, 1.4): one per page under the head.
 - **Body** (Inter 400, `--text-base` 17px, `--leading` 1.65, measure 62–70ch).
@@ -361,7 +361,7 @@ Plain chart blocks. `.btn` 44px high, 0 20px padding, 2px radius, Archivo 600 at
 
 ### Navigation
 
-Text links, 15px, `text-muted`; hover underlines; the current item is `text` with a 2px `accent2` underline (inset box-shadow). The brand is Archivo 700 at wdth 112, 17px, no mark. On the home page the header ink follows the descent band.
+Text links, 15px, `text-muted`; hover underlines; the current item is `text` with a 2px `accent2` underline (inset box-shadow). The brand is Archivo 700 at wdth 112, 17px, no mark. On the home page the header follows the descent band: its ink, and over a depth band its whole token set (focus ring, borders, links), switch to the band's zone through `data-header-zone` on `<html>`.
 
 ### Cards
 
@@ -385,11 +385,11 @@ A chart border: the alternating black-and-white neatline (1.5px `text` rail on `
 
 ### Signature: fish, divers, bubbles and the cave
 
-They stay (Dennis confirmed). They are recoloured to the palette: silhouettes take the ink of the band they swim in (chart ink on paper, depth ink below the contour) at reduced opacity, never a third hue; bubbles are hairline circles; the cave is a deliberate subject drawn as a chart line in `accent`, not a grey blob. The school keeps off the hero text block. `prefers-reduced-motion` stills every one of them.
+They stay (Dennis confirmed). They are recoloured to the palette: silhouettes take the ink of the band they swim in (chart ink on paper, depth ink below the contour) at reduced opacity, never a third hue; bubbles are hairline circles; the cave is a deliberate subject drawn as a chart line in `accent`, not a grey blob. The school keeps off the hero text block. `prefers-reduced-motion` stills every one of them: the school hangs in one frame clear of the text, and the bubbles and divers do not move.
 
 ### Code
 
-`code-bg` panel with `code-text`, 1px `border`, 2px radius. Target highlighting (once the Shiki theme is moved to CSS variables): keywords `accent-strong` 600, function names `text` 600, types `text-muted`, numbers `accent`; never `accent2`.
+`code-bg` panel with `code-text`, 1px `border`, 2px radius. Highlighting is the Shiki `css-variables` theme reading `--blog-code-*` (set on `.blog`, with a `:root` fallback): foreground `code-text`, keywords and links #8fd3f4, functions #ffffff, parameters #d3e2ec, constants #7fc3ec, strings #a6efc4, comments #9fb7c8, punctuation #c3d4df; every one is at least 4.5:1 on `code-bg`; never `accent2`.
 
 ## Do's and Don'ts
 
@@ -450,4 +450,4 @@ What to reach for. Website tokens live in `src/lib/styles/theme.css`; the kits r
 | Shadow                                                               | `--shadow-sm` none, `--shadow-md` hairline ring                                                                                                | `--dl-shadow-*`                                                                                                  | —                                                                           |
 | Numbers, depths, water names                                         | class `.num`                                                                                                                                   | —                                                                                                                | —                                                                           |
 
-Divelog kit note: `--dl-text-sm` (12px) and `--dl-text-base` (14px) are the kit's legacy step scale and do not mean the host's `--text-sm`/`--text-base`; the legacy `--dl-text-xs…3xl` steps are deprecated. Use the named scale (`--dl-text-micro`, `-label`, `-small`, `-body`, …) in new and refactored components.
+Divelog kit note: `--dl-text-sm` (12px) and `--dl-text-base` (14px) are the kit's legacy step scale and do not mean the host's `--text-sm`/`--text-base`; the legacy `--dl-text-xs…3xl` steps are deprecated aliases onto the named scale. Use the named scale (`--dl-text-micro`, `-label`, `-small`, `-body`, …) in new and refactored components.

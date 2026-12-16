@@ -6,11 +6,14 @@
     depth,
     maxDepth,
     zone,
+    surfaced = false,
   }: {
     depth: number;
     maxDepth: number;
     /** The zone of the band in the middle of the screen: bubbles take its ink. */
     zone: 'surface' | 'depth';
+    /** Back at the surface for good: the water is empty over the contact block and the footer. */
+    surfaced?: boolean;
   } = $props();
 
   const COUNT = 14;
@@ -79,7 +82,13 @@
   });
 </script>
 
-<div class="bubbles" class:deep={zone === 'depth'} bind:this={layer} aria-hidden="true">
+<div
+  class="bubbles"
+  class:deep={zone === 'depth'}
+  class:surfaced
+  bind:this={layer}
+  aria-hidden="true"
+>
   {#each bubbles as b (b.id)}
     <span
       class="bubble"
@@ -98,6 +107,10 @@
     pointer-events: none;
     z-index: 1;
     overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
+  .bubbles.surfaced {
+    opacity: 0;
   }
   .bubble {
     position: absolute;

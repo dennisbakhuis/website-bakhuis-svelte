@@ -27,8 +27,8 @@ export type DescentState = {
   phase: Phase;
   /** The stretch printed in depth ink, in viewport pixels; empty when it is out of view. */
   deep: { top: number; bottom: number };
-  /** The band under the header, as CSS values for `--descent-bg` and `--descent-ink`. */
-  header: { bg: string; ink: string };
+  /** The band under the header: CSS values for `--descent-bg` and `--descent-ink`, and its colour zone. */
+  header: { bg: string; ink: string; zone: Zone };
 };
 
 const PHASES: Phase[] = ['surface', 'descending', 'bottom', 'ascending', 'safety stop', 'surfaced'];
@@ -61,12 +61,14 @@ export function bandAt(y: number, bands: Band[]): Band | undefined {
   return found;
 }
 
-/** CSS values for the header: the band's own token and the ink of its zone. */
-export function bandColors(band: Band | undefined): { bg: string; ink: string } {
-  if (!band) return { bg: 'var(--c-surface-light)', ink: 'var(--c-ink-surface)' };
+/** For the header: the band's own token, the ink of its zone and the zone itself. */
+export function bandColors(band: Band | undefined): { bg: string; ink: string; zone: Zone } {
+  if (!band) return { bg: 'var(--c-surface-light)', ink: 'var(--c-ink-surface)', zone: 'surface' };
+  const zone = band.zone;
   return {
     bg: `var(--c-${band.band})`,
-    ink: band.zone === 'depth' ? 'var(--c-ink-depth)' : 'var(--c-ink-surface)',
+    ink: zone === 'depth' ? 'var(--c-ink-depth)' : 'var(--c-ink-surface)',
+    zone,
   };
 }
 

@@ -135,7 +135,8 @@
   --tag-stage: #197959;
 }
 
-[data-zone='depth'] {
+[data-zone='depth'],
+:root[data-header-zone='depth'] .site-header {
   color-scheme: dark;
 
   --color-bg: #13415e;
@@ -202,6 +203,7 @@
 
 /* On the home page --descent-bg is the band under the header: Safari tints its bars from the page background. */
 html {
+  scroll-padding-top: calc(var(--header-h) + 16px);
   background: var(--descent-bg, var(--color-bg));
   scrollbar-color: var(--color-border-strong) var(--color-bg);
   accent-color: var(--color-accent);
@@ -383,7 +385,7 @@ pre {
   background: var(--tag-color, var(--color-text-muted));
 }
 .tag:not([data-tag]):has(+ .tag:not([data-tag]))::after {
-  content: '·';
+  content: '·' / '';
   font-style: normal;
 }
 .tag[data-tag='cave'] {

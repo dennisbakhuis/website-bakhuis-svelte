@@ -33,6 +33,7 @@
   type Event = 'shark' | Visitor;
 
   const COUNT = 16;
+  const STILL_WARMUP_STEPS = 240;
   const SHARK_WIDTH = 240;
   const FIRST_EVENT_MS = [7000, 13000];
   const NEXT_EVENT_MS = [18000, 34000];
@@ -85,16 +86,35 @@
   function measure() {
     bounds.width = window.innerWidth;
     bounds.height = window.innerHeight;
+    measureMouth();
+    measureAvoid();
+  }
+
+  function measureMouth() {
     if (caveEl) {
       const rect = caveEl.getBoundingClientRect();
       mouth.x = rect.left + rect.width * 0.47;
       mouth.y = rect.top + rect.height * 0.86;
     }
-    measureAvoid();
   }
 
   /** The whole text block, for the shark's and the divers' lanes. */
   let textBox: Rect | undefined;
+
+  /** The avoided boxes in document coordinates, measured on layout changes; the scroll is applied per frame. */
+  let textDoc: Rect | undefined;
+  let avoidDoc: Rect[] = [];
+
+  function shifted(rect: Rect, dy: number): Rect {
+    return { left: rect.left, top: rect.top + dy, right: rect.right, bottom: rect.bottom + dy };
+  }
+
+  /** Put the measured boxes in viewport coordinates for the current scroll, without touching layout. */
+  function syncAvoid() {
+    const dy = -window.scrollY;
+    textBox = textDoc && shifted(textDoc, dy);
+    bounds.avoid = avoidDoc.map((rect) => shifted(rect, dy));
+  }
 
   /** The ink of one child of the text block: its text and controls, not the empty line after them. */
   function inkRect(el: Element): Rect {
@@ -104,15 +124,24 @@
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   }
 
+  /** Read the text block's layout: on resize, font load, the end of the intro and when the block resizes. */
   function measureAvoid() {
     if (!avoid) return;
+    const dy = window.scrollY;
     const rect = avoid.getBoundingClientRect();
-    textBox = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+    textDoc = shifted(
+      { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+      dy,
+    );
     // On a phone the text fills the width: the school swims above and below it.
     if (bounds.width < 768) {
-      bounds.avoid = [
-        { left: -bounds.width, top: rect.top, right: bounds.width * 2, bottom: rect.bottom },
+      avoidDoc = [
+        shifted(
+          { left: -bounds.width, top: rect.top, right: bounds.width * 2, bottom: rect.bottom },
+          dy,
+        ),
       ];
+      syncAvoid();
       return;
     }
     // On a wide screen the block is as wide as its widest line, so the water beside the name stays open.
@@ -121,15 +150,40 @@
       .map(inkRect)
       .filter((r) => r.right > r.left && r.bottom > r.top);
     if (!inks.length) return;
-    bounds.avoid = [
-      {
-        left: Math.min(...inks.map((r) => r.left)),
-        top: rect.top,
-        right: Math.max(...inks.map((r) => r.right)),
-        bottom: rect.bottom,
-      },
+    avoidDoc = [
+      shifted(
+        {
+          left: Math.min(...inks.map((r) => r.left)),
+          top: rect.top,
+          right: Math.max(...inks.map((r) => r.right)),
+          bottom: rect.bottom,
+        },
+        dy,
+      ),
     ];
+    syncAvoid();
   }
+
+  /** With reduced motion the school hangs still in one frame, clear of the text. */
+  function settleStill() {
+    if (!still) return;
+    clearSchool(school, bounds.avoid);
+    for (let i = 0; i < STILL_WARMUP_STEPS; i++) stepSchool(school, [], bounds, 1 / 60, i / 60);
+    render(0);
+  }
+
+  function remeasure() {
+    measureAvoid();
+    settleStill();
+  }
+
+  $effect(() => {
+    if (!avoid) return;
+    const observer = new ResizeObserver(remeasure);
+    observer.observe(avoid);
+    remeasure();
+    return () => observer.disconnect();
+  });
 
   /** A lane for the shark: below the text block if there is room, else above it. */
   function sharkLane(): number {
@@ -181,9 +235,23 @@
     if (!layer) return;
     measure();
     clearSchool(school, bounds.avoid);
+    const onResize = () => {
+      measure();
+      settleStill();
+    };
+    const onIntroEnd = () => remeasure();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('hero-intro-end', onIntroEnd);
+    void document.fonts?.ready.then(remeasure);
+    const stopListening = () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('hero-intro-end', onIntroEnd);
+    };
     if (reducedMotion()) {
       still = true;
-      return;
+      swimming = true;
+      settleStill();
+      return stopListening;
     }
     render(0);
 
@@ -198,7 +266,7 @@
       if (!running) return;
       const dt = last ? (now - last) / 1000 : 1 / 60;
       last = now;
-      measureAvoid();
+      syncAvoid();
       stepSchool(school, [shark, visitor], bounds, dt, now / 1000);
       render(now / 1000);
       swimming = true;
@@ -233,7 +301,7 @@
           const from = shark.dir === 1 ? -SHARK_WIDTH : bounds.width + SHARK_WIDTH;
           const to = shark.dir === 1 ? bounds.width + SHARK_WIDTH : -SHARK_WIDTH;
           shark.x = from;
-          measureAvoid();
+          syncAvoid();
           shark.y = sharkLane();
           shark.active = true;
           tween = animate(shark, {
@@ -248,7 +316,8 @@
           });
           return;
         }
-        measure();
+        measureMouth();
+        syncAvoid();
         visitor.kind = kind;
         visitor.x = -220;
         const clear = (textBox?.bottom ?? 110) + 40;
@@ -280,7 +349,6 @@
 
     const onVisibility = () => (document.hidden ? stop() : start());
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('resize', measure);
     start();
     scheduleEvent(FIRST_EVENT_MS);
 
@@ -298,13 +366,20 @@
       clearTimeout(eventTimer);
       tween?.cancel();
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('resize', measure);
+      stopListening();
     };
   });
 </script>
 
 <div class="sea" aria-hidden="true">
-  <div class="school" class:swimming bind:this={layer} style:opacity hidden={!visible || still}>
+  <div
+    class="school"
+    class:swimming
+    bind:this={layer}
+    style:opacity
+    style:transform={still ? `translateY(${-scroll}px)` : undefined}
+    hidden={!visible}
+  >
     {#each school as fish, i (fish.id)}
       <svg
         bind:this={fishEls[i]}

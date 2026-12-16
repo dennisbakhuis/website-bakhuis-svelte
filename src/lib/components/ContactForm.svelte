@@ -11,17 +11,19 @@
   } from '$lib/forms/contact-schema';
   import { capWidgetI18nProps } from '$lib/forms/cap-widget-i18n';
   import { toast } from '@divelog/kit';
+  import { goHref } from '$lib/go-targets';
 
   type Props = { data: SuperValidated<ContactFormData> };
 
   let { data }: Props = $props();
 
   let submitAttempted = $state(false);
+  let failure = $state<FormFailureCode | undefined>();
 
   const FAILURES: Record<FormFailureCode, string> = {
     rate_limited: 'Too many messages in a row — please try again in a few minutes.',
     cap_failed: 'The human check expired. Tick it again and resend.',
-    submission_failed: 'Sending failed. Try again later or e-mail me directly.',
+    submission_failed: 'Sending failed. Try again in a minute, or message me on ',
   };
 
   // svelte-ignore state_referenced_locally
@@ -29,16 +31,16 @@
     validators: zodClient(contactSchema),
     onSubmit() {
       submitAttempted = true;
+      failure = undefined;
     },
     onResult({ result }) {
       if (result.type === 'success') {
         submitAttempted = false;
         toast.show({ kind: 'success', message: 'Thanks! I will get back to you soon.' });
       } else if (result.type === 'failure') {
-        const code = (result.data as { code?: FormFailureCode } | undefined)?.code;
-        if (code) toast.show({ kind: 'error', message: FAILURES[code] });
+        failure = (result.data as { code?: FormFailureCode } | undefined)?.code;
       } else if (result.type === 'error') {
-        toast.show({ kind: 'error', message: FAILURES.submission_failed });
+        failure = 'submission_failed';
       }
     },
   });
@@ -135,6 +137,13 @@
     </p>
   {/if}
 
+  {#if failure}
+    <p class="form-summary" role="alert">
+      {FAILURES[failure]}{#if failure === 'submission_failed'}
+        <a href={goHref('linkedin', 'contact-error')} data-sveltekit-reload>LinkedIn</a>.{/if}
+    </p>
+  {/if}
+
   <div class="cap-submit-row">
     {#if showCapWidget}
       <div class="form-group">
@@ -226,7 +235,7 @@
     border: var(--rule-hair) solid var(--color-error);
     background: var(--color-danger-soft);
     border-radius: var(--radius);
-    color: var(--color-error-fg);
+    color: var(--color-text);
     font-size: var(--text-sm);
   }
   .hp-field {

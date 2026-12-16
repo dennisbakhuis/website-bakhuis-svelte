@@ -34,6 +34,11 @@
     }).format(new Date());
   }
 
+  /** The text has settled in its final place: the fish school measures it again. */
+  function announceIntroEnd() {
+    window.dispatchEvent(new CustomEvent('hero-intro-end'));
+  }
+
   onMount(() => {
     tick();
     const interval = setInterval(tick, 15_000);
@@ -50,6 +55,7 @@
           duration: 900,
           delay: stagger(38, { start: 150 }),
           ease: 'outExpo',
+          onComplete: announceIntroEnd,
         });
         animate(rest, {
           opacity: [0, 1],
@@ -57,6 +63,7 @@
           duration: 800,
           delay: stagger(120, { start: 700 }),
           ease: 'outCubic',
+          onComplete: announceIntroEnd,
         });
       });
     }

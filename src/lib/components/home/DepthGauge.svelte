@@ -100,7 +100,9 @@
         {#each ticks as t (t)}
           <span class="tick" style:top="{(t / scale) * 100}%"><span class="num">{t}</span></span>
         {/each}
-        <span class="needle" style:top="{needle * 100}%"></span>
+        <svg class="needle" viewBox="0 0 12 16" style:top="{needle * 100}%">
+          <path d="M1 1 L11 8 L1 15 Z" />
+        </svg>
       </div>
       <div class="readout">
         <span class="reading num">{depth.toFixed(1)}<small> m</small></span>
@@ -119,6 +121,13 @@
     height: min(46vh, 380px);
     transform: translateY(-50%);
     pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s;
+  }
+  .gauge.surfaced {
+    opacity: 0;
+    visibility: hidden;
   }
   .face {
     display: flex;
@@ -162,12 +171,15 @@
   }
   .needle {
     position: absolute;
-    left: -13px;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 7px 0 7px 10px;
-    border-color: transparent transparent transparent var(--color-accent2);
+    left: -14px;
+    width: 12px;
+    height: 16px;
+    overflow: visible;
+    fill: var(--color-accent2);
+    stroke: var(--color-text);
+    stroke-width: 1.5px;
+    stroke-linejoin: round;
+    paint-order: stroke;
     transform: translateY(-50%);
   }
   .readout {
@@ -199,11 +211,6 @@
       top: calc(var(--header-h) + 56px);
       height: min(46vh, 380px);
       transform: none;
-      transition: opacity 0.2s ease;
-    }
-    .gauge.surfaced {
-      opacity: 0;
-      visibility: hidden;
     }
     .face {
       flex-direction: column-reverse;
@@ -219,8 +226,9 @@
       display: none;
     }
     .needle {
-      left: -9px;
-      border-width: 5px 0 5px 7px;
+      left: -10px;
+      width: 9px;
+      height: 12px;
     }
     .readout {
       min-width: 0;

@@ -49,7 +49,7 @@
     depth: 0,
     phase: 'surface',
     deep: { top: Infinity, bottom: Infinity },
-    header: { bg: 'var(--c-surface-light)', ink: 'var(--c-ink-surface)' },
+    header: { bg: 'var(--c-surface-light)', ink: 'var(--c-ink-surface)', zone: 'surface' },
   });
   let root = $state<HTMLElement>();
   let heroText = $state<HTMLElement>();
@@ -61,8 +61,8 @@
       : 'surface',
   );
 
-  // The header lives outside this page, so the band under it goes on <html>
-  // for it to pick up; cleared again when navigating away.
+  // The header lives outside this page, so the band under it and that band's zone go on
+  // <html> for it to pick up (the zone gives it the focus ring and borders of that band); cleared again when navigating away.
   onMount(() => {
     if (!root) return;
     const html = document.documentElement;
@@ -74,6 +74,7 @@
       descent = s;
       html.style.setProperty('--descent-bg', s.header.bg);
       html.style.setProperty('--descent-ink', s.header.ink);
+      html.dataset.headerZone = s.header.zone;
       if (meta && s.header.bg !== lastBg) {
         lastBg = s.header.bg;
         const token = /var\((--[\w-]+)\)/.exec(s.header.bg)?.[1];
@@ -85,6 +86,7 @@
       stop();
       html.style.removeProperty('--descent-bg');
       html.style.removeProperty('--descent-ink');
+      delete html.dataset.headerZone;
       // After the next page has set its zone on <html>, put back that zone's colour.
       setTimeout(() => {
         const zone = html.dataset.zone === 'depth' ? 'depth' : 'surface';
@@ -118,7 +120,12 @@
 {/snippet}
 
 <div class="descent" bind:this={root}>
-  <Bubbles depth={descent.depth} {maxDepth} zone={middleZone} />
+  <Bubbles
+    depth={descent.depth}
+    {maxDepth}
+    zone={middleZone}
+    surfaced={descent.phase === 'surfaced'}
+  />
   <Fish scroll={descent.scroll} deep={descent.deep} avoid={heroText} />
   <DepthGauge depth={descent.depth} phase={descent.phase} {maxDepth} deep={descent.deep} />
 
@@ -290,8 +297,8 @@
     <div class="container">
       <h2>Surface interval</h2>
       <p class="interval-text">
-        Interesting problem, a talk, a dive trip? I'm open to interesting projects, and the contact
-        form reaches my inbox directly.
+        Interesting problem, a talk, a dive trip? I'm open to new projects, and the contact form
+        reaches my inbox directly.
       </p>
       <div class="cta-row">
         <a class="btn btn-solid" href="/contact">Send a message</a>
@@ -325,10 +332,11 @@
   }
   /* Keep content out from under the fixed gauge on the right. */
   .descent :global(.container) {
-    padding-right: max(
+    --pad-right: max(
       var(--space-page-x),
       calc(var(--gauge-clear) - max(0px, (100vw - var(--container-max)) / 2))
     );
+    padding-right: var(--pad-right);
   }
 
   .band {
@@ -358,12 +366,13 @@
   }
 
   .section {
-    padding-top: clamp(56px, 7vw, 96px);
+    --section-pad-top: clamp(72px, 9vw, 120px);
+    padding-top: var(--section-pad-top);
     padding-bottom: var(--space-section);
   }
   .section h2 {
     margin: 0 0 0.5em;
-    font-size: clamp(36px, 4.6vw, 56px);
+    font-size: var(--text-h1);
     font-weight: 700;
     font-stretch: var(--head-wdth);
     letter-spacing: -0.025em;
@@ -383,6 +392,13 @@
     font-size: var(--text-label);
     font-weight: 500;
     color: var(--color-text-muted);
+  }
+  .section .contour {
+    position: absolute;
+    top: calc(12px - var(--section-pad-top));
+    left: var(--space-page-x);
+    right: var(--pad-right);
+    margin: 0;
   }
   .contour::after {
     content: '';
