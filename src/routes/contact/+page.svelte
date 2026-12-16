@@ -7,7 +7,6 @@
 
 <section class="page container">
   <div class="intro">
-    <p class="kicker">Contact</p>
     <h1>Say hello</h1>
     <p class="lede">
       Projects, talks, a question about something I wrote, or a dive trip that needs one more diver
@@ -33,12 +32,14 @@
     align-items: start;
   }
   h1 {
-    font-size: clamp(34px, 5vw, 52px);
+    font-size: var(--text-h1);
+    text-wrap: balance;
   }
   .lede {
     color: var(--color-text-muted);
-    font-size: 1.1rem;
+    font-size: var(--text-lede);
     max-width: 44ch;
+    text-wrap: pretty;
   }
   .methods {
     list-style: none;
@@ -46,7 +47,11 @@
     margin: 24px 0 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+  }
+  .methods a {
+    display: inline-block;
+    padding: 6px 0;
   }
   .form-card {
     padding: 28px;

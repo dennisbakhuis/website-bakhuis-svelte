@@ -44,7 +44,7 @@
   const jsonLd = jsonLdScript(personLD());
   const nav = [
     { href: urls.log(), label: 'Dive log' },
-    { href: blogUrls.list(), label: 'Blog' },
+    { href: blogUrls.list(), label: 'Writing' },
     { href: '/contact', label: 'Contact' },
   ];
 
@@ -148,8 +148,8 @@
         <h3>Site</h3>
         <a href={urls.log()}>Dive log</a>
         <a href={urls.gear()}>Dive gear</a>
-        <a href={blogUrls.list()}>Blog</a>
-        <a href={blogUrls.list({ kind: 'til' })}>Today I learned</a>
+        <a href={blogUrls.list()}>Writing</a>
+        <a href={blogUrls.list({ kind: 'til' })}>TIL</a>
         <a href={blogUrls.feed()}>RSS</a>
       </div>
       <div class="footer-col">
@@ -291,7 +291,7 @@
   .footer-col a {
     color: var(--color-text);
     text-decoration: none;
-    margin-bottom: 8px;
+    padding: 4px 0;
   }
   .footer-col a:hover {
     color: var(--color-link);
@@ -307,6 +307,7 @@
   }
   .footer-tagline {
     max-width: 30ch;
+    text-wrap: balance;
   }
   .footer-meta {
     font-size: var(--text-label);
@@ -314,7 +315,6 @@
   }
   .footer-meta a {
     color: inherit;
-    margin: 0;
   }
   .footer-copyright {
     margin-top: 12px;
@@ -323,7 +323,6 @@
   }
   .footer-copyright a {
     color: inherit;
-    margin: 0;
     text-decoration: underline;
   }
 
