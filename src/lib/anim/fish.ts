@@ -26,7 +26,10 @@ export type Predator = {
   strength?: number;
 };
 
-export type Bounds = { width: number; height: number };
+export type Rect = { left: number; top: number; right: number; bottom: number };
+
+/** The water the school swims in, with blocks it keeps clear of (the hero text). */
+export type Bounds = { width: number; height: number; avoid?: Rect[] };
 
 export const FISH_RULES = {
   neighbourhood: 140,
@@ -43,6 +46,9 @@ export const FISH_RULES = {
   panicSpeed: 2.6,
   panicDecay: 0.8,
   turnRate: 3.2,
+  avoidMargin: 48,
+  avoid: 4,
+  clearance: 32,
 };
 
 /** Small deterministic PRNG so schools are reproducible in tests. */
@@ -99,6 +105,59 @@ export function fleeVector(fish: Fish, predator: Predator, rules = FISH_RULES): 
   return { x: (dx / d) * strength, y: (dy / d) * strength };
 }
 
+/**
+ * Steering out of a block the school keeps clear of: towards the nearest edge,
+ * strongest inside the block and fading over `avoidMargin` around it.
+ */
+export function avoidVector(fish: Fish, rect: Rect, rules = FISH_RULES): Vec {
+  const m = rules.avoidMargin;
+  const { x, y } = fish.pos;
+  if (x < rect.left - m || x > rect.right + m || y < rect.top - m || y > rect.bottom + m) {
+    return { x: 0, y: 0 };
+  }
+  const exits = [
+    { d: x - (rect.left - m), v: { x: -1, y: 0 } },
+    { d: rect.right + m - x, v: { x: 1, y: 0 } },
+    { d: y - (rect.top - m), v: { x: 0, y: -1 } },
+    { d: rect.bottom + m - y, v: { x: 0, y: 1 } },
+  ];
+  const nearest = exits.reduce((a, b) => (b.d < a.d ? b : a));
+  const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  const strength = rules.avoid * (inside ? 1 : 1 - Math.min(1, nearest.d / m) * 0.5);
+  return { x: nearest.v.x * strength, y: nearest.v.y * strength };
+}
+
+/**
+ * Move a fish that sits inside a block (plus `clearance`) to the nearest way out
+ * and turn it away from the block. Returns whether it moved.
+ */
+export function clearOfRect(fish: Fish, rect: Rect, rules = FISH_RULES): boolean {
+  const c = rules.clearance;
+  const { x, y } = fish.pos;
+  if (x <= rect.left - c || x >= rect.right + c || y <= rect.top - c || y >= rect.bottom + c) {
+    return false;
+  }
+  const exits = [
+    { d: x - (rect.left - c), pos: { x: rect.left - c, y }, dir: { x: -1, y: 0 } },
+    { d: rect.right + c - x, pos: { x: rect.right + c, y }, dir: { x: 1, y: 0 } },
+    { d: y - (rect.top - c), pos: { x, y: rect.top - c }, dir: { x: 0, y: -1 } },
+    { d: rect.bottom + c - y, pos: { x, y: rect.bottom + c }, dir: { x: 0, y: 1 } },
+  ];
+  const exit = exits.reduce((a, b) => (b.d < a.d ? b : a));
+  fish.pos = exit.pos;
+  const along = fish.vel.x * exit.dir.x + fish.vel.y * exit.dir.y;
+  if (along < fish.cruise * 0.6) {
+    const speed = length(fish.vel);
+    fish.vel = { x: exit.dir.x * speed, y: exit.dir.y * speed };
+  }
+  return true;
+}
+
+/** Put every fish clear of the blocks it keeps out of (spawn rule and hard guarantee). */
+export function clearSchool(school: Fish[], rects: Rect[] = [], rules = FISH_RULES): void {
+  for (const fish of school) for (const rect of rects) clearOfRect(fish, rect, rules);
+}
+
 /** Advance the school by `dt` seconds. Mutates the fish in place. */
 export function stepSchool(
   school: Fish[],
@@ -149,6 +208,11 @@ export function stepSchool(
     if (fish.pos.y < top) force.y += ((top - fish.pos.y) / top) * edge;
     if (fish.pos.y > bounds.height - m) force.y -= ((fish.pos.y - bounds.height + m) / m) * edge;
 
+    for (const rect of bounds.avoid ?? []) {
+      const out = avoidVector(fish, rect, rules);
+      force = { x: force.x + out.x, y: force.y + out.y };
+    }
+
     for (const predator of predators) {
       const flee = fleeVector(fish, predator, rules);
       if (flee.x || flee.y) fish.panic = Math.max(fish.panic, predator.strength ? 0.6 : 1);
@@ -171,6 +235,7 @@ export function stepSchool(
     fish.pos = { x: fish.pos.x + fish.vel.x * step, y: fish.pos.y + fish.vel.y * step };
     fish.panic = Math.max(0, fish.panic - rules.panicDecay * step);
   });
+  clearSchool(school, bounds.avoid, rules);
 }
 
 /**

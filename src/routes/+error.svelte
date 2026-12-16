@@ -24,20 +24,25 @@
 
 <style>
   .error {
-    padding: 120px 0 140px;
+    padding: 120px var(--space-page-x) 140px;
     text-align: center;
   }
   .status {
-    font-size: clamp(48px, 12vw, 96px);
+    font-size: var(--text-status);
     font-weight: 500;
     line-height: 1;
-    color: var(--color-accent);
-    margin: 0 0 8px;
+    color: var(--color-text);
+    margin: 0 0 12px;
+  }
+  h1 {
+    text-wrap: balance;
   }
   .lede {
     color: var(--color-text-muted);
-    font-size: 18px;
-    margin: 0 auto 28px;
+    font-size: var(--text-lede);
+    margin: 0 auto 32px;
+    max-width: 40ch;
+    text-wrap: balance;
   }
   .cta-row {
     display: flex;

@@ -1,5 +1,4 @@
 <section class="page container narrow prose">
-  <p class="kicker">Privacy</p>
   <h1>What this site knows about you</h1>
   <p>Very little, on purpose.</p>
   <h2>Analytics</h2>

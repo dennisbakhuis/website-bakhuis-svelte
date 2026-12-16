@@ -5,4 +5,4 @@
   let { data } = $props();
 </script>
 
-<BlogPostPage post={data.post} config={blogConfig} urls={blogUrls} />
+<BlogPostPage post={data.post} neighbours={data.neighbours} config={blogConfig} urls={blogUrls} />

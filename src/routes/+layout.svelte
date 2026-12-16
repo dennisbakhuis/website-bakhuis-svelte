@@ -10,6 +10,7 @@
   import { urls } from '$lib/divelog-config';
   import { blogConfig, blogUrls } from '$lib/blog-config';
   import { goHref } from '$lib/go-targets';
+  import { ZONE_THEME_COLOR, zoneFor } from '$lib/zone';
   import { version } from '$app/environment';
   import { onMount } from 'svelte';
   import { Toast, reducedMotion, setMapWorkerUrl } from '@divelog/kit';
@@ -28,6 +29,12 @@
   let scrollY = $state(0);
   const isHome = $derived(page.url.pathname === '/');
   const isAdmin = $derived(page.url.pathname.startsWith(urls.admin.base));
+  const zone = $derived(zoneFor(page.url.pathname, page.status));
+
+  // hooks.server.ts stamps the first paint; this keeps <html> in step on client navigation.
+  $effect(() => {
+    document.documentElement.dataset.zone = zone;
+  });
   const overHero = $derived(isHome && scrollY < 80);
   const meta = $derived(
     page.status === 200 ? metaFor(page.url.pathname, page.data.meta) : undefined,
@@ -37,7 +44,7 @@
   const jsonLd = jsonLdScript(personLD());
   const nav = [
     { href: urls.log(), label: 'Dive log' },
-    { href: blogUrls.list(), label: 'Blog' },
+    { href: blogUrls.list(), label: 'Writing' },
     { href: '/contact', label: 'Contact' },
   ];
 
@@ -63,6 +70,7 @@
 </script>
 
 <svelte:head>
+  <meta name="theme-color" content={ZONE_THEME_COLOR[zone]} data-page-zone={zone} />
   {#if meta}
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
@@ -98,7 +106,6 @@
   <header class="site-header" class:on-hero={overHero} class:descending={isHome && !overHero}>
     <div class="header-inner container">
       <a class="brand" href="/" aria-label="{site.name} — home">
-        <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">{site.name}</span>
       </a>
       <nav class="primary-nav" aria-label="Site">
@@ -112,7 +119,16 @@
             class="owner-pill"
             href={editHref}
             title="Signed in as the owner — open the editor"
-            aria-label="Owner: open the editor">owner</a
+            aria-label="Owner: open the editor"
+            ><svg class="owner-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+              ><path
+                d="M11.3 2.3a1.4 1.4 0 0 1 2 2L5.6 12l-2.8.8.8-2.8z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              /></svg
+            ><span class="owner-label">owner</span></a
           >
         {/if}
       </nav>
@@ -141,8 +157,8 @@
         <h3>Site</h3>
         <a href={urls.log()}>Dive log</a>
         <a href={urls.gear()}>Dive gear</a>
-        <a href={blogUrls.list()}>Blog</a>
-        <a href={blogUrls.list({ kind: 'til' })}>Today I learned</a>
+        <a href={blogUrls.list()}>Writing</a>
+        <a href={blogUrls.list({ kind: 'til' })}>TIL</a>
         <a href={blogUrls.feed()}>RSS</a>
       </div>
       <div class="footer-col">
@@ -215,52 +231,80 @@
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
     text-decoration: none;
     color: var(--descent-ink, var(--color-text));
     font-family: var(--font-display);
-    font-weight: 600;
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: 17px;
     letter-spacing: -0.01em;
-  }
-  .brand-mark {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 4px var(--color-accent-soft);
   }
   .primary-nav {
     display: flex;
-    gap: 6px;
+    gap: 22px;
     align-items: center;
-    font-family: var(--font-display);
-    font-size: 14.5px;
-    font-weight: 500;
+    font-size: var(--text-sm);
+  }
+  .brand,
+  .primary-nav a {
+    white-space: nowrap;
   }
   .primary-nav a {
-    color: var(--descent-ink, var(--color-text));
+    color: var(--descent-ink, var(--color-text-muted));
     text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 999px;
-    opacity: 0.85;
-    transition:
-      opacity 0.15s ease,
-      background-color 0.15s ease;
+    padding: 4px 0;
+    transition: color 0.15s ease;
   }
-  .primary-nav a:hover,
+  .primary-nav a:hover {
+    color: var(--descent-ink, var(--color-text));
+    text-decoration: underline;
+  }
   .primary-nav a[aria-current='page'] {
-    opacity: 1;
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: var(--color-text);
+    box-shadow: inset 0 calc(-1 * var(--rule-mark)) 0 var(--color-accent2);
   }
   .primary-nav .owner-pill {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-warm);
-    border: 1px solid var(--color-warm);
-    opacity: 1;
-    padding: 4px 10px;
+    font-size: var(--text-label);
+    color: var(--descent-ink, var(--color-link));
+    border: var(--rule-hair) solid var(--color-border-control);
+    border-radius: var(--radius);
+    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .owner-icon {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .primary-nav {
+      gap: 16px;
+    }
+    .primary-nav .owner-pill {
+      min-width: 32px;
+      min-height: 32px;
+      justify-content: center;
+      padding: 0;
+    }
+    .owner-icon {
+      display: block;
+    }
+    .owner-label {
+      display: none;
+    }
+  }
+  @media (max-width: 400px) {
+    .header-inner:has(.owner-pill) {
+      gap: 10px;
+    }
+    .header-inner:has(.owner-pill) .brand {
+      font-stretch: 100%;
+    }
+    .header-inner:has(.owner-pill) .primary-nav {
+      gap: 11px;
+    }
+    .primary-nav .owner-pill {
+      min-width: 30px;
+    }
   }
 
   main {
@@ -271,10 +315,10 @@
   }
 
   .site-footer {
-    background: var(--c-abyss);
-    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-top: var(--rule-ink) solid var(--color-border-strong);
     color: var(--color-text-muted);
-    font-size: 14.5px;
+    font-size: var(--text-sm);
   }
   .footer-inner {
     padding-top: 56px;
@@ -290,47 +334,44 @@
   }
   .footer-col h3 {
     color: var(--color-text);
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin: 0 0 14px;
-    font-family: var(--font-mono);
-    font-weight: 500;
+    font-size: var(--text-sm);
+    margin: 0 0 12px;
   }
   .footer-col a {
     color: var(--color-text);
     text-decoration: none;
-    margin-bottom: 8px;
+    padding: 4px 0;
   }
   .footer-col a:hover {
-    color: var(--color-accent);
+    color: var(--color-link);
+    text-decoration: underline;
   }
   .footer-name {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-stretch: 112%;
+    font-weight: 700;
     color: var(--color-text);
     margin: 0 0 4px;
-    font-size: 18px;
+    font-size: var(--text-base);
   }
   .footer-tagline {
     max-width: 30ch;
+    text-wrap: balance;
   }
   .footer-meta {
-    font-size: 12.5px;
+    font-size: var(--text-label);
     color: var(--color-text-faint);
   }
   .footer-meta a {
     color: inherit;
-    margin: 0;
   }
   .footer-copyright {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: var(--text-label);
     color: var(--color-text-faint);
   }
   .footer-copyright a {
     color: inherit;
-    margin: 0;
     text-decoration: underline;
   }
 
@@ -339,11 +380,8 @@
       font-size: 15px;
     }
     .primary-nav {
-      gap: 0;
-      font-size: 13.5px;
-    }
-    .primary-nav a {
-      padding: 6px 8px;
+      gap: 14px;
+      font-size: var(--text-label);
     }
   }
 </style>
