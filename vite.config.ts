@@ -56,7 +56,14 @@ export default defineConfig({
   },
   // Component tests mount Svelte in jsdom, which needs the browser build of
   // the runtime rather than the server one Vitest resolves by default.
-  resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
+  // Dedupe keeps one copy of these when the kits are linked from local
+  // checkouts (pnpm overrides to link:../divelog, link:../blog): a second
+  // @sveltejs/kit turns redirects into 500s, a second maplibre-gl breaks the
+  // worker's class registry.
+  resolve: {
+    dedupe: ['@sveltejs/kit', 'svelte', 'maplibre-gl'],
+    ...(process.env.VITEST ? { conditions: ['browser'] } : {}),
+  },
   test: {
     environment: 'jsdom',
     globals: true,

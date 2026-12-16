@@ -11,17 +11,19 @@
   } from '$lib/forms/contact-schema';
   import { capWidgetI18nProps } from '$lib/forms/cap-widget-i18n';
   import { toast } from '@divelog/kit';
+  import { goHref } from '$lib/go-targets';
 
   type Props = { data: SuperValidated<ContactFormData> };
 
   let { data }: Props = $props();
 
   let submitAttempted = $state(false);
+  let failure = $state<FormFailureCode | undefined>();
 
   const FAILURES: Record<FormFailureCode, string> = {
     rate_limited: 'Too many messages in a row — please try again in a few minutes.',
     cap_failed: 'The human check expired. Tick it again and resend.',
-    submission_failed: 'Sending failed. Try again later or e-mail me directly.',
+    submission_failed: 'Sending failed. Try again in a minute, or message me on ',
   };
 
   // svelte-ignore state_referenced_locally
@@ -29,16 +31,16 @@
     validators: zodClient(contactSchema),
     onSubmit() {
       submitAttempted = true;
+      failure = undefined;
     },
     onResult({ result }) {
       if (result.type === 'success') {
         submitAttempted = false;
         toast.show({ kind: 'success', message: 'Thanks! I will get back to you soon.' });
       } else if (result.type === 'failure') {
-        const code = (result.data as { code?: FormFailureCode } | undefined)?.code;
-        if (code) toast.show({ kind: 'error', message: FAILURES[code] });
+        failure = (result.data as { code?: FormFailureCode } | undefined)?.code;
       } else if (result.type === 'error') {
-        toast.show({ kind: 'error', message: FAILURES.submission_failed });
+        failure = 'submission_failed';
       }
     },
   });
@@ -135,6 +137,13 @@
     </p>
   {/if}
 
+  {#if failure}
+    <p class="form-summary" role="alert">
+      {FAILURES[failure]}{#if failure === 'submission_failed'}
+        <a href={goHref('linkedin', 'contact-error')} data-sveltekit-reload>LinkedIn</a>.{/if}
+    </p>
+  {/if}
+
   <div class="cap-submit-row">
     {#if showCapWidget}
       <div class="form-group">
@@ -142,7 +151,7 @@
           bind:this={capWidget}
           data-cap-api-endpoint={apiEndpoint}
           {...capWidgetI18nProps()}
-          style="--cap-widget-height:43px;--cap-widget-padding:8px 12px;--cap-checkbox-size:18px;--cap-gap:10px;--cap-border-radius:var(--radius-sm);--cap-background:var(--color-surface);--cap-border-color:var(--color-border);--cap-color:var(--color-text);--cap-checkbox-border:1px solid var(--color-border-strong);"
+          style="--cap-widget-height:44px;--cap-widget-padding:8px 12px;--cap-checkbox-size:18px;--cap-gap:10px;--cap-border-radius:var(--radius-sm);--cap-background:var(--color-bg-elevated);--cap-border-color:var(--color-border-control);--cap-color:var(--color-text);--cap-checkbox-border:1px solid var(--color-border-control);"
         ></cap-widget>
         <input type="hidden" name="capToken" bind:value={$form.capToken} />
         {#if $errors.capToken}<p class="form-error">{$errors.capToken[0]}</p>{/if}
@@ -178,48 +187,56 @@
     gap: 6px;
   }
   label {
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
+    font-family: var(--font-body);
+    font-size: var(--text-label);
+    font-weight: 500;
+    color: var(--color-text);
   }
   input,
   textarea {
     font: inherit;
-    font-size: 15.5px;
+    font-size: var(--text-base);
     color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg-elevated);
+    border: var(--rule-hair) solid var(--color-border-control);
     border-radius: var(--radius-sm);
-    padding: 10px 14px;
+    padding: 0 14px;
+    min-height: 44px;
     transition: border-color 0.15s ease;
+  }
+  textarea {
+    padding: 10px 14px;
+    resize: vertical;
+    min-height: 150px;
+  }
+  input:hover,
+  textarea:hover {
+    border-color: var(--color-text-muted);
   }
   input:focus,
   textarea:focus {
     outline: 2px solid var(--color-focus-ring);
-    outline-offset: 1px;
-    border-color: var(--color-focus-ring);
+    outline-offset: 2px;
+    border-color: var(--color-text);
   }
   input[aria-invalid='true'],
   textarea[aria-invalid='true'] {
     border-color: var(--color-error);
-  }
-  textarea {
-    resize: vertical;
-    min-height: 150px;
+    border-width: var(--rule-ink);
   }
   .form-error {
     margin: 0;
-    font-size: 13.5px;
+    font-size: var(--text-label);
     color: var(--color-error);
   }
   .form-summary {
     margin: 0;
     padding: 12px 16px;
-    border-left: 3px solid var(--color-error);
-    background: color-mix(in srgb, var(--color-error) 10%, var(--color-surface));
-    border-radius: 0 var(--radius) var(--radius) 0;
-    color: var(--color-error);
-    font-size: 14.5px;
+    border: var(--rule-hair) solid var(--color-error);
+    background: var(--color-danger-soft);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: var(--text-sm);
   }
   .hp-field {
     position: absolute;

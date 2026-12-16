@@ -51,7 +51,7 @@ describe('seo', () => {
 
   it('keeps the blog list meta', () => {
     expect(pageMeta['/blog']).toEqual({
-      title: 'Blog — Dennis Bakhuis',
+      title: 'Writing — Dennis Bakhuis',
       description:
         'Articles on Python, machine learning, data engineering and diving, plus short TIL notes.',
     });

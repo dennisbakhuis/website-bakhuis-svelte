@@ -1,18 +1,39 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { reducedMotion } from '@divelog/kit';
-  import { createSchool, headingDeg, stepSchool, type Predator } from '$lib/anim/fish';
+  import {
+    clearSchool,
+    createSchool,
+    headingDeg,
+    stepSchool,
+    type Bounds,
+    type Rect,
+    type Predator,
+  } from '$lib/anim/fish';
 
-  let { progress, scroll = 0 }: { progress: number; scroll?: number } = $props();
+  let {
+    scroll = 0,
+    deep = { top: Infinity, bottom: Infinity },
+    avoid,
+  }: {
+    scroll?: number;
+    /** The stretch printed in depth ink, in viewport pixels: silhouettes there take that ink. */
+    deep?: { top: number; bottom: number };
+    /** The hero's text block: the school keeps clear of it. */
+    avoid?: HTMLElement;
+  } = $props();
 
-  /** The cave is part of the surface scene: gone after the first 360 px of scrolling. */
+  /** The cave belongs to the surface scene: gone after the first 360 px of scrolling. */
   const CAVE_FADE_PX = 360;
   const caveFade = $derived(Math.max(0, Math.min(1, 1 - scroll / CAVE_FADE_PX)));
+  /** The school lives in the hero: it thins out over the first screen of scrolling. */
+  const SCHOOL_FADE_PX = 720;
 
   type Visitor = 'diver' | 'grouper';
   type Event = 'shark' | Visitor;
 
   const COUNT = 16;
+  const STILL_WARMUP_STEPS = 240;
   const SHARK_WIDTH = 240;
   const FIRST_EVENT_MS = [7000, 13000];
   const NEXT_EVENT_MS = [18000, 34000];
@@ -21,10 +42,7 @@
     ['diver', 0.3],
     ['grouper', 0.25],
   ];
-  const CAVE_REACH = 760;
-  const CAVE_BASE = 0.12;
-
-  const bounds = { width: 1200, height: 800 };
+  const bounds: Bounds = { width: 1200, height: 800, avoid: [] };
   const school = createSchool(COUNT, bounds, 7);
   const shark: Predator & { dir: 1 | -1 } = { x: -SHARK_WIDTH, y: 0, active: false, dir: 1 };
   const visitor: Predator & { kind: Visitor; fade: number } = {
@@ -37,7 +55,8 @@
     fade: 1,
   };
   const mouth = { x: 0, y: 0 };
-  let prominence = 0;
+  let still = $state(false);
+  let swimming = $state(false);
 
   let layer = $state<HTMLElement>();
   let sharkEl = $state<SVGSVGElement>();
@@ -46,8 +65,10 @@
   let grouperEl = $state<SVGSVGElement>();
   let fishEls: SVGSVGElement[] = $state([]);
 
-  const opacity = $derived(Math.max(0, Math.min(1, 1 - progress * 3)));
+  const opacity = $derived(Math.max(0, Math.min(1, 1 - scroll / SCHOOL_FADE_PX)));
   let visible = $derived(opacity > 0);
+  let deepTop = $derived(deep.top);
+  let deepBottom = $derived(deep.bottom);
 
   function between(range: number[]): number {
     return range[0] + Math.random() * (range[1] - range[0]);
@@ -65,25 +86,135 @@
   function measure() {
     bounds.width = window.innerWidth;
     bounds.height = window.innerHeight;
+    measureMouth();
+    measureAvoid();
+  }
+
+  function measureMouth() {
     if (caveEl) {
       const rect = caveEl.getBoundingClientRect();
-      mouth.x = rect.left + rect.width * 0.44;
-      mouth.y = rect.top + rect.height * 0.72;
+      mouth.x = rect.left + rect.width * 0.47;
+      mouth.y = rect.top + rect.height * 0.86;
     }
   }
 
-  function render(time: number, dt: number) {
+  /** The whole text block, for the shark's and the divers' lanes. */
+  let textBox: Rect | undefined;
+
+  /** The avoided boxes in document coordinates, measured on layout changes; the scroll is applied per frame. */
+  let textDoc: Rect | undefined;
+  let avoidDoc: Rect[] = [];
+
+  function shifted(rect: Rect, dy: number): Rect {
+    return { left: rect.left, top: rect.top + dy, right: rect.right, bottom: rect.bottom + dy };
+  }
+
+  /** Put the measured boxes in viewport coordinates for the current scroll, without touching layout. */
+  function syncAvoid() {
+    const dy = -window.scrollY;
+    textBox = textDoc && shifted(textDoc, dy);
+    bounds.avoid = avoidDoc.map((rect) => shifted(rect, dy));
+  }
+
+  /** The ink of one child of the text block: its text and controls, not the empty line after them. */
+  function inkRect(el: Element): Rect {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }
+
+  /** Read the text block's layout: on resize, font load, the end of the intro and when the block resizes. */
+  function measureAvoid() {
+    if (!avoid) return;
+    const dy = window.scrollY;
+    const rect = avoid.getBoundingClientRect();
+    textDoc = shifted(
+      { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+      dy,
+    );
+    // On a phone the text fills the width: the school swims above and below it.
+    if (bounds.width < 768) {
+      avoidDoc = [
+        shifted(
+          { left: -bounds.width, top: rect.top, right: bounds.width * 2, bottom: rect.bottom },
+          dy,
+        ),
+      ];
+      syncAvoid();
+      return;
+    }
+    // On a wide screen the block is as wide as its widest line, so the water beside the name stays open.
+    // One box, not one per line: a fish must never be wedged between two lines.
+    const inks = [...avoid.children]
+      .map(inkRect)
+      .filter((r) => r.right > r.left && r.bottom > r.top);
+    if (!inks.length) return;
+    avoidDoc = [
+      shifted(
+        {
+          left: Math.min(...inks.map((r) => r.left)),
+          top: rect.top,
+          right: Math.max(...inks.map((r) => r.right)),
+          bottom: rect.bottom,
+        },
+        dy,
+      ),
+    ];
+    syncAvoid();
+  }
+
+  /** With reduced motion the school hangs still in one frame, clear of the text. */
+  function settleStill() {
+    if (!still) return;
+    clearSchool(school, bounds.avoid);
+    for (let i = 0; i < STILL_WARMUP_STEPS; i++) stepSchool(school, [], bounds, 1 / 60, i / 60);
+    render(0);
+  }
+
+  function remeasure() {
+    measureAvoid();
+    settleStill();
+  }
+
+  $effect(() => {
+    if (!avoid) return;
+    const observer = new ResizeObserver(remeasure);
+    observer.observe(avoid);
+    remeasure();
+    return () => observer.disconnect();
+  });
+
+  /** A lane for the shark: below the text block if there is room, else above it. */
+  function sharkLane(): number {
+    const text = textBox;
+    const floor = bounds.height - 90;
+    if (!text || floor - (text.bottom + 60) >= 80) {
+      const top = text ? text.bottom + 60 : bounds.height * 0.2;
+      return top + Math.random() * (floor - top);
+    }
+    return Math.max(90, text.top - 60 - Math.random() * 60);
+  }
+
+  /** One-step ink: a silhouette below the contour takes the depth ink. */
+  function inDeep(y: number): boolean {
+    return y >= deepTop && y < deepBottom;
+  }
+
+  function render(time: number) {
     school.forEach((fish, i) => {
       const el = fishEls[i];
       if (!el) return;
       const { angle, flip } = headingDeg(fish.vel);
       el.style.transform = `translate(${fish.pos.x}px, ${fish.pos.y}px) scale(${fish.size}) scaleX(${flip ? -1 : 1}) rotate(${angle}deg)`;
       el.classList.toggle('panic', fish.panic > 0.25);
+      el.classList.toggle('deep', inDeep(fish.pos.y));
     });
     if (sharkEl) {
       const bob = Math.sin(time * 0.9) * 10;
       sharkEl.style.transform = `translate(${shark.x}px, ${shark.y + bob}px) scaleX(${shark.dir})`;
       sharkEl.style.visibility = shark.active ? 'visible' : 'hidden';
+      sharkEl.classList.toggle('deep', inDeep(shark.y));
     }
     const visitorEl = visitor.kind === 'diver' ? diverEl : grouperEl;
     for (const el of [diverEl, grouperEl]) {
@@ -96,22 +227,33 @@
       el.style.transform = `translate(${visitor.x}px, ${visitor.y + bob}px)`;
       el.style.opacity = String(visitor.fade);
       el.style.visibility = 'visible';
+      el.classList.toggle('deep', inDeep(visitor.y));
     }
-    const distance = visitor.active
-      ? Math.hypot(visitor.x - mouth.x, visitor.y - mouth.y)
-      : Infinity;
-    const reach = Math.min(CAVE_REACH, bounds.width * 0.7);
-    const target = Math.max(0, Math.min(1, 1 - distance / reach));
-    prominence += (target - prominence) * Math.min(1, dt * (target > prominence ? 2.5 : 0.7));
-    if (caveEl)
-      caveEl.style.opacity = String((CAVE_BASE + (1 - CAVE_BASE) * prominence) * caveFade);
   }
 
   onMount(() => {
     if (!layer) return;
     measure();
-    render(0, 0);
-    if (reducedMotion()) return;
+    clearSchool(school, bounds.avoid);
+    const onResize = () => {
+      measure();
+      settleStill();
+    };
+    const onIntroEnd = () => remeasure();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('hero-intro-end', onIntroEnd);
+    void document.fonts?.ready.then(remeasure);
+    const stopListening = () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('hero-intro-end', onIntroEnd);
+    };
+    if (reducedMotion()) {
+      still = true;
+      swimming = true;
+      settleStill();
+      return stopListening;
+    }
+    render(0);
 
     let frame = 0;
     let last = 0;
@@ -124,8 +266,10 @@
       if (!running) return;
       const dt = last ? (now - last) / 1000 : 1 / 60;
       last = now;
+      syncAvoid();
       stepSchool(school, [shark, visitor], bounds, dt, now / 1000);
-      render(now / 1000, Math.min(dt, 0.1));
+      render(now / 1000);
+      swimming = true;
       frame = requestAnimationFrame(loop);
     };
     const start = () => {
@@ -157,11 +301,12 @@
           const from = shark.dir === 1 ? -SHARK_WIDTH : bounds.width + SHARK_WIDTH;
           const to = shark.dir === 1 ? bounds.width + SHARK_WIDTH : -SHARK_WIDTH;
           shark.x = from;
-          shark.y = bounds.height * (0.2 + Math.random() * 0.5);
+          syncAvoid();
+          shark.y = sharkLane();
           shark.active = true;
           tween = animate(shark, {
             x: [from, to],
-            y: [shark.y, shark.y + (Math.random() - 0.5) * 120],
+            y: [shark.y, shark.y + (Math.random() - 0.5) * 40],
             duration: 11000 + Math.random() * 4000,
             ease: 'linear',
             onComplete: () => {
@@ -171,10 +316,12 @@
           });
           return;
         }
-        measure();
+        measureMouth();
+        syncAvoid();
         visitor.kind = kind;
         visitor.x = -220;
-        visitor.y = Math.max(150, mouth.y - 160 - Math.random() * 140);
+        const clear = (textBox?.bottom ?? 110) + 40;
+        visitor.y = Math.min(mouth.y - 40, Math.max(clear, mouth.y - 160 - Math.random() * 140));
         visitor.fade = 1;
         visitor.active = true;
         const settle = { x: mouth.x - 150, y: mouth.y - 120 };
@@ -202,7 +349,6 @@
 
     const onVisibility = () => (document.hidden ? stop() : start());
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('resize', measure);
     start();
     scheduleEvent(FIRST_EVENT_MS);
 
@@ -220,93 +366,124 @@
       clearTimeout(eventTimer);
       tween?.cancel();
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('resize', measure);
+      stopListening();
     };
   });
 </script>
 
-<div
-  class="fish-layer"
-  bind:this={layer}
-  style="opacity: {opacity}"
-  hidden={!visible}
-  aria-hidden="true"
->
-  {#each school as fish, i (fish.id)}
-    <svg
-      bind:this={fishEls[i]}
-      class="fish"
-      viewBox="0 0 44 22"
-      style="opacity: {0.35 + fish.layer * 0.4}; --wag: {0.55 + fish.layer * 0.35}s"
-    >
-      <path class="tail" d="M13 11 L1 3 L4 11 L1 19 Z" />
-      <path d="M42 11 C35 3 22 2 12 11 C22 20 35 19 42 11 Z" />
-      <path d="M18 5.5 C22 1 28 1 32 4.5 Z" />
-      <circle class="eye" cx="36" cy="9.5" r="1.3" />
+<div class="sea" aria-hidden="true">
+  <div
+    class="school"
+    class:swimming
+    bind:this={layer}
+    style:opacity
+    style:transform={still ? `translateY(${-scroll}px)` : undefined}
+    hidden={!visible}
+  >
+    {#each school as fish, i (fish.id)}
+      <svg
+        bind:this={fishEls[i]}
+        class="fish"
+        viewBox="0 0 44 22"
+        style="opacity: {0.4 + fish.layer * 0.35}; --wag: {0.55 + fish.layer * 0.35}s"
+      >
+        <path class="tail" d="M13 11 L1 3 L4 11 L1 19 Z" />
+        <path d="M42 11 C35 3 22 2 12 11 C22 20 35 19 42 11 Z" />
+        <path d="M18 5.5 C22 1 28 1 32 4.5 Z" />
+        <circle class="eye" cx="36" cy="9.5" r="1.3" />
+      </svg>
+    {/each}
+
+    <svg bind:this={sharkEl} class="shark" viewBox="0 0 220 90">
+      <path class="tail" d="M46 44 L6 6 L24 44 L18 76 Z" />
+      <path
+        d="M218 48 C200 34 160 24 120 26 C95 27 70 34 44 44 C70 52 95 60 120 62 C160 64 200 60 218 48 Z"
+      />
+      <path d="M98 27 L116 2 L134 27 Z" />
+      <path d="M170 29 L178 20 L186 30 Z" />
+      <path d="M112 60 L98 86 L140 66 Z" />
+      <circle class="eye" cx="200" cy="44" r="2" />
     </svg>
-  {/each}
 
-  <svg bind:this={sharkEl} class="shark" viewBox="0 0 220 90">
-    <path class="tail" d="M46 44 L6 6 L24 44 L18 76 Z" />
-    <path
-      d="M218 48 C200 34 160 24 120 26 C95 27 70 34 44 44 C70 52 95 60 120 62 C160 64 200 60 218 48 Z"
-    />
-    <path d="M98 27 L116 2 L134 27 Z" />
-    <path d="M170 29 L178 20 L186 30 Z" />
-    <path d="M112 60 L98 86 L140 66 Z" />
-    <circle class="eye" cx="200" cy="44" r="2" />
-  </svg>
+    <svg bind:this={grouperEl} class="grouper" viewBox="0 0 120 60">
+      <path class="tail" d="M32 30 L4 12 L12 30 L4 48 Z" />
+      <path d="M112 30 C100 10 60 6 30 22 C20 27 22 34 30 38 C60 54 100 50 112 30 Z" />
+      <path d="M45 16 C60 2 85 4 98 15 Z" />
+      <path d="M60 40 L50 56 L76 46 Z" />
+      <circle class="eye" cx="100" cy="26" r="2.5" />
+    </svg>
 
-  <svg bind:this={grouperEl} class="grouper" viewBox="0 0 120 60">
-    <path class="tail" d="M32 30 L4 12 L12 30 L4 48 Z" />
-    <path d="M112 30 C100 10 60 6 30 22 C20 27 22 34 30 38 C60 54 100 50 112 30 Z" />
-    <path d="M45 16 C60 2 85 4 98 15 Z" />
-    <path d="M60 40 L50 56 L76 46 Z" />
-    <circle class="eye" cx="100" cy="26" r="2.5" />
-  </svg>
+    <svg bind:this={diverEl} class="diver" viewBox="0 0 160 70">
+      <path class="beam" d="M150 41 L268 18 L268 64 Z" />
+      <path class="fin" d="M52 36 L22 40 L10 33 L0 44 L16 51 L54 45 Z" />
+      <rect x="46" y="9" width="54" height="14" rx="7" />
+      <rect x="98" y="12" width="9" height="7" rx="2" />
+      <path d="M48 26 C70 20 100 22 120 30 C116 44 72 47 48 41 Z" />
+      <circle cx="128" cy="33" r="9" />
+      <rect class="mask" x="131" y="29" width="8" height="7" rx="2" />
+      <path d="M108 34 L140 40 L142 46 L112 45 Z" />
+      <rect x="138" y="38" width="13" height="7" rx="2" />
+    </svg>
+  </div>
 
-  <svg bind:this={diverEl} class="diver" viewBox="0 0 160 70">
-    <path class="beam" d="M150 41 L268 18 L268 64 Z" />
-    <path class="fin" d="M52 36 L22 40 L10 33 L0 44 L16 51 L54 45 Z" />
-    <rect x="46" y="9" width="54" height="14" rx="7" />
-    <rect x="98" y="12" width="9" height="7" rx="2" />
-    <path d="M48 26 C70 20 100 22 120 30 C116 44 72 47 48 41 Z" />
-    <circle cx="128" cy="33" r="9" />
-    <rect class="mask" x="131" y="29" width="8" height="7" rx="2" />
-    <path d="M108 34 L140 40 L142 46 L112 45 Z" />
-    <rect x="138" y="38" width="13" height="7" rx="2" />
-  </svg>
-
-  <svg bind:this={caveEl} class="cave" viewBox="0 0 400 260" preserveAspectRatio="none">
+  <!-- The cave in section, as a chart draws it: hachured rock in chart blue, the
+       flooded passage in the shallow band's blue and the guideline running in. -->
+  <svg
+    bind:this={caveEl}
+    class="cave"
+    viewBox="0 0 400 260"
+    preserveAspectRatio="xMaxYMax meet"
+    class:gone={caveFade <= 0}
+    style:opacity={caveFade}
+  >
+    <defs>
+      <pattern id="cave-hachure" width="9" height="9" patternUnits="userSpaceOnUse">
+        <path d="M-2 11 L11 -2" />
+      </pattern>
+    </defs>
     <path
       class="rock"
-      d="M0 260 L0 246 C40 238 82 224 112 196 C134 174 154 148 190 138 C232 126 254 92 300 64 C340 46 372 48 400 44 L400 260 Z"
+      d="M0 260 C34 252 64 238 90 214 C116 190 126 150 160 128 C196 104 214 70 262 52 C302 38 350 40 400 30 L400 260 Z"
     />
     <path
-      class="rock"
-      d="M150 260 C156 236 190 232 214 244 C226 250 236 256 240 260 Z"
-      opacity="0.6"
+      class="hachure"
+      d="M0 260 C34 252 64 238 90 214 C116 190 126 150 160 128 C196 104 214 70 262 52 C302 38 350 40 400 30 L400 260 Z"
     />
     <path
-      class="mouth"
-      d="M124 260 C126 214 150 168 188 158 C224 150 248 188 252 216 C254 234 252 250 250 260 Z"
+      class="passage"
+      d="M128 260 C130 226 150 196 184 188 C214 182 246 196 272 214 C300 232 330 236 366 230 C384 228 396 232 400 236 L400 260 Z"
     />
-    <path class="rock" d="M168 162 L173 190 L180 166 Z" />
-    <path class="rock" d="M192 158 L196 184 L202 158 Z" />
-    <path class="rock" d="M214 164 L220 200 L228 170 Z" />
-    <path class="crack" d="M270 90 C284 110 280 140 300 160" />
-    <path class="crack" d="M60 200 C80 190 96 196 110 180" />
+    <path
+      class="outline"
+      d="M0 260 C34 252 64 238 90 214 C116 190 126 150 160 128 C196 104 214 70 262 52 C302 38 350 40 400 30"
+    />
+    <path
+      class="outline"
+      d="M128 260 C130 226 150 196 184 188 C214 182 246 196 272 214 C300 232 330 236 366 230 C384 228 396 232 400 236"
+    />
+    <path class="line" d="M150 252 L176 222 L232 218 L300 238 L400 246" />
+    <path class="arrow" d="M158 236 L150 252 L166 246" />
   </svg>
 </div>
 
 <style>
-  .fish-layer {
+  .sea {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     overflow: hidden;
-    transition: opacity 0.2s linear;
+  }
+  .school {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .school.swimming {
+    visibility: visible;
+  }
+  .school[hidden] {
+    display: none;
   }
   .fish,
   .shark,
@@ -316,8 +493,14 @@
     top: 0;
     left: 0;
     overflow: visible;
-    fill: color-mix(in srgb, var(--descent-ink, #0b2a4a) 75%, transparent);
+    fill: var(--c-ink-surface);
     will-change: transform;
+  }
+  .fish:global(.deep),
+  .shark:global(.deep),
+  .grouper:global(.deep),
+  .diver:global(.deep) {
+    fill: var(--c-ink-depth);
   }
   .fish {
     width: 44px;
@@ -329,25 +512,25 @@
     height: 98px;
     margin: -49px 0 0 -120px;
     visibility: hidden;
-    fill: color-mix(in srgb, var(--descent-ink, #0b2a4a) 72%, transparent);
+    opacity: 0.55;
   }
   .grouper {
     width: 150px;
     height: 75px;
     margin: -37px 0 0 -75px;
     visibility: hidden;
-    fill: color-mix(in srgb, var(--descent-ink, #0b2a4a) 68%, transparent);
+    opacity: 0.55;
   }
   .diver {
     width: 190px;
     height: 83px;
     margin: -41px 0 0 -95px;
     visibility: hidden;
-    fill: color-mix(in srgb, var(--descent-ink, #0b2a4a) 78%, transparent);
+    opacity: 0.7;
   }
   .diver .beam {
-    fill: color-mix(in srgb, #fff3c4 28%, transparent);
-    mix-blend-mode: soft-light;
+    fill: var(--color-accent-soft);
+    opacity: 0.7;
   }
   .diver .fin {
     transform-box: fill-box;
@@ -356,28 +539,52 @@
   }
   .eye,
   .mask {
-    fill: var(--descent-bg, #eaf4fb);
+    fill: var(--c-surface-light);
+  }
+  :global(.deep) .eye,
+  :global(.deep) .mask {
+    fill: var(--c-mid);
   }
   .cave {
     position: absolute;
     right: 0;
     bottom: 0;
-    width: clamp(200px, 34vw, 520px);
+    width: clamp(160px, 30vw, 460px);
     height: auto;
     aspect-ratio: 400 / 260;
-    opacity: 0.12;
-    will-change: opacity;
+  }
+  .cave.gone {
+    display: none;
   }
   .cave .rock {
-    fill: color-mix(in srgb, var(--descent-ink, #0b2a4a) 46%, transparent);
+    fill: var(--color-bg-elevated);
   }
-  .cave .mouth {
-    fill: color-mix(in srgb, var(--descent-ink, #0b2a4a) 96%, #000);
+  .cave pattern path {
+    stroke: var(--color-accent);
+    stroke-width: 1;
+    opacity: 0.45;
   }
-  .cave .crack {
+  .cave .hachure {
+    fill: url(#cave-hachure);
+  }
+  .cave .passage {
+    fill: var(--c-shallow);
+  }
+  .cave .outline {
     fill: none;
-    stroke: color-mix(in srgb, var(--descent-bg, #eaf4fb) 60%, transparent);
-    stroke-width: 1.5;
+    stroke: var(--color-accent);
+    stroke-width: var(--rule-ink);
+    vector-effect: non-scaling-stroke;
+  }
+  .cave .line,
+  .cave .arrow {
+    fill: none;
+    stroke: var(--c-ink-depth);
+    stroke-width: var(--rule-ink);
+    vector-effect: non-scaling-stroke;
+  }
+  .cave .line {
+    stroke-dasharray: 6 4;
   }
   .tail {
     transform-box: fill-box;
