@@ -12,8 +12,14 @@ export const blogConfig = resolveConfig({
   authorName: site.name,
   titleSuffix: site.name,
   kinds: DEFAULT_KINDS.map((k) => (k.kind === 'til' ? { ...k, plural: 'TIL' } : k)),
+  author: {
+    bio: 'Data scientist and engineer in Enschede. Physics PhD, cave diver, keeps logs of everything.',
+    links: [
+      { label: 'LinkedIn', href: site.social.linkedin },
+      { label: 'GitHub', href: site.social.github },
+    ],
+  },
   copy: {
-    kicker: '',
     title: 'Writing',
     kindTitles: { til: 'TIL' },
     lede: 'Longer articles on Python, machine learning, data engineering and diving, mixed with short TIL notes: one command, one gotcha, one thing that cost an hour.',
