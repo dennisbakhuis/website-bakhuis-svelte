@@ -28,7 +28,7 @@
     text-align: center;
   }
   .status {
-    font-size: clamp(64px, 14vw, 112px);
+    font-size: var(--text-status);
     font-weight: 500;
     line-height: 1;
     color: var(--color-text);

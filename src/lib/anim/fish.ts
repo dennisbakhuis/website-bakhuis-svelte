@@ -48,6 +48,7 @@ export const FISH_RULES = {
   turnRate: 3.2,
   avoidMargin: 48,
   avoid: 4,
+  clearance: 32,
 };
 
 /** Small deterministic PRNG so schools are reproducible in tests. */
@@ -124,6 +125,37 @@ export function avoidVector(fish: Fish, rect: Rect, rules = FISH_RULES): Vec {
   const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
   const strength = rules.avoid * (inside ? 1 : 1 - Math.min(1, nearest.d / m) * 0.5);
   return { x: nearest.v.x * strength, y: nearest.v.y * strength };
+}
+
+/**
+ * Move a fish that sits inside a block (plus `clearance`) to the nearest way out
+ * and turn it away from the block. Returns whether it moved.
+ */
+export function clearOfRect(fish: Fish, rect: Rect, rules = FISH_RULES): boolean {
+  const c = rules.clearance;
+  const { x, y } = fish.pos;
+  if (x <= rect.left - c || x >= rect.right + c || y <= rect.top - c || y >= rect.bottom + c) {
+    return false;
+  }
+  const exits = [
+    { d: x - (rect.left - c), pos: { x: rect.left - c, y }, dir: { x: -1, y: 0 } },
+    { d: rect.right + c - x, pos: { x: rect.right + c, y }, dir: { x: 1, y: 0 } },
+    { d: y - (rect.top - c), pos: { x, y: rect.top - c }, dir: { x: 0, y: -1 } },
+    { d: rect.bottom + c - y, pos: { x, y: rect.bottom + c }, dir: { x: 0, y: 1 } },
+  ];
+  const exit = exits.reduce((a, b) => (b.d < a.d ? b : a));
+  fish.pos = exit.pos;
+  const along = fish.vel.x * exit.dir.x + fish.vel.y * exit.dir.y;
+  if (along < fish.cruise * 0.6) {
+    const speed = length(fish.vel);
+    fish.vel = { x: exit.dir.x * speed, y: exit.dir.y * speed };
+  }
+  return true;
+}
+
+/** Put every fish clear of the blocks it keeps out of (spawn rule and hard guarantee). */
+export function clearSchool(school: Fish[], rects: Rect[] = [], rules = FISH_RULES): void {
+  for (const fish of school) for (const rect of rects) clearOfRect(fish, rect, rules);
 }
 
 /** Advance the school by `dt` seconds. Mutates the fish in place. */
@@ -203,6 +235,7 @@ export function stepSchool(
     fish.pos = { x: fish.pos.x + fish.vel.x * step, y: fish.pos.y + fish.vel.y * step };
     fish.panic = Math.max(0, fish.panic - rules.panicDecay * step);
   });
+  clearSchool(school, bounds.avoid, rules);
 }
 
 /**

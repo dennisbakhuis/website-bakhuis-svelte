@@ -50,6 +50,8 @@
   --text-h2: clamp(28px, 2.4vw + 16px, 40px);
   --text-h1: clamp(36px, 4.6vw, 56px);
   --text-display: clamp(50px, 8.6vw, 124px);
+  --text-section: clamp(40px, 5.4vw, 68px);
+  --text-status: clamp(64px, 14vw, 112px);
   --leading: 1.65;
   --leading-heading: 1.05;
 
@@ -254,6 +256,7 @@ h4 {
 
 p {
   margin: 0 0 1em;
+  text-wrap: pretty;
 }
 
 img {
@@ -424,11 +427,11 @@ pre {
   line-height: 1.7;
 }
 .prose h2 {
-  font-size: 1.6rem;
+  font-size: var(--text-h3);
   margin-top: 2.2em;
 }
 .prose h3 {
-  font-size: 1.25rem;
+  font-size: var(--text-lede);
   margin-top: 1.8em;
 }
 .prose p,
@@ -451,7 +454,7 @@ pre {
   border-radius: var(--radius);
   border: var(--rule-hair) solid var(--color-border);
   overflow-x: auto;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-code-text);
   background: var(--color-code-bg) !important;

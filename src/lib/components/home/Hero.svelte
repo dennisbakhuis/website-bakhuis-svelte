@@ -254,7 +254,7 @@
     background: var(--c-shoal);
   }
   .sounding {
-    font-size: 14px;
+    font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
   .sounding sub {

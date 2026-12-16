@@ -1,7 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { reducedMotion } from '@divelog/kit';
-  import { createSchool, headingDeg, stepSchool, type Bounds, type Predator } from '$lib/anim/fish';
+  import {
+    clearSchool,
+    createSchool,
+    headingDeg,
+    stepSchool,
+    type Bounds,
+    type Predator,
+  } from '$lib/anim/fish';
 
   let {
     scroll = 0,
@@ -149,12 +156,12 @@
   onMount(() => {
     if (!layer) return;
     measure();
+    clearSchool(school, bounds.avoid);
     if (reducedMotion()) {
       still = true;
       return;
     }
     render(0);
-    swimming = true;
 
     let frame = 0;
     let last = 0;
@@ -170,6 +177,7 @@
       measureAvoid();
       stepSchool(school, [shark, visitor], bounds, dt, now / 1000);
       render(now / 1000);
+      swimming = true;
       frame = requestAnimationFrame(loop);
     };
     const start = () => {

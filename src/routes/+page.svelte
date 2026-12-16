@@ -406,7 +406,7 @@
     align-items: start;
   }
   .about-body {
-    font-size: 18px;
+    font-size: var(--text-base);
     line-height: 1.65;
     max-width: 62ch;
   }
@@ -552,7 +552,7 @@
     padding-bottom: calc(var(--space-section) + 24px);
   }
   .surface-interval h2 {
-    font-size: clamp(40px, 5.4vw, 68px);
+    font-size: var(--text-section);
     line-height: 1;
   }
   .interval-text {

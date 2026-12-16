@@ -60,6 +60,8 @@
       ? `inset(${hole.top}px -${OVERHANG}px ${box.height - hole.bottom}px -${OVERHANG * 4}px)`
       : 'inset(50%)',
   );
+  const depthFaceEmpty = $derived(!measured || hole.bottom <= hole.top);
+  const surfaceFaceEmpty = $derived(measured && hole.top <= -OVERHANG && hole.bottom >= hole.hi);
   const surfaceClip = $derived.by(() => {
     if (!measured) return 'none';
     const l = `-${OVERHANG * 4}px`;
@@ -83,6 +85,9 @@
       data-zone={zone}
       aria-hidden="true"
       style:clip-path={zone === 'depth' ? depthClip : surfaceClip}
+      style:visibility={(zone === 'depth' ? depthFaceEmpty : surfaceFaceEmpty)
+        ? 'hidden'
+        : undefined}
     >
       <div class="rail">
         {#each segments as i (i)}
@@ -172,7 +177,7 @@
     min-width: 64px;
   }
   .reading {
-    font-size: 20px;
+    font-size: var(--text-lede);
     font-weight: 600;
     line-height: 1.1;
   }

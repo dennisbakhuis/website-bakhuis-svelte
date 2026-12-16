@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { avoidVector, createSchool, fleeVector, headingDeg, mulberry32, stepSchool } from './fish';
+import {
+  avoidVector,
+  clearSchool,
+  createSchool,
+  fleeVector,
+  headingDeg,
+  mulberry32,
+  stepSchool,
+} from './fish';
 
 const bounds = { width: 1200, height: 800 };
 const noShark = { x: 0, y: 0, active: false };
@@ -81,5 +89,27 @@ describe('fish school', () => {
         f.pos.x > text.left && f.pos.x < text.right && f.pos.y > text.top && f.pos.y < text.bottom,
     );
     expect(inside.length).toBeLessThanOrEqual(1);
+  });
+
+  it('spawns outside the text block and never enters it afterwards', () => {
+    const text = { left: 300, top: 250, right: 900, bottom: 550 };
+    const water = { ...bounds, avoid: [text] };
+    for (const seed of [1, 7, 21, 99]) {
+      const school = createSchool(16, water, seed);
+      clearSchool(school, water.avoid);
+      const overlaps = () =>
+        school.filter(
+          (f) =>
+            f.pos.x > text.left &&
+            f.pos.x < text.right &&
+            f.pos.y > text.top &&
+            f.pos.y < text.bottom,
+        );
+      expect(overlaps()).toHaveLength(0);
+      for (let t = 0; t < 1200; t++) {
+        stepSchool(school, [noShark], water, 1 / 60, t / 60);
+        expect(overlaps()).toHaveLength(0);
+      }
+    }
   });
 });

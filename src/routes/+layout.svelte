@@ -303,7 +303,7 @@
     font-weight: 700;
     color: var(--color-text);
     margin: 0 0 4px;
-    font-size: 18px;
+    font-size: var(--text-base);
   }
   .footer-tagline {
     max-width: 30ch;

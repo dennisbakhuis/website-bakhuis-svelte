@@ -305,7 +305,7 @@ Widths are applied with `font-stretch` and the width tokens: `--display-wdth` 11
 
 - **Display** (Archivo 700, wdth 118, `--text-display` clamp(50px, 8.6vw, 124px), line-height 0.92, -0.03em, max 9ch): the hero name only.
 - **Page head** (Archivo 700, wdth 115, `--text-h1` clamp(36px, 4.6vw, 56px), 1.02, -0.025em): one per page, sentence case.
-- **Section head** (Archivo 700, wdth 115, `--text-h2` up to 40px; home section heads may run to 68px): stands alone, no label above it.
+- **Section head** (Archivo 700, wdth 115, `--text-h2` up to 40px; home section heads use `--text-section` clamp(40px, 5.4vw, 68px); the error status uses `--text-status` clamp(64px, 14vw, 112px)): stands alone, no label above it.
 - **Title** (Archivo 600, wdth 105, `--text-h3` 22–28px): card and post titles.
 - **Lede** (Inter 400, `--text-lede` 19–24px, 1.4): one per page under the head.
 - **Body** (Inter 400, `--text-base` 17px, `--leading` 1.65, measure 62–70ch).
