@@ -119,7 +119,16 @@
             class="owner-pill"
             href={editHref}
             title="Signed in as the owner — open the editor"
-            aria-label="Owner: open the editor">owner</a
+            aria-label="Owner: open the editor"
+            ><svg class="owner-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+              ><path
+                d="M11.3 2.3a1.4 1.4 0 0 1 2 2L5.6 12l-2.8.8.8-2.8z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              /></svg
+            ><span class="owner-label">owner</span></a
           >
         {/if}
       </nav>
@@ -236,6 +245,10 @@
     align-items: center;
     font-size: var(--text-sm);
   }
+  .brand,
+  .primary-nav a {
+    white-space: nowrap;
+  }
   .primary-nav a {
     color: var(--descent-ink, var(--color-text-muted));
     text-decoration: none;
@@ -256,6 +269,42 @@
     border: var(--rule-hair) solid var(--color-border-control);
     border-radius: var(--radius);
     padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .owner-icon {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .primary-nav {
+      gap: 16px;
+    }
+    .primary-nav .owner-pill {
+      min-width: 32px;
+      min-height: 32px;
+      justify-content: center;
+      padding: 0;
+    }
+    .owner-icon {
+      display: block;
+    }
+    .owner-label {
+      display: none;
+    }
+  }
+  @media (max-width: 400px) {
+    .header-inner:has(.owner-pill) {
+      gap: 10px;
+    }
+    .header-inner:has(.owner-pill) .brand {
+      font-stretch: 100%;
+    }
+    .header-inner:has(.owner-pill) .primary-nav {
+      gap: 11px;
+    }
+    .primary-nav .owner-pill {
+      min-width: 30px;
+    }
   }
 
   main {
