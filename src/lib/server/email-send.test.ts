@@ -11,7 +11,7 @@ const privateEnv = vi.hoisted((): Record<string, string | undefined> => ({
   SMTP_TO_EMAIL: 'owner@example.org',
 }));
 
-vi.mock('$env/dynamic/private', () => ({ env: privateEnv }));
+vi.mock('$app/env/private', async () => (await import('#test/env.js')).envModule(privateEnv));
 
 const { formatTimestamp, resetTransportForTests, sendContactEmail } = await import('./email');
 

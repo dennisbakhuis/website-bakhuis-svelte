@@ -33,7 +33,7 @@ repository, checked out next to this one. The backend mounts it (`DATA_REPO` in
 
 | Layer     | Technology                                                                     |
 | --------- | ------------------------------------------------------------------------------ |
-| Frontend  | SvelteKit 2 + Svelte 5 (runes), TypeScript, adapter-node                       |
+| Frontend  | SvelteKit 3 + Svelte 5 (runes), TypeScript, adapter-node                       |
 | Dive log  | `@divelog/kit` (git dependency on `dennisbakhuis/divelog`, pinned by tag)      |
 | Backend   | `divelog-server` (Python 3.13, FastAPI) from `../divelog/packages/server`      |
 | Data      | Files in the private `website-bakhuis-content` repo, loaded into memory        |
@@ -41,7 +41,7 @@ repository, checked out next to this one. The backend mounts it (`DATA_REPO` in
 | Auth      | Owner-only magic link → session cookie                                         |
 | Blog      | `@blog/kit` (git dependency on `dennisbakhuis/blog`, pinned by tag)            |
 | Content   | Markdown in `$CONTENT_DIR/{blog,til}`, compiled by the kit (mdsvex, Shiki)     |
-| Animation | anime.js v4 (front page "Descent", reveals, counters, profile)                 |
+| Animation | anime.js v5 (front page "Descent", reveals, counters, profile)                 |
 | Map       | MapLibre on self-hosted PMTiles (in the kit)                                   |
 | Tests     | Vitest here; the kit and the server are tested in the monorepo                 |
 | Deploy    | Frontend image from here + `divelog-server` image, a reverse proxy on the host |
@@ -67,10 +67,12 @@ repository, checked out next to this one. The backend mounts it (`DATA_REPO` in
 src/
   lib/divelog-config.ts  the dive log's personal config (names, URL, copy)
   lib/blog-config.ts     the blog's personal config (names, URL, copy, kinds)
+  lib/crosslinks.ts  `[[dive:…]]` / `[[site:…]]` resolvers for the posts
   lib/blog.ts       the posts: $content (CONTENT_DIR) globbed and handed to @blog/kit
   lib/anim/         anime.js helpers (descent, fish)
   lib/components/   home/ (hero, gauge, fish, bubbles), contact form
   lib/server/       cap, e-mail, rate limiter, umami
+  env.ts            every environment variable the site reads
   routes/           /, dive/ + admin/ (kit catch-alls), blog/ + feed.xml (thin kit wrappers), til/ (redirects), contact, …
 content.config.js   CONTENT_DIR: where the posts are
 scripts/            sync-version.mjs (VERSION → package.json)
@@ -84,7 +86,7 @@ pyproject.toml / uv.lock  uv project that installs divelog-server for the `divel
 - **Blog post**: `posts/blog/<slug>.md` in the content repo with frontmatter
   `title, date, tags, summary, words` (optional `updated`, `draft`, `external`).
   `[[dive:409]]` and `[[site:mex-mayan-blue|text]]` link into the dive log (resolvers in
-  `svelte.config.js`). Pages, feed and markdown pipeline come from `@blog/kit`; the copy and
+  `src/lib/crosslinks.ts`). Pages, feed and markdown pipeline come from `@blog/kit`; the copy and
   kinds are in `src/lib/blog-config.ts`. Drafts show in `pnpm dev` only. Commit and push the
   post in the content repo; it goes live with the next build of this site.
 - **TIL**: same in `posts/til/`. TIL notes show up in `/blog` as a filter (`?kind=til`); `/til` redirects there.

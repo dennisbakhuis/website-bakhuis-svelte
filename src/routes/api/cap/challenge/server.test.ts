@@ -9,7 +9,7 @@ vi.mock('capjs-core', () => ({
   generateChallenge: (...args: unknown[]) => generateChallenge(...args),
 }));
 
-vi.mock('$lib/server/cap', () => ({
+vi.mock('#lib/server/cap.js', () => ({
   isCapEnabled: () => capEnabled.value,
   getCapSecret: () => 'x'.repeat(32),
 }));

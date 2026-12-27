@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { site, soundings } from '$lib/site';
+  import { site, soundings } from '#lib/site.js';
   import { reducedMotion } from '@divelog/kit';
-  import { urls } from '$lib/divelog-config';
+  import { urls } from '#lib/divelog-config.js';
 
   let { textBlock = $bindable() }: { textBlock?: HTMLElement } = $props();
 
@@ -127,12 +127,12 @@
     <span class="contour num" style="left: 40%; bottom: 10.9%">10</span>
     {#each placed as s (s.site)}
       <span
-        class="sounding num"
-        class:wide={s.wide}
+        class={['sounding num', { wide: s.wide }]}
         style="left: {s.left}%; bottom: {s.bottom}%"
         title={s.site}
-        >{s.whole}{#if s.decimal !== '0'}<sub>{s.decimal}</sub>{/if}</span
       >
+        {s.whole}{#if s.decimal !== '0'}<sub>{s.decimal}</sub>{/if}
+      </span>
     {/each}
     <i class="mark" style="top: 0" data-depth="0" data-phase="descending"></i>
     <i class="mark" style="top: 27.3%" data-depth="2" data-phase="descending"></i>

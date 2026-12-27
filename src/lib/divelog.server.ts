@@ -1,9 +1,9 @@
 /** This site's dive log bound to its backend; server only. */
-import { env } from '$env/dynamic/private';
+import { BACKEND_URL } from '$app/env/private';
 import { createDivelog } from '@divelog/kit/server';
-import { divelogConfig } from '$lib/divelog-config';
+import { divelogConfig } from '#lib/divelog-config.js';
 
 export const divelog = createDivelog({
-  backendUrl: () => env.BACKEND_URL ?? 'http://localhost:8300',
+  backendUrl: () => BACKEND_URL ?? 'http://localhost:8300',
   config: divelogConfig,
 });

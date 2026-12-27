@@ -4,7 +4,7 @@
  * The zone is set as `data-zone` on <html>: by hooks.server.ts for the first
  * paint and by the root layout on client-side navigation.
  */
-import { urls } from '$lib/divelog-config';
+import { urls } from '#lib/divelog-config.js';
 
 export type Zone = 'surface' | 'depth';
 

@@ -1,9 +1,15 @@
+import { BLOG_EXTENSIONS, blogMarkdown } from '@blog/kit/config';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { existsSync, readdirSync } from 'node:fs';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { CONTENT_DIR, CONTENT_KINDS } from './content.config.js';
+import { crosslinks } from './src/lib/crosslinks.ts';
+
+const APP_VERSION = readFileSync(new URL('VERSION', import.meta.url), 'utf8').trim();
 
 /**
  * The posts come from outside this tree (CONTENT_DIR): refuse to start or
@@ -40,7 +46,35 @@ function content(): Plugin {
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:8300';
 
 export default defineConfig({
-  plugins: [content(), sveltekit()],
+  plugins: [
+    content(),
+    blogMarkdown({ crosslinks }),
+    sveltekit({
+      extensions: ['.svelte', ...BLOG_EXTENSIONS],
+      preprocess: vitePreprocess(),
+      adapter: adapter(),
+      version: { name: APP_VERSION, pollInterval: 0 },
+      // CSP: `mode: 'auto'` hashes SvelteKit's own inline bootstrap script in
+      // production builds. Everything else, the map tiles included, is
+      // first-party.
+      csp: {
+        mode: 'auto',
+        directives: {
+          'default-src': ['self'],
+          'script-src': ['self', 'wasm-unsafe-eval'],
+          'worker-src': ['self', 'blob:'],
+          'style-src': ['self', 'unsafe-inline'],
+          'img-src': ['self', 'data:', 'blob:'],
+          'connect-src': ['self'],
+          'font-src': ['self'],
+          'object-src': ['none'],
+          'base-uri': ['self'],
+          'form-action': ['self'],
+          'frame-ancestors': ['none'],
+        },
+      },
+    }),
+  ],
   server: {
     port: 5373,
     strictPort: true,
@@ -54,10 +88,11 @@ export default defineConfig({
     port: 4373,
     strictPort: true,
   },
-  // The CSP allows fonts from 'self' only, so a small font subset must stay a
-  // file rather than be inlined as a data: URI the browser then refuses.
+  // The CSP allows fonts and fetches from 'self' only, so a small font subset
+  // or wasm file must stay a file rather than be inlined as a data: URI the
+  // browser then refuses.
   build: {
-    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf|wasm)$/.test(file) ? false : undefined),
   },
   // Component tests mount Svelte in jsdom, which needs the browser build of
   // the runtime rather than the server one Vitest resolves by default.
@@ -66,6 +101,7 @@ export default defineConfig({
   // @sveltejs/kit turns redirects into 500s, a second maplibre-gl breaks the
   // worker's class registry.
   resolve: {
+    alias: { $content: CONTENT_DIR },
     dedupe: ['@sveltejs/kit', 'svelte', 'maplibre-gl'],
     ...(process.env.VITEST ? { conditions: ['browser'] } : {}),
   },

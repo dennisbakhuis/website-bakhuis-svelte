@@ -1,7 +1,7 @@
 <script lang="ts">
-  import ContactForm from '$lib/components/ContactForm.svelte';
-  import { goHref } from '$lib/go-targets';
-  import { site } from '$lib/site';
+  import ContactForm from '#lib/components/ContactForm.svelte';
+  import { goHref } from '#lib/go-targets.js';
+  import { site } from '#lib/site.js';
 
   let { data } = $props();
 
@@ -33,12 +33,12 @@
       <div>
         <dt>Elsewhere</dt>
         <dd class="elsewhere">
-          <a href={goHref('linkedin', 'contact')} data-sveltekit-reload
-            >LinkedIn{@render out()}<span class="visually-hidden"> (opens LinkedIn)</span></a
-          >
-          <a href={goHref('github', 'contact')} data-sveltekit-reload
-            >GitHub{@render out()}<span class="visually-hidden"> (opens GitHub)</span></a
-          >
+          <a href={goHref('linkedin', 'contact')} data-sveltekit-reload>
+            LinkedIn{@render out()}<span class="visually-hidden"> (opens LinkedIn)</span>
+          </a>
+          <a href={goHref('github', 'contact')} data-sveltekit-reload>
+            GitHub{@render out()}<span class="visually-hidden"> (opens GitHub)</span>
+          </a>
         </dd>
       </div>
     </dl>

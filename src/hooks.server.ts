@@ -1,10 +1,9 @@
-import type { Handle } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
-import { env } from '$env/dynamic/private';
-import { divelog } from '$lib/divelog.server';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
+import { UMAMI_API_URL } from '$app/env/private';
+import { divelog } from '#lib/divelog.server.js';
 import { handleDivelog } from '@divelog/kit/server';
-import { trackEvent, referrerHost } from '$lib/server/umami';
-import { stampZone } from '$lib/zone';
+import { trackEvent, referrerHost } from '#lib/server/umami.js';
+import { stampZone } from '#lib/zone.js';
 
 // Endpoints that are machinery rather than pages: the container healthcheck,
 // crawlers hitting the sitemap and robots, the API proxy and the admin.
@@ -44,7 +43,7 @@ const handleSite: Handle = async ({ event, resolve }) => {
     );
   }
 
-  if (env.UMAMI_API_URL && isHtml && !isSkipped(pathname)) {
+  if (UMAMI_API_URL && isHtml && !isSkipped(pathname)) {
     const userAgent = event.request.headers.get('user-agent') ?? '';
     const referrer = event.request.headers.get('referer') ?? undefined;
     const ip = event.getClientAddress();

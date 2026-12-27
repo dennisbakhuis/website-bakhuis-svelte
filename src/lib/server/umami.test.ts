@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const privateEnv: Record<string, string | undefined> = {};
 
-vi.mock('$env/dynamic/private', () => ({ env: privateEnv }));
-vi.mock('$app/environment', () => ({ building: false }));
+vi.mock('$app/env/private', async () => (await import('#test/env.js')).envModule(privateEnv));
+vi.mock('$app/env', () => ({ building: false }));
 
 const API_URL = 'https://umami.example.com/api/send';
 const WEBSITE_ID = '00000000-0000-4000-8000-000000000000';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BlogListPage } from '@blog/kit';
-  import { blogConfig, blogUrls } from '$lib/blog-config';
+  import { blogConfig, blogUrls } from '#lib/blog-config.js';
 
   let { data } = $props();
 </script>

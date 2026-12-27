@@ -1,5 +1,5 @@
-import { env } from '$env/dynamic/private';
-import { building } from '$app/environment';
+import { UMAMI_API_URL, UMAMI_DEBUG, UMAMI_TIMEOUT_MS, UMAMI_WEBSITE_ID } from '$app/env/private';
+import { building } from '$app/env';
 import { isbot } from 'isbot';
 
 export type UmamiEvent = {
@@ -15,16 +15,16 @@ export type UmamiEvent = {
   data?: Record<string, string | number | boolean>;
 };
 
-const debugEnabled = (env.UMAMI_DEBUG ?? '').toLowerCase() === 'true';
+const debugEnabled = (UMAMI_DEBUG ?? '').toLowerCase() === 'true';
 
 if (!building) {
-  if (env.UMAMI_API_URL) {
-    if (!env.UMAMI_WEBSITE_ID) {
+  if (UMAMI_API_URL) {
+    if (!UMAMI_WEBSITE_ID) {
       console.warn(
         'UMAMI_API_URL is set but UMAMI_WEBSITE_ID is empty — events will be rejected by Umami.',
       );
     } else {
-      console.info(`umami tracking enabled (server-side) → ${env.UMAMI_API_URL}`);
+      console.info(`umami tracking enabled (server-side) → ${UMAMI_API_URL}`);
     }
   } else {
     console.info('umami tracking disabled (UMAMI_API_URL not set)');
@@ -49,7 +49,7 @@ export function referrerHost(referrer: string | undefined): string {
  * a page render. Set UMAMI_DEBUG=true to log every POST result.
  */
 export async function trackEvent(event: UmamiEvent): Promise<void> {
-  const apiUrl = env.UMAMI_API_URL;
+  const apiUrl = UMAMI_API_URL;
   if (!apiUrl) return;
 
   if (isbot(event.userAgent)) return;
@@ -60,14 +60,14 @@ export async function trackEvent(event: UmamiEvent): Promise<void> {
   // requests that would have succeeded — 12 of 13 during a burst, and ~1.8%
   // of events on a sibling site's steady traffic. Nothing awaits this call,
   // so a generous ceiling only ever costs a briefly held socket.
-  const timeoutMs = parseInt(env.UMAMI_TIMEOUT_MS ?? '5000', 10);
+  const timeoutMs = parseInt(UMAMI_TIMEOUT_MS ?? '5000', 10);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const payload = {
     type: 'event',
     payload: {
-      website: env.UMAMI_WEBSITE_ID ?? '',
+      website: UMAMI_WEBSITE_ID ?? '',
       ...(event.name ? { name: event.name } : {}),
       url: event.url,
       hostname: event.hostname,

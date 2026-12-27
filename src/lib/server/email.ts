@@ -1,6 +1,14 @@
 import nodemailer, { type Transporter } from 'nodemailer';
-import { env } from '$env/dynamic/private';
-import type { ContactFormData } from '$lib/forms/contact-schema';
+import {
+  SMTP_FROM_EMAIL,
+  SMTP_HOST,
+  SMTP_PASSWORD,
+  SMTP_PORT,
+  SMTP_SECURE,
+  SMTP_TO_EMAIL,
+  SMTP_USERNAME,
+} from '$app/env/private';
+import type { ContactFormData } from '#lib/forms/contact-schema.js';
 
 export function sanitizeHeader(value: string): string {
   return value
@@ -27,8 +35,8 @@ export function singleAddressOrThrow(raw: string): string {
   return raw;
 }
 
-function requiredAddress(name: 'SMTP_FROM_EMAIL' | 'SMTP_TO_EMAIL'): string {
-  const value = env[name]?.trim();
+function requiredAddress(name: string, raw: string | undefined): string {
+  const value = raw?.trim();
   if (!value) throw new Error(`${name} is not set`);
   return value;
 }
@@ -37,14 +45,14 @@ let cachedTransport: Transporter | null = null;
 
 function getTransport(): Transporter {
   if (cachedTransport) return cachedTransport;
-  const secure = (env.SMTP_SECURE ?? 'false') === 'true';
-  const hasAuth = !!env.SMTP_USERNAME;
+  const secure = (SMTP_SECURE ?? 'false') === 'true';
+  const hasAuth = !!SMTP_USERNAME;
   cachedTransport = nodemailer.createTransport({
-    host: env.SMTP_HOST ?? 'localhost',
-    port: parseInt(env.SMTP_PORT ?? '1325', 10),
+    host: SMTP_HOST ?? 'localhost',
+    port: parseInt(SMTP_PORT ?? '1325', 10),
     secure,
     requireTLS: secure,
-    auth: hasAuth ? { user: env.SMTP_USERNAME, pass: env.SMTP_PASSWORD } : undefined,
+    auth: hasAuth ? { user: SMTP_USERNAME, pass: SMTP_PASSWORD } : undefined,
     pool: true,
     maxConnections: 3,
     connectionTimeout: 10000,
@@ -67,8 +75,8 @@ export function formatTimestamp(dt: Date): string {
 }
 
 export async function sendContactEmail(data: ContactFormData): Promise<void> {
-  const fromEmail = requiredAddress('SMTP_FROM_EMAIL');
-  const toEmail = requiredAddress('SMTP_TO_EMAIL');
+  const fromEmail = requiredAddress('SMTP_FROM_EMAIL', SMTP_FROM_EMAIL);
+  const toEmail = requiredAddress('SMTP_TO_EMAIL', SMTP_TO_EMAIL);
   const transport = getTransport();
   const safeReplyTo = singleAddressOrThrow(sanitizeHeader(data.email));
   const safeName = sanitizeHeader(data.name);
