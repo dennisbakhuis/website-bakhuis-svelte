@@ -15,7 +15,7 @@ vi.mock('sveltekit-rate-limiter/server', () => ({
   },
 }));
 
-vi.mock('$env/dynamic/private', () => ({ env: envMock }));
+vi.mock('$app/env/private', async () => (await import('#test/env.js')).envModule(envMock));
 
 import { contactLimiter } from './rate-limiter';
 

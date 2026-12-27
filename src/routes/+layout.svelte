@@ -1,17 +1,17 @@
 <script lang="ts">
-  import '$lib/styles/theme.css';
+  import '#lib/styles/theme.css';
   import '@divelog/kit/styles/tokens.css';
   import '@divelog/kit/styles/divelog.css';
   import '@blog/kit/styles/tokens.css';
   import '@blog/kit/styles/blog.css';
   import { page } from '$app/state';
-  import { site } from '$lib/site';
-  import { metaFor, canonicalUrl, personLD, jsonLdScript, ogImageFor } from '$lib/seo';
-  import { urls } from '$lib/divelog-config';
-  import { blogConfig, blogUrls } from '$lib/blog-config';
-  import { goHref } from '$lib/go-targets';
-  import { ZONE_THEME_COLOR, zoneFor } from '$lib/zone';
-  import { version } from '$app/environment';
+  import { site } from '#lib/site.js';
+  import { metaFor, canonicalUrl, personLD, jsonLdScript, ogImageFor } from '#lib/seo.js';
+  import { urls } from '#lib/divelog-config.js';
+  import { blogConfig, blogUrls } from '#lib/blog-config.js';
+  import { goHref } from '#lib/go-targets.js';
+  import { ZONE_THEME_COLOR, zoneFor } from '#lib/zone.js';
+  import { version } from '$app/env';
   import { onMount } from 'svelte';
   import { Toast, reducedMotion, setMapWorkerUrl } from '@divelog/kit';
   import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -103,16 +103,16 @@
 <a class="skip-link" href="#main" onclick={skipToContent}>Skip to content</a>
 
 {#if !isAdmin}
-  <header class="site-header" class:on-hero={overHero} class:descending={isHome && !overHero}>
+  <header class={['site-header', { 'on-hero': overHero, descending: isHome && !overHero }]}>
     <div class="header-inner container">
       <a class="brand" href="/" aria-label="{site.name} — home">
         <span class="brand-name">{site.name}</span>
       </a>
       <nav class="primary-nav" aria-label="Site">
         {#each nav as item (item.href)}
-          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}
-            >{item.label}</a
-          >
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
         {/each}
         {#if data.owner}
           <a
@@ -120,23 +120,24 @@
             href={editHref}
             title="Signed in as the owner — open the editor"
             aria-label="Owner: open the editor"
-            ><svg class="owner-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-              ><path
+          >
+            <svg class="owner-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
                 d="M11.3 2.3a1.4 1.4 0 0 1 2 2L5.6 12l-2.8.8.8-2.8z"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.5"
                 stroke-linejoin="round"
-              /></svg
-            ><span class="owner-label">owner</span></a
-          >
+              />
+            </svg><span class="owner-label">owner</span>
+          </a>
         {/if}
       </nav>
     </div>
   </header>
 {/if}
 
-<main id="main" tabindex="-1" class:below-header={!isHome && !isAdmin}>
+<main id="main" tabindex="-1" class={{ 'below-header': !isHome && !isAdmin }}>
   {@render children()}
 </main>
 

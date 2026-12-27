@@ -9,7 +9,7 @@
     type Bounds,
     type Rect,
     type Predator,
-  } from '$lib/anim/fish';
+  } from '#lib/anim/fish.js';
 
   let {
     scroll = 0,
@@ -373,8 +373,7 @@
 
 <div class="sea" aria-hidden="true">
   <div
-    class="school"
-    class:swimming
+    class={['school', { swimming }]}
     bind:this={layer}
     style:opacity
     style:transform={still ? `translateY(${-scroll}px)` : undefined}
@@ -430,10 +429,9 @@
        flooded passage in the shallow band's blue and the guideline running in. -->
   <svg
     bind:this={caveEl}
-    class="cave"
+    class={['cave', { gone: caveFade <= 0 }]}
     viewBox="0 0 400 260"
     preserveAspectRatio="xMaxYMax meet"
-    class:gone={caveFade <= 0}
     style:opacity={caveFade}
   >
     <defs>

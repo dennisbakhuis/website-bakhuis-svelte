@@ -10,12 +10,12 @@ vi.mock('capjs-core', () => ({
   validateChallenge: (...args: unknown[]) => validateChallenge(...args),
 }));
 
-vi.mock('$lib/server/cap', () => ({
+vi.mock('#lib/server/cap.js', () => ({
   isCapEnabled: () => capEnabled.value,
   getCapSecret: () => 'x'.repeat(32),
 }));
 
-vi.mock('$lib/server/cap-store', () => ({
+vi.mock('#lib/server/cap-store.js', () => ({
   consumeNonce: vi.fn(),
   storeToken: (...args: unknown[]) => storeToken(...args),
 }));

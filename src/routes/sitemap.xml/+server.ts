@@ -1,6 +1,6 @@
-import { SITE_URL, pageMeta } from '$lib/seo';
-import { blog } from '$lib/blog';
-import { divelog } from '$lib/divelog.server';
+import { SITE_URL, pageMeta } from '#lib/seo.js';
+import { blog } from '#lib/blog.js';
+import { divelog } from '#lib/divelog.server.js';
 import { diveSitemapEntries } from '@divelog/kit/server';
 import { blogSitemapEntries } from '@blog/kit/server';
 

@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { GO_TARGETS, isGoTarget } from '$lib/go-targets';
-import { trackEvent, referrerHost } from '$lib/server/umami';
+import { UMAMI_API_URL } from '$app/env/private';
+import { GO_TARGETS, isGoTarget } from '#lib/go-targets.js';
+import { trackEvent, referrerHost } from '#lib/server/umami.js';
 import type { RequestHandler } from './$types';
 
 export const prerender = false;
@@ -15,7 +15,7 @@ export const GET: RequestHandler = (event) => {
 
   const { href, event: eventName } = GO_TARGETS[target];
 
-  if (env.UMAMI_API_URL) {
+  if (UMAMI_API_URL) {
     const referrer = event.request.headers.get('referer') ?? undefined;
     void trackEvent({
       name: eventName,
@@ -32,5 +32,5 @@ export const GET: RequestHandler = (event) => {
     });
   }
 
-  redirect(302, href);
+  redirect(302, href, { external: true });
 };

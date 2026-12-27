@@ -1,19 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { skills, work, likes, tinkering, cvLink, type WorkLink } from '$lib/site';
-  import { goHref } from '$lib/go-targets';
-  import { startDescent, type DescentState } from '$lib/anim/descent';
-  import { ZONE_THEME_COLOR } from '$lib/zone';
+  import { skills, work, likes, tinkering, cvLink, type WorkLink } from '#lib/site.js';
+  import { goHref } from '#lib/go-targets.js';
+  import { startDescent, type DescentState } from '#lib/anim/descent.js';
+  import { ZONE_THEME_COLOR } from '#lib/zone.js';
   import { DivelogProvider } from '@divelog/kit';
   import { formatDate, latestMatches } from '@divelog/kit/core';
   import { DiveTile } from '@divelog/kit/widgets';
-  import Hero from '$lib/components/home/Hero.svelte';
-  import DepthGauge from '$lib/components/home/DepthGauge.svelte';
-  import Bubbles from '$lib/components/home/Bubbles.svelte';
-  import Fish from '$lib/components/home/Fish.svelte';
-  import { divelogConfig, diveTile, urls } from '$lib/divelog-config';
+  import Hero from '#lib/components/home/Hero.svelte';
+  import DepthGauge from '#lib/components/home/DepthGauge.svelte';
+  import Bubbles from '#lib/components/home/Bubbles.svelte';
+  import Fish from '#lib/components/home/Fish.svelte';
+  import { divelogConfig, diveTile, urls } from '#lib/divelog-config.js';
   import { WritingTile } from '@blog/kit/widgets';
-  import { blogConfig, blogUrls } from '$lib/blog-config';
+  import { blogConfig, blogUrls } from '#lib/blog-config.js';
 
   let { data } = $props();
 
@@ -109,10 +109,11 @@
     target={isExternal(link) ? '_blank' : undefined}
     rel={isExternal(link) ? 'noopener' : undefined}
     data-sveltekit-reload={'go' in link ? true : undefined}
-    >{link.label}{#if isExternal(link)}{@render arrow()}<span class="visually-hidden">
-        (opens in a new tab)</span
-      >{/if}</a
   >
+    {link.label}{#if isExternal(link)}{@render arrow()}<span class="visually-hidden">
+        (opens in a new tab)
+      </span>{/if}
+  </a>
 {/snippet}
 
 {#snippet contour(label: string)}
@@ -237,7 +238,7 @@
       </div>
       <div class="work-grid">
         {#each ordered as item (item.title)}
-          <article class="card work-card" class:featured={item.featured}>
+          <article class={['card work-card', { featured: item.featured }]}>
             <p class="work-year num">{item.year}</p>
             <h3>{item.title}</h3>
             <p class="work-desc">{item.description}</p>
@@ -260,8 +261,10 @@
           href={linkHref(cvLink)}
           target="_blank"
           rel="noopener"
-          data-sveltekit-reload>{cvLink.label}{@render arrow()}</a
+          data-sveltekit-reload
         >
+          {cvLink.label}{@render arrow()}
+        </a>
       </p>
     </div>
   </section>
@@ -299,9 +302,9 @@
       {@render contour('0 m · surfaced')}
       {#if surfaceDays !== null && data.summary?.last_dive}
         <p class="interval">
-          <span class="interval-days num"
-            >{surfaceDays}&nbsp;{surfaceDays === 1 ? 'day' : 'days'}</span
-          >
+          <span class="interval-days num">
+            {surfaceDays}&nbsp;{surfaceDays === 1 ? 'day' : 'days'}
+          </span>
           <span class="interval-text">
             surface interval since the last dive,
             {#if lastDiveHref}

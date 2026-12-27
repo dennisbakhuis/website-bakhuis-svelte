@@ -1,9 +1,9 @@
 /**
  * Where the blog posts are: the posts/ directory of the private content
  * repository, not this one. CONTENT_DIR (environment) overrides it, relative to
- * this directory; the default is the sibling checkout. svelte.config.js maps
- * `$content` to it (src/lib/blog.ts globs `$content/{blog,til}/*.md`) and
- * vite.config.ts lets Vite serve it and refuses to run without it.
+ * this directory; the default is the sibling checkout. vite.config.ts maps
+ * `$content` to it (src/lib/blog.ts globs `$content/{blog,til}/*.md`), lets Vite
+ * serve it and refuses to run without it.
  */
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

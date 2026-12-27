@@ -1,22 +1,21 @@
 import { createHash } from 'node:crypto';
-import { env } from '$env/dynamic/private';
-import { env as pubEnv } from '$env/dynamic/public';
-import { building } from '$app/environment';
-import { consumeToken } from '$lib/server/cap-store';
-import { isProductionHostname } from '$lib/server/config';
+import { CAP_DUMMY_MODE, CAP_ENABLED, CAP_SECRET } from '$app/env/private';
+import { PUBLIC_CAP_API_ENDPOINT, PUBLIC_SITE_URL } from '$app/env/public';
+import { building } from '$app/env';
+import { consumeToken } from '#lib/server/cap-store.js';
+import { isProductionHostname } from '#lib/server/config.js';
 
 // The gate uses the runtime PUBLIC_SITE_URL hostname rather than the `dev`
-// flag from `$app/environment`, because `dev` is a compile-time constant —
+// flag from `$app/env`, because `dev` is a compile-time constant —
 // the same production bundle runs on both the dev and prod hosts, so a
 // build-time check can't tell them apart. Skipped during `building` (vite
 // analyse pass: env not loaded). Fail-closed if PUBLIC_SITE_URL is missing
 // or unparseable so a misconfigured prod still trips the guard.
 function isRealProductionHost(): boolean {
   if (building) return false;
-  const siteUrl = pubEnv.PUBLIC_SITE_URL;
-  if (!siteUrl) return true;
+  if (!PUBLIC_SITE_URL) return true;
   try {
-    return isProductionHostname(new URL(siteUrl).hostname);
+    return isProductionHostname(new URL(PUBLIC_SITE_URL).hostname);
   } catch {
     return true;
   }
@@ -25,11 +24,11 @@ function isRealProductionHost(): boolean {
 // E2E escape valve: run `node build` against a prod-like host but with bot
 // protection disabled. Setting CAP_DUMMY_MODE=always_pass bypasses the
 // production guards. NEVER set this in real production.
-const dummyMode = env.CAP_DUMMY_MODE === 'always_pass';
-const capEnabled = (env.CAP_ENABLED ?? 'false').toLowerCase() === 'true';
+const dummyMode = CAP_DUMMY_MODE === 'always_pass';
+const capEnabled = (CAP_ENABLED ?? 'false').toLowerCase() === 'true';
 
-const rawSecret = env.CAP_SECRET ?? '';
-const publicEndpoint = pubEnv.PUBLIC_CAP_API_ENDPOINT ?? '';
+const rawSecret = CAP_SECRET ?? '';
+const publicEndpoint = PUBLIC_CAP_API_ENDPOINT ?? '';
 
 if (isRealProductionHost() && !dummyMode) {
   if (!capEnabled) {

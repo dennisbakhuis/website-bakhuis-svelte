@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { Phase } from '$lib/anim/descent';
+  import type { Phase } from '#lib/anim/descent.js';
 
   let {
     depth,
@@ -73,15 +73,13 @@
 </script>
 
 <aside
-  class="gauge"
-  class:surfaced={phase === 'surfaced'}
+  class={['gauge', { surfaced: phase === 'surfaced' }]}
   aria-label="Depth gauge: {depth.toFixed(1)} metres, {phase}"
   bind:this={gauge}
 >
   {#each ['surface', 'depth'] as zone (zone)}
     <div
-      class="face"
-      class:overlay={zone === 'depth'}
+      class={['face', { overlay: zone === 'depth' }]}
       data-zone={zone}
       aria-hidden="true"
       style:clip-path={zone === 'depth' ? depthClip : surfaceClip}

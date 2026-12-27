@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, createUrls } from '@divelog/kit/core';
-import { urls } from './divelog-config';
+import { crosslinks } from './crosslinks.js';
+import { urls } from './divelog-config.js';
 
-/*
- * svelte.config.js resolves `[[dive:…]]` and `[[site:…]]` in posts with
- * `createUrls(DEFAULT_CONFIG)` from the divelog kit, because it cannot import
- * divelog-config.ts. This fails when the two stop agreeing.
- */
 describe('blog cross-links', () => {
   it('point where the dive log is mounted', () => {
-    const crosslinkUrls = createUrls(DEFAULT_CONFIG);
-    expect(crosslinkUrls.dive('1')).toBe(urls.dive('1'));
-    expect(crosslinkUrls.site('x')).toBe(urls.site('x'));
+    expect(crosslinks.dive('0409')).toEqual({ href: urls.dive('409'), text: 'dive #409' });
+    expect(crosslinks.site('MEX-Mayan-Blue')).toEqual({ href: urls.site('mex-mayan-blue') });
+  });
+
+  it('leave a dive reference that is not a number alone', () => {
+    expect(crosslinks.dive('latest')).toBeNull();
   });
 });
