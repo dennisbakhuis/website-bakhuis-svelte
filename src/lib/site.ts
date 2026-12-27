@@ -1,5 +1,5 @@
-import { urls } from '$lib/divelog-config';
-import type { GoTarget } from '$lib/go-targets';
+import { urls } from '#lib/divelog-config.js';
+import type { GoTarget } from '#lib/go-targets.js';
 
 export const SITE_URL = 'https://dennisbakhuis.nl';
 

@@ -36,14 +36,14 @@ content, blog editing in the browser (blog stays in git).
 
 | Decision        | Value                                                                                                                       |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Frontend        | SvelteKit 2 + Svelte 5 (runes) + TypeScript strict, `@sveltejs/adapter-node`, port 3000                                     |
-| Package manager | pnpm, Node 22 (`.nvmrc`), `VERSION` file + `scripts/sync-version.mjs`                                                       |
+| Frontend        | SvelteKit 3 + Svelte 5 (runes) + TypeScript strict, `@sveltejs/adapter-node`, port 3000                                     |
+| Package manager | pnpm, Node 26 (`.nvmrc`), `VERSION` file + `scripts/sync-version.mjs`                                                       |
 | Backend         | `divelog-server` (Python 3.13 + FastAPI + Pydantic v2) from the divelog monorepo, port 8000, `/api/*`, `/media/*`           |
 | Data            | Files in the private `website-bakhuis-content` git repo (Markdown + JSON), loaded into memory; git is the history           |
 | Media           | S3 (Hetzner Object Storage) in prod, a local directory in dev; served via the backend under `/media/*`                      |
 | Auth            | Single owner. Magic-link e-mail → session cookie; link requests rate-limited                                                |
 | Content         | Blog/TIL as Markdown in the content repo's `posts/{blog,til}/` (`CONTENT_DIR`), compiled by `@blog/kit` at build time       |
-| Animation       | anime.js v4 (front page + a few tasteful touches elsewhere), `prefers-reduced-motion` honoured                              |
+| Animation       | anime.js v5 (front page + a few tasteful touches elsewhere), `prefers-reduced-motion` honoured                              |
 | Maps            | MapLibre globe, site locators and the admin location picker from self-hosted PMTiles under `/media/tiles`; SVG fallback     |
 | Styling         | Plain CSS custom properties (`src/lib/styles/theme.css`, the kits' tokens map onto it), self-hosted fonts via `@fontsource` |
 | Analytics       | Umami, server-side relay as in the other sites; no cookies for visitors, no consent banner                                  |
@@ -280,7 +280,7 @@ primary use case. The pages are described in
 - Served by the blog module `@blog/kit` (git dependency on `dennisbakhuis/blog`, pinned by tag); the markdown
   and the personal config (`src/lib/blog-config.ts`) stay in this site.
 - Markdown with frontmatter (`title, date, updated, tags, summary, words, draft,
-external`; dates `YYYY-MM-DD`), compiled by the kit's `blogPreprocess` (mdsvex). TIL notes
+external`; dates `YYYY-MM-DD`), compiled by the kit's `blogMarkdown` Vite plugin (mdsvex). TIL notes
   use the compact list layout: title, date, tags — no summary or reading time.
 - Syntax highlighting at build time (Shiki). Later: copy button, math
   (KaTeX), footnotes, callouts.
@@ -335,7 +335,8 @@ src/                 SvelteKit
   lib/anim/          site-only anime.js helpers: descent scroll, fish
   lib/server/        email, cap, umami, rate limiter
   lib/styles/        theme.css (the site's tokens; the kit's tokens.css + divelog.css map --dl-* onto them)
-  lib/seo.ts, site.ts, go-targets.ts, cap-widget-loader.ts, forms/
+  lib/seo.ts, site.ts, go-targets.ts, crosslinks.ts, cap-widget-loader.ts, forms/
+  env.ts             every environment variable, read when the server starts
   routes/            +layout (kit styles, setMapWorkerUrl), / (DiveTile and WritingTile from the kits' widgets),
                      dive/[...path] + dive/og (kit routes and diveOg), admin/[...path] + admin/login,
                      blog/ (thin @blog/kit wrappers), til/ (redirects), contact, privacy, api/cap/,
@@ -346,7 +347,7 @@ static/              favicons, og default
                      divelog-server tag), pr-source-gate.yml, prune-images.yml
 Dockerfile           frontend image only
 docker-compose.yml   dev: divelog-server built from ../divelog/packages/server + mailpit
-Makefile, VERSION, svelte.config.js, vite.config.ts
+Makefile, VERSION, vite.config.ts  (vite.config.ts also holds the SvelteKit config)
 content.config.js    CONTENT_DIR: the posts, default ../website-bakhuis-content/posts
 pyproject.toml, uv.lock  uv project that installs divelog-server for the `divelog` CLI
 data/                raw dive-log sources (git-ignored; the curated set lives in ../website-bakhuis-content)

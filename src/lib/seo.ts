@@ -1,8 +1,8 @@
-import { SITE_URL, site } from '$lib/site';
+import { SITE_URL, site } from '#lib/site.js';
 import { diveMetaFor, diveOgImageFor, type PageMeta } from '@divelog/kit/server';
 import { blogPageMeta, jsonLdScript } from '@blog/kit/core';
-import { urls } from '$lib/divelog-config';
-import { blogConfig, blogUrls } from '$lib/blog-config';
+import { urls } from '#lib/divelog-config.js';
+import { blogConfig, blogUrls } from '#lib/blog-config.js';
 
 export { SITE_URL };
 

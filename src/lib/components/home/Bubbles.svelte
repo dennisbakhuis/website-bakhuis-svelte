@@ -82,17 +82,10 @@
   });
 </script>
 
-<div
-  class="bubbles"
-  class:deep={zone === 'depth'}
-  class:surfaced
-  bind:this={layer}
-  aria-hidden="true"
->
+<div class={['bubbles', { deep: zone === 'depth', surfaced }]} bind:this={layer} aria-hidden="true">
   {#each bubbles as b (b.id)}
     <span
-      class="bubble"
-      class:hidden={b.id >= visible}
+      class={['bubble', { hidden: b.id >= visible }]}
       style="{b.left === null
         ? `right: ${b.right}px`
         : `left: ${b.left}px`}; width: {b.size}px; height: {b.size}px"

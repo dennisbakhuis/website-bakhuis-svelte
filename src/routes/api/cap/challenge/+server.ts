@@ -1,7 +1,7 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { generateChallenge } from 'capjs-core';
 import type { RequestHandler } from './$types';
-import { isCapEnabled, getCapSecret } from '$lib/server/cap';
+import { isCapEnabled, getCapSecret } from '#lib/server/cap.js';
 
 export const prerender = false;
 
@@ -12,7 +12,7 @@ export const POST: RequestHandler = async () => {
 
   try {
     const challenge = await generateChallenge(getCapSecret());
-    return json(challenge);
+    return Response.json(challenge);
   } catch (err) {
     console.error('cap challenge generation failed', err);
     error(500, 'failed to generate challenge');

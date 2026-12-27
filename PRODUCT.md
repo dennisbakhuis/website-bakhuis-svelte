@@ -29,7 +29,7 @@ Nobody else has this data: a complete personal dive log with real dive-computer 
 
 ## Capabilities and Constraints
 
-- SvelteKit 2 + Svelte 5, plain CSS custom properties in `src/lib/styles/theme.css`; the kits read `--dl-*` and `--blog-*` tokens that fall back to the site's tokens.
+- SvelteKit 3 + Svelte 5, plain CSS custom properties in `src/lib/styles/theme.css`; the kits read `--dl-*` and `--blog-*` tokens that fall back to the site's tokens.
 - Strict CSP; self-hosted fonts via `@fontsource`; no third-party scripts.
 - `prefers-reduced-motion` must keep working for all animation.
 - The contact e-mail address is deliberately not published in the HTML; contact goes through the form.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { DiveNav, DivelogProvider } from '@divelog/kit';
-  import { divelogConfig } from '$lib/divelog-config';
+  import { divelogConfig } from '#lib/divelog-config.js';
 
   let { children } = $props();
 </script>

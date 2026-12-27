@@ -1,16 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import { superForm } from 'sveltekit-superforms';
   import { zod4Client as zodClient } from 'sveltekit-superforms/adapters';
   import type { SuperValidated } from 'sveltekit-superforms';
-  import { env } from '$env/dynamic/public';
+  import { PUBLIC_CAP_API_ENDPOINT, PUBLIC_CAP_ENABLED } from '$app/env/public';
   import {
     contactSchema,
     type ContactFormData,
     type FormFailureCode,
-  } from '$lib/forms/contact-schema';
-  import { capWidgetI18nProps } from '$lib/forms/cap-widget-i18n';
-  import { goHref } from '$lib/go-targets';
+  } from '#lib/forms/contact-schema.js';
+  import { capWidgetI18nProps } from '#lib/forms/cap-widget-i18n.js';
+  import { goHref } from '#lib/go-targets.js';
 
   type Props = { data: SuperValidated<ContactFormData> };
 
@@ -51,8 +52,8 @@
     },
   });
 
-  const apiEndpoint = env.PUBLIC_CAP_API_ENDPOINT ?? '';
-  const capEnabled = (env.PUBLIC_CAP_ENABLED ?? '').toLowerCase() === 'true';
+  const apiEndpoint = PUBLIC_CAP_API_ENDPOINT ?? '';
+  const capEnabled = (PUBLIC_CAP_ENABLED ?? '').toLowerCase() === 'true';
   const showCapWidget = capEnabled && !!apiEndpoint;
 
   if (!showCapWidget && !$form.capToken) {
@@ -73,7 +74,7 @@
 
   onMount(() => {
     if (!capWidget || !showCapWidget) return;
-    void import('$lib/cap-widget-loader').then((m) => m.loadCapWidget());
+    void import('#lib/cap-widget-loader.js').then((m) => m.loadCapWidget());
     const onSolve = (e: Event) => {
       $form.capToken = (e as CustomEvent<{ token: string }>).detail.token;
     };
@@ -101,7 +102,7 @@
   </div>
 {/if}
 
-<form method="POST" use:enhance class="contact-form" hidden={!!sentTo} novalidate>
+<form method="POST" {@attach fromAction(enhance)} class="contact-form" hidden={!!sentTo} novalidate>
   <div class="form-row">
     <div class="field">
       <label for="name">Your name</label>
@@ -144,11 +145,10 @@
       bind:value={$form.message}
       aria-invalid={!!$errors.message}
       aria-describedby="message-count{$errors.message ? ' message-error' : ''}"
-      required
-    ></textarea>
+      required></textarea>
     <div class="under">
       {#if $errors.message}<p class="form-error" id="message-error">{$errors.message[0]}</p>{/if}
-      <p class="count num" id="message-count" class:near={messageLength > 3600}>
+      <p class={['count num', { near: messageLength > 3600 }]} id="message-count">
         {messageLength} / 4000
       </p>
     </div>

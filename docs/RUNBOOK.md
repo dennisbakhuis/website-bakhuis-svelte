@@ -128,7 +128,7 @@ the same code everywhere. The site sets everything personal in `src/lib/divelog-
 **The blog kit** works the same way:
 `"@blog/kit": "github:dennisbakhuis/blog#v<version>&path:packages/kit"`. `src/lib/blog.ts` globs
 the posts from `$content/{blog,til}` and hands them to `createBlog`, `src/lib/blog-config.ts` holds the personal config (names, URL, copy, kinds),
-and `svelte.config.js` passes the `[[dive:…]]` / `[[site:…]]` resolvers to `blogPreprocess`.
+and `vite.config.ts` passes the `[[dive:…]]` / `[[site:…]]` resolvers (`src/lib/crosslinks.ts`) to `blogMarkdown`.
 The `blog/`, `feed.xml` and `til/` routes are a few lines each around the kit's helpers.
 
 **Updating the kits**: tag a release in the kit's repository, bump the tag in `package.json`
@@ -138,7 +138,7 @@ that installs (the Dockerfile's builder stage has it).
 
 **The posts** are compiled into the frontend at build time from `CONTENT_DIR` (default
 `../website-bakhuis-content/posts`, relative to this repository; a shell variable, not `.env`).
-`content.config.js` resolves it, `svelte.config.js` maps `$content` to it, and `vite.config.ts`
+`content.config.js` resolves it, and `vite.config.ts` maps `$content` to it and
 lets the dev server serve and watch that directory, nothing else of the content repo.
 `pnpm dev`, `pnpm build`, `pnpm test` and `pnpm check` stop with `No blog content in …` when
 `blog/` or `til/` is missing or holds no posts; only lint runs without it. A post ships with the next build of this site:
@@ -245,14 +245,21 @@ of magic links) and the git committer identity of its commits are set the same w
 (compose file, environment templates, data checkouts, the content repository's read-write
 deploy key) is documented in the infrastructure repo.
 
+**Environment variables.** `src/env.ts` declares every variable the site reads; SvelteKit
+reads them when the server starts, so one image serves both environments. A new variable needs
+an entry there before the code can import it. `ORIGIN` belongs to adapter-node, not to the
+site: without it the origin is `https://` plus the `Host` header, which is what a TLS-terminating
+reverse proxy needs.
+
 **Base images and trust stores.** The `Dockerfile` pins `node:<version>-slim` by digest in both
 stages and installs Debian's `ca-certificates` in both, so a CA distrust (such as the eMudhra
-intermediate compromise of 17 October 2026, fixed in Node 22.23.4 and `ca-certificates`
-20250419~deb12u2) reaches the site only through a new pin and a rebuild. Node's outbound TLS
+intermediate compromise of October 2026, fixed in Node 26.12.1 and `ca-certificates`
+20250419+deb13u1) reaches the site only through a new pin and a rebuild. Node's outbound TLS
 (nodemailer SMTP, the Umami API, Cap) uses Node's bundled root store; curl and git use Debian's.
 To upgrade, take the index digest from `docker buildx imagetools inspect node:<version>-slim`
 (it must list manifests: a freshly pushed tag can be an empty index for a few hours), update
-both `FROM` lines, `.nvmrc` and `engines.node`, then build and probe the image:
+both `FROM` lines and, for a new floor, `engines.node` (`.nvmrc` holds the major only), then build
+and probe the image:
 
 ```sh
 make docker-build

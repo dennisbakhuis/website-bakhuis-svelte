@@ -4,7 +4,7 @@
  * shipping the posts to the browser.
  */
 import { DEFAULT_KINDS, createUrls, resolveConfig } from '@blog/kit/core';
-import { SITE_URL, site } from '$lib/site';
+import { SITE_URL, site } from '#lib/site.js';
 
 export const blogConfig = resolveConfig({
   siteName: site.name,

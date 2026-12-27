@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { urls } from '$lib/divelog-config';
+  import { urls } from '#lib/divelog-config.js';
 </script>
 
 <svelte:head>

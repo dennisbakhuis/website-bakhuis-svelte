@@ -1,11 +1,11 @@
 import { fail, type Action } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 as zod } from 'sveltekit-superforms/adapters';
-import { contactSchema, type FormFailureCode } from '$lib/forms/contact-schema';
-import { verifyCapToken } from '$lib/server/cap';
-import { sendContactEmail } from '$lib/server/email';
-import { contactLimiter } from '$lib/server/rate-limiter';
-import { trackEvent } from '$lib/server/umami';
+import { contactSchema, type FormFailureCode } from '#lib/forms/contact-schema.js';
+import { verifyCapToken } from '#lib/server/cap.js';
+import { sendContactEmail } from '#lib/server/email.js';
+import { contactLimiter } from '#lib/server/rate-limiter.js';
+import { trackEvent } from '#lib/server/umami.js';
 
 export const contactAction: Action = async (event) => {
   const form = await superValidate(event.request, zod(contactSchema));
