@@ -6,13 +6,13 @@ Labels and messages are quoted in ASCII: `...` stands for the ellipsis character
 
 ## Journeys
 
-| ID    | Journey                                                                                                                                                              | Flows covered                          | Lanes               | Data                                                                                                        |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| J01-1 | Land on the front page, scroll the whole descent and watch the gauge, jump to the work, read the privacy page, then write a message with mistakes first and send it. | 01-1.1, 01-1.3, 01-3.1, 01-2.2, 01-2.1 | chrome, ios, safari | Deepest depth 44.4 m, last dive 674 at Slijk-Ewijk; message made in the test, mail to `contact@example.org` |
-| J01-2 | Open the front page with reduced motion, check that the gauge still reads and nothing moves, then leave through the outbound links.                                  | 01-1.2, 01-3.2                         | chrome, safari      | `/go/linkedin?from=footer`, `/go/github?from=contact`, `/go/medium?from=footer`, `/go/nope`                 |
-| J01-3 | Follow a dead link, read the error page and get back to the surface.                                                                                                 | 01-4.1, 01-1.3                         | chrome, ios         | `/nope`, `/blog/nope`, `/dive/99999`                                                                        |
-| J01-4 | A crawler reads robots.txt, follows the sitemap, checks the health probe and reads the share tags of the main pages.                                                 | 01-5.1, 01-5.2                         | chrome (requests)   | `/robots.txt`, `/sitemap.xml`, `/health`, `/`, `/contact`, `/privacy`                                       |
-| J01-5 | Hit the message limit: six sends in ten minutes, the sixth is refused.                                                                                               | 01-2.3                                 | chrome              | made in the test; run it last, it blocks the form for ten minutes                                           |
+| ID    | Journey                                                                                                                                                              | Flows covered                          | Lanes                      | Data                                                                                                        |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| J01-1 | Land on the front page, scroll the whole descent and watch the gauge, jump to the work, read the privacy page, then write a message with mistakes first and send it. | 01-1.1, 01-1.3, 01-3.1, 01-2.2, 01-2.1 | chrome, ios, safari        | Deepest depth 44.4 m, last dive 674 at Slijk-Ewijk; message made in the test, mail to `contact@example.org` |
+| J01-2 | Open the front page with reduced motion, check that the gauge still reads and nothing moves, then leave through the outbound links.                                  | 01-1.2, 01-3.2                         | chrome, safari: links only | `/go/linkedin?from=footer`, `/go/github?from=contact`, `/go/medium?from=footer`, `/go/nope`                 |
+| J01-3 | Follow a dead link, read the error page and get back to the surface.                                                                                                 | 01-4.1, 01-1.3                         | chrome, ios                | `/nope`, `/blog/nope`, `/dive/99999`                                                                        |
+| J01-4 | A crawler reads robots.txt, follows the sitemap, checks the health probe and reads the share tags of the main pages.                                                 | 01-5.1, 01-5.2                         | chrome (requests)          | `/robots.txt`, `/sitemap.xml`, `/health`, `/`, `/contact`, `/privacy`                                       |
+| J01-5 | Hit the message limit: six sends in ten minutes, the sixth is refused.                                                                                               | 01-2.3                                 | chrome                     | made in the test; run it last, it blocks the form for ten minutes                                           |
 
 Not in a journey:
 
@@ -89,7 +89,7 @@ Not in a journey:
 
 - **Starts:** the contact form, pressing "Send message" with something wrong.
 - **Steps:**
-  1. The fields with a mistake are marked and get a message under them. Under the form stands "Check the highlighted fields and try again." Focus moves to the first wrong field.
+  1. The fields with a mistake are marked and get a message under them. Under the form stands "Check the highlighted fields and try again." On a laptop, focus moves to the first wrong field; on a phone it stays where it was, so the keyboard does not cover the messages.
   2. The visitor corrects the fields and sends again (01-2.1).
 - **Ends:** the form stays, with what was typed. Nothing is sent.
 - **Errors and empty states:**
@@ -99,7 +99,7 @@ Not in a journey:
   - Message shorter than 10 characters: "Tell me a bit more (at least 10 characters)."
   - Message longer than 4000: the field stops at 4000, so "Your message can be at most 4000 characters." shows only for a request made without the form.
   - Human check on and not done: "Please confirm you are human first." Code only.
-  - The hidden "Website" field filled (a bot): only "Check the highlighted fields and try again.", with no field marked, and no request is made.
+  - The hidden "Website" field filled (a bot): only "Check the highlighted fields and try again.", with no field marked. The request is still made and answered 400.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `src/lib/forms/contact-schema.ts`, `src/lib/components/ContactForm.svelte`, `src/lib/server/contact-action.ts`
@@ -161,7 +161,7 @@ Not in a journey:
 - **Starts:** a machine asks for `/robots.txt`.
 - **Steps:**
   1. `/robots.txt` allows everything except `/admin` and `/api/`, and names `https://dennisbakhuis.nl/sitemap.xml`.
-  2. `/sitemap.xml` lists the front page (priority 1.0), `/blog` and `/contact` and every post that lives on the site (0.7), and from the log `/dive`, `/dive/sites`, `/dive/trips`, `/dive/gear`, every trip and every public dive (0.5). It may be cached for an hour. All addresses use the production host, whatever host answered.
+  2. `/sitemap.xml` lists the front page (priority 1.0), `/blog`, `/contact`, `/dive` and every post that lives on the site (0.7), and from the log `/dive/sites`, `/dive/trips`, `/dive/gear`, every trip and every public dive (0.5). It may be cached for an hour. All addresses use the production host, whatever host answered.
   3. `/health` answers `{"status":"ok"}` for the container check.
 - **Ends:** the crawler has 711 addresses in the test copy: 3 fixed pages (`/`, `/blog`, `/contact`), 5 posts, 4 log pages (`/dive`, sites, trips, gear), 25 trips and 674 dives.
 - **Errors and empty states:** if the log's server does not answer, the sitemap leaves the trips and dives out and still answers 200. Code only.
@@ -187,7 +187,7 @@ Not in a journey:
 
 ## Open questions
 
-1. A send with a mistake in a field still goes to the server (it answers 400) and counts toward the limit of five in ten minutes. I expected the browser to stop it, as it does for the hidden "Website" field. A visitor who fumbles the form a few times is locked out with "Too many messages in a row".
+1. A send with a mistake in a field still goes to the server (it answers 400) and counts toward the limit of five in ten minutes: the form has `novalidate`, so superforms skips its check in the browser. A visitor who fumbles the form a few times is locked out with "Too many messages in a row". Should the browser stop such a send?
 2. The limit is per address. Visitors behind one office or mobile network address share it. Is five in ten minutes meant per person?
 3. With the hidden "Website" field filled, the form says "Check the highlighted fields and try again." and marks nothing. Fine for a bot; a browser extension that fills every field would leave a person stuck with no hint.
 4. The sitemap has no dive site pages (210 in the copy), no region or people pages, and no `/privacy`. The site pages with their drawn maps are the strongest content. Left out on purpose?
