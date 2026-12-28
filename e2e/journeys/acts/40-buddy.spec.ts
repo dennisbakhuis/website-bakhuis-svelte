@@ -590,8 +590,7 @@ test(
       journey.expectErrors(/status of 410/);
 
       await journey.step('the dead link of a private dive', async () => {
-        const answer = await page.goto(link);
-        expect(answer!.status()).toBe(410);
+        await page.goto(link);
         await journey.look('dead private link');
         await expect(page.getByText(EXPIRED)).toBeVisible();
         await expect(page.locator('article.dive')).toHaveCount(0);
@@ -599,12 +598,18 @@ test(
 
       await journey.step('a dive that does not exist gets the same answer', async () => {
         const token = new URL(link).search;
-        const bodies = [`${SITE_URL}/dive/${number}`, `${SITE_URL}/dive/99999`].map(async (url) => {
-          const answer = await fetch(url + token);
+        const answerOf = async (dive: number) => {
+          const answer = await fetch(`${SITE_URL}/dive/${dive}${token}`);
+          const body = await answer.text();
           expect(answer.status).toBe(410);
-          expect(await answer.text()).toContain(EXPIRED);
-        });
-        await Promise.all(bodies);
+          expect(body).toContain(EXPIRED);
+          return {
+            cache: answer.headers.get('cache-control'),
+            robots: answer.headers.get('x-robots-tag'),
+            body: body.replaceAll(String(dive), '<number>').replace(/nonce="[^"]*"/g, 'nonce'),
+          };
+        };
+        expect(await answerOf(number)).toEqual(await answerOf(99999));
         expect((await fetch(`${SITE_URL}/dive/${number}`)).status).toBe(404);
       });
     } finally {

@@ -787,6 +787,7 @@ flows:
         server-public,
         server-signing,
         content-log,
+        site-pages,
         kit-signing,
         kit-dive,
         kit-map,
