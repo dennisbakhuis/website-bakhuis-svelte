@@ -308,8 +308,9 @@ const LINE: [number, number, string][] = [
   [175, 120, '11'],
   [220, 80, '11,5'],
   [265, 130, '14'],
-  [310, 90, '12'],
-  [350, 140, '9'],
+  // A level line, long enough to tap between its stations.
+  [290, 90, '12'],
+  [360, 90, '9'],
 ];
 
 test(
@@ -345,13 +346,23 @@ test(
         await saved(editor);
       });
     });
+    await journey.step('a finger beside a level line picks it', async () => {
+      await hand.tap(editor.tool('Select'));
+      // Its length stands on the line and would take the tap.
+      await hand.tap(editor.button('Line lengths'));
+      const line = editor.frame.locator('.edge[data-id="n7|n8"] .line');
+      const [box, at] = [(await editor.art.boundingBox())!, (await line.boundingBox())!];
+      const middle = { x: at.x + at.width / 2 - box.x, y: at.y + at.height / 2 - box.y };
+      await hand.tap(editor.at(middle.x, middle.y + 7));
+      await expect(editor.button('Delete line')).toBeVisible();
+    });
     const map = await newestMap('nld-zwembad', before);
     expect(map.nodes.map((node) => node.depth)).toEqual([3, 5, 8, 11, 11.5, 14, 12, 9, null]);
     expect(map.edges).toHaveLength(8);
     expect(map.edges.at(-1)).toMatchObject({ from: map.nodes[3]!.id, to: map.nodes[8]!.id });
     // Drawn where it was tapped: the view stands still while stations are laid.
     const [first, last] = [map.nodes[0]!, map.nodes[7]!];
-    expect((last.x - first.x) / (last.y - first.y)).toBeCloseTo((350 - 40) / (140 - 60), 0);
+    expect((last.x - first.x) / (last.y - first.y)).toBeCloseTo((360 - 40) / (90 - 60), 0);
   },
 );
 
@@ -403,8 +414,15 @@ test(
         await hand.tap(editor.button('Set scale'));
         await expect(editor.button('Set scale')).toHaveCount(0);
         await expect
-          .poll(async () => (await picture.boundingBox())!.width, 'the picture stays as it was')
-          .toBeCloseTo(moved.width, -1);
+          .poll(async () => {
+            const box = (await picture.boundingBox())!;
+            return Math.max(
+              Math.abs(box.x - moved.x),
+              Math.abs(box.y - moved.y),
+              Math.abs(box.width - moved.width),
+            );
+          }, 'how far the picture moved')
+          .toBeLessThan(5);
       });
       await journey.step('five points and save', async () => {
         for (const [x, y] of [
