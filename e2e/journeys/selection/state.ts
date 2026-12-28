@@ -396,9 +396,9 @@ function replaceFindings(state: State, run: LaneRun): void {
   state.findings = [...state.findings.filter((old) => !isReplaced(old)), ...fresh.values()];
 }
 
-/** The number of actions per task in the table under "Baseline" of `07-editors.md`. */
+/** The number of actions per task in the table under "Tasks" of `07-editors.md`. */
 export function readBaselines(doc: string): Record<string, number> {
-  const section = /^## Baseline\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(doc)?.[1] ?? '';
+  const section = /^## Tasks\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(doc)?.[1] ?? '';
   const rows = [...section.matchAll(/^\| *([MR]\d) *\|[^|]*\| *(\d+)\b[^|]*\|/gm)];
   const baselines: Record<string, number> = {};
   for (const [, task, count] of rows) baselines[task!] ??= Number(count);

@@ -1144,7 +1144,7 @@ test(
   async ({ device, journey }) => {
     const { page } = device;
     await device.signedOut();
-    journey.expectErrors(/ERR_FAILED|Failed to load resource/);
+    journey.expectErrors(/ERR_FAILED/);
     await page.route(/\/tiles\/index\.json/, (route) => route.abort('failed'));
 
     await journey.step('the flat world map with dots', async () => {

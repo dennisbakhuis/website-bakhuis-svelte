@@ -124,7 +124,7 @@ test(
       });
 
       await journey.step('files that are not an export', async () => {
-        journey.expectErrors(/400/);
+        journey.expectErrors(/status of 400/);
         const refused: [string, string][] = [
           [textFile(out('empty.db'), ''), 'Could not read export: not a ZIP or SQLite file'],
           [textFile(out('notes.db'), 'dive notes'), 'Could not read export: not a ZIP or SQLite'],
@@ -215,7 +215,7 @@ test(
       });
 
       await journey.step('Perdix XML, refused and imported', async () => {
-        journey.expectErrors(/400/);
+        journey.expectErrors(/status of 400/);
         const good = perdixXml(out(`perdix-${u}.xml`), serial, {
           number: computer + 10,
           start: `${date(1)}T10:00:00`,
@@ -240,7 +240,7 @@ test(
       });
 
       await journey.step('a Subsurface file with a new site and buddy', async () => {
-        journey.expectErrors(/400/);
+        journey.expectErrors(/status of 400/);
         await device.upload(subsurface, [textFile(out('not.ssrf'), 'not xml')]);
         await expect(page.getByText(/Could not parse export: Start tag expected/)).toBeVisible();
         await device.upload(subsurface, [textFile(out('empty.ssrf'), '')]);
@@ -340,7 +340,7 @@ test(
       const upload = files.getByLabel('Choose files');
       const rows = files.locator('li.row');
       await journey.step('photos, a scan and the cover', async () => {
-        journey.expectErrors(/400/);
+        journey.expectErrors(/status of 400/);
         const before = pushedHead();
         await device.upload(upload, [
           picture(out(`one-${u}.png`), 30),

@@ -58,7 +58,7 @@ test(
       });
 
       await journey.step('a second person of the same name is refused', async () => {
-        journey.expectErrors(/409/);
+        journey.expectErrors(/status of 409/);
         await page.goto('/admin/people/new');
         await box('First name').fill(`Nika${u}`);
         await box('Last name (private)').fill('Journey');
@@ -76,7 +76,7 @@ test(
           alias: `Fin${u}`,
           aliases: ['Nikki', 'Nik'],
         });
-        journey.expectErrors(/400/);
+        journey.expectErrors(/status of 400/);
         const file = page.locator('input[type=file]');
         await device.upload(file, [textFile(testInfo.outputPath('empty.png'), '')]);
         await expect(page.getByText(/Empty file|Upload failed/).first()).toBeVisible();
@@ -125,18 +125,11 @@ test(
             picture(testInfo.outputPath(`reel-${u}.png`)),
           ]),
         );
-        journey.expectErrors(/400|Empty file|Uncaught|AdminApiError/);
+        journey.expectErrors(/status of 400/);
         await device.upload(itemRow.locator('input[type=file]'), [
           textFile(testInfo.outputPath('nothing.png'), ''),
         ]);
-        await page.waitForTimeout(1_500);
-        if (!(await page.getByText(/Empty file|upload failed/i).count()))
-          journey.note({
-            severity: 'polish',
-            category: 'functional',
-            title: 'A refused gear photo shows nothing',
-            detail: 'an empty file is chosen as the photo of an item; no message appears',
-          });
+        await expect(page.getByText(/Empty file|upload failed/i).first()).toBeVisible();
       });
 
       await journey.step('half-typed forms are asked about before an edit', async () => {
@@ -161,7 +154,7 @@ test(
           setups.getByRole('button', { name: 'Create setup' }).click(),
         );
         await expect(toast(page, `${setupName} saved`)).toBeVisible();
-        journey.expectErrors(/409/);
+        journey.expectErrors(/status of 409/);
         await setups.getByLabel('Name', { exact: true }).fill(setupName);
         await setups.getByRole('button', { name: 'Create setup' }).click();
         await expect(page.getByRole('alert').getByText('Setup slug already in use')).toBeVisible();
@@ -177,18 +170,11 @@ test(
       });
 
       await journey.step('a delete that fails, then delete both', async () => {
-        journey.expectErrors(/ERR_INTERNET_DISCONNECTED|Failed to fetch|Failed to load resource/);
+        journey.expectErrors(/ERR_INTERNET_DISCONNECTED|Failed to fetch/);
         await device.offline(true);
         await setupRow.getByRole('button', { name: 'Delete' }).click();
         await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-        await page.waitForTimeout(1_500);
-        if (!(await page.getByText(/failed|could not/i).count()))
-          journey.note({
-            severity: 'polish',
-            category: 'functional',
-            title: 'A failed delete on the gear page shows nothing',
-            detail: 'offline, "Delete" on a setup: the dialog closes, the row stays, no message',
-          });
+        await expect(page.getByText(/failed|could not/i).first()).toBeVisible();
         await device.offline(false);
         await setupRow.getByRole('button', { name: 'Delete' }).click();
         await committed(`Delete gear setup ${setupId}`, () =>
@@ -212,7 +198,7 @@ test(
         await box('Waters (comma separated)').fill('Sea of journeys');
         await committed(`Add region ${region}`, () => button('Create').click());
         await expect(toast(page, `${regionName} created`)).toBeVisible();
-        journey.expectErrors(/409/);
+        journey.expectErrors(/status of 409/);
         await page.goto('/admin/sites');
         await page.getByRole('link', { name: 'Regions', exact: true }).click();
         await page.getByRole('link', { name: '+ New region' }).click();
@@ -242,7 +228,7 @@ test(
           .click();
         await expect(page.getByRole('heading', { name: 'Sites in this region' })).toBeVisible();
         await expect(page.getByText(/^Refused while \d+ sites use it\.$/)).toBeVisible();
-        journey.expectErrors(/409/);
+        journey.expectErrors(/status of 409/);
         await button('Delete region').click();
         await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
         await expect(page.getByText(/Still used by \d+ sites/).first()).toBeVisible();
@@ -259,7 +245,7 @@ test(
         await page.getByLabel('End date').fill('1999-07-08');
         await committed(`Add trip ${trip}`, () => button('Create').click());
         await expect(toast(page, `${tripName} created`)).toBeVisible();
-        journey.expectErrors(/409/);
+        journey.expectErrors(/status of 409/);
         await page.goto('/admin/trips/new');
         await box('Name').fill(tripName);
         await page.getByLabel('Start date').fill('1999-07-01');

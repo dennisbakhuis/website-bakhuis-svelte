@@ -93,24 +93,41 @@ export function preflight(): string[] {
 /** After the start: a call to the internet from inside must fail. */
 export function provesOffline(): string[] {
   const problems: string[] = [];
+  // Each probe says "open" or "blocked"; anything else proves nothing.
   const probes: [string, string[]][] = [
-    ['server', ['python', '-c', "import socket; socket.create_connection(('1.1.1.1', 443), 3)"]],
+    [
+      'server',
+      [
+        'python',
+        '-c',
+        [
+          'import socket',
+          'try:',
+          "  socket.create_connection(('1.1.1.1', 443), 3)",
+          "  print('open')",
+          'except OSError:',
+          "  print('blocked')",
+        ].join('\n'),
+      ],
+    ],
     [
       'site',
       [
         ...['node', '-e'],
-        "require('net').connect({host:'1.1.1.1',port:443,timeout:3000}).on('connect',()=>process.exit(0)).on('timeout',()=>process.exit(1)).on('error',()=>process.exit(1))",
+        "const say=(t)=>{console.log(t);process.exit(0)};require('net').connect({host:'1.1.1.1',port:443,timeout:3000}).on('connect',()=>say('open')).on('timeout',()=>say('blocked')).on('error',()=>say('blocked'))",
       ],
     ],
   ];
   for (const [service, command] of probes) {
+    let said: string;
     try {
-      compose(['exec', '-T', service, ...command]);
-      problems.push(`${service}: can reach the internet`);
+      said = compose(['exec', '-T', service, ...command]).trim();
     } catch (error) {
-      if (/is not running|no such service/i.test((error as Error).message))
-        problems.push(`${service}: is not running`);
+      said = (error as Error).message;
     }
+    if (/(^|\n)open$/.test(said)) problems.push(`${service}: can reach the internet`);
+    else if (!/(^|\n)blocked$/.test(said))
+      problems.push(`${service}: no proof that it is offline: ${said.slice(0, 200)}`);
   }
   return problems;
 }

@@ -22,15 +22,17 @@ export function up(build = true): string {
   const dir = path.join(REPORTS_DIR, 'stacks', stamp());
   mkdirSync(dir, { recursive: true });
   process.env.RUN_DIR = dir;
-  prepareRun();
-  if (build) buildImages();
-  const before = preflight();
-  if (before.length) throw new Error(`preflight:\n- ${before.join('\n- ')}`);
-  startStack();
-  const after = provesOffline();
-  if (after.length) {
-    stopStack();
-    throw new Error(`preflight:\n- ${after.join('\n- ')}`);
+  try {
+    prepareRun();
+    if (build) buildImages();
+    const before = preflight();
+    if (before.length) throw new Error(`preflight:\n- ${before.join('\n- ')}`);
+    startStack();
+    const after = provesOffline();
+    if (after.length) throw new Error(`preflight:\n- ${after.join('\n- ')}`);
+  } catch (error) {
+    down();
+    throw error;
   }
   writeFileSync(CURRENT, dir);
   return dir;

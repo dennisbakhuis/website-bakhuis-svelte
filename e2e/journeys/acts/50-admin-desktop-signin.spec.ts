@@ -135,14 +135,7 @@ test(
       await journey.look('no dive matches');
       await page.getByRole('link', { name: 'Clear the filters' }).click();
       await expect(summary).toContainText(/Showing [12]00 of/);
-      const left = await search.inputValue();
-      if (left)
-        journey.note({
-          severity: 'polish',
-          category: 'functional',
-          title: '"Clear the filters" leaves the search text in the box',
-          detail: `the list shows everything while the box still reads "${left}"`,
-        });
+      await expect(search).toHaveValue('');
     });
 
     await journey.step('a row opens the dive', async () => {
@@ -249,7 +242,7 @@ test(
     await journey.step('no answer from the server', async () => {
       await page.goto('/admin/login');
       await email.fill(stranger);
-      journey.expectErrors(/ERR_INTERNET_DISCONNECTED|Failed to fetch|Failed to load resource/);
+      journey.expectErrors(/ERR_INTERNET_DISCONNECTED|Failed to fetch/);
       await device.offline(true);
       await send.click();
       await expect(page.getByText('Could not send the link')).toBeVisible();
@@ -257,7 +250,7 @@ test(
     });
 
     await journey.step('the sixth request in ten minutes is refused', async () => {
-      journey.expectErrors(/429/);
+      journey.expectErrors(/status of 429/);
       for (let request = 2; request <= 6; request += 1) {
         await page.goto('/admin/login');
         await email.fill(stranger);
@@ -322,7 +315,7 @@ test(
       await page.locator('#dl-dive-duration_min').fill('30');
       await page.locator('#dl-dive-max_depth_m').fill('12');
       await device.signedOut();
-      journey.expectErrors(/401/);
+      journey.expectErrors(/status of 401/);
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByText('Not signed in', { exact: true })).toBeVisible();
       await expect(page.locator('#dl-dive-max_depth_m')).toHaveValue('12');

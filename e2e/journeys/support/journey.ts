@@ -39,7 +39,10 @@ export interface Journey {
   step<T>(name: string, run: () => Promise<T>): Promise<T>;
   /** Check the page and take its picture. `axe: false` only for a page looked at a moment before. */
   look(name: string, options?: { axe?: boolean }): Promise<void>;
-  /** Console errors this journey provokes on purpose, such as a 404 it asks for. */
+  /**
+   * Console errors this journey provokes on purpose, such as a 404 it asks for. Called in a step
+   * it holds until the end of that step, else for the whole test.
+   */
   expectErrors(...patterns: RegExp[]): void;
   /** Something seen that is not an assertion: polish, or a bug that need not stop the journey. */
   note(finding: RawFinding): void;
@@ -108,12 +111,17 @@ export const test = base.extend<
     const journey: Journey = {
       async step(name, run) {
         step = name;
+        const known = allowed.length;
         try {
           return await base.step(name, run);
         } catch (error) {
           data.failedStep ??= name;
           throw error;
         } finally {
+          if (allowed.length > known) {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            allowed.length = known;
+          }
           collect();
         }
       },

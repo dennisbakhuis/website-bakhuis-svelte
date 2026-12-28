@@ -92,7 +92,7 @@ test(
       });
 
       await journey.step('what the server refuses is shown under the field', async () => {
-        journey.expectErrors(/422|409/);
+        journey.expectErrors(/status of (422|409)/);
         await field(page, 'max_depth_m').fill('900');
         await save.click();
         await expect(page.getByText('The server did not accept some fields.')).toBeVisible();
@@ -191,7 +191,7 @@ test(
         await field(page, 'max_depth_m').press('Enter');
         await page.waitForTimeout(700);
         await expect(page).toHaveURL(/\/admin\/dives\/new/);
-        journey.expectErrors(/400/);
+        journey.expectErrors(/status of 400/);
         await field(page, 'max_depth_m').press('Control+s');
         await expect(page).toHaveURL(new RegExp(`/admin/dives/${number}$`));
         dives.push(number);

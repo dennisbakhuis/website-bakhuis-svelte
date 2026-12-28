@@ -172,7 +172,7 @@ async function makeDive(more: Record<string, unknown> = {}): Promise<number> {
 }
 
 const backup = (page: Page, key: string) =>
-  page.evaluate((name) => sessionStorage.getItem(`dl-dive-backup:${name}`), key);
+  page.evaluate((name) => localStorage.getItem(`dl-dive-backup:${name}`), key);
 
 async function pickByHand(device: Device, box: Locator, typed: string, option: string) {
   await typeByHand(device, box, typed);
@@ -261,7 +261,7 @@ test(
   async ({ device, journey }) => {
     const { page } = device;
     const made: number[] = [];
-    journey.expectErrors(/status of 404/, /Load failed/);
+    journey.expectErrors(/Load failed/);
     await device.signIn();
     try {
       await journey.step('the admin bar on a phone', async () => {
@@ -406,7 +406,7 @@ test(
 
       const files = page.getByRole('group', { name: 'Upload files' });
       await journey.step('a photo on the saved dive uploads at once', async () => {
-        await device.upload(files.locator('input[type=file]'), [HEIC]);
+        await device.upload(files.locator('input[type=file][multiple]'), [HEIC]);
         await expect.poll(async () => (await storedDive(number)).attachments.length).toBe(2);
         const added = (await storedDive(number)).attachments[1]!;
         expect(added.mime, 'a HEIC photo is stored as JPEG').toBe('image/jpeg');
@@ -430,7 +430,7 @@ test(
 
       await journey.step('without a connection the file has to be chosen again', async () => {
         await cutFetch(page);
-        await device.upload(files.locator('input[type=file]'), [PHOTO]);
+        await device.upload(files.locator('input[type=file][multiple]'), [PHOTO]);
         await expect(page.getByText('phone-photo.jpg: upload failed').first()).toBeVisible();
         await mendFetch(page);
         expect((await storedDive(number)).attachments).toHaveLength(2);
@@ -476,7 +476,7 @@ test(
       await expectInView(page.getByRole('button', { name: '+ New site' }), '+ New site');
     });
     await closeKeyboard(page);
-    await page.evaluate(() => sessionStorage.clear());
+    await page.evaluate(() => localStorage.clear());
   },
 );
 
@@ -488,14 +488,17 @@ test(
     await device.signIn();
     const number = await makeDive();
     try {
-      await journey.step('the one file field of a saved dive', async () => {
+      await journey.step('one field for the library, one for the camera', async () => {
         await page.goto(`/admin/dives/${number}`);
-        const fields = page
-          .getByRole('group', { name: 'Upload files' })
-          .locator('input[type=file]');
-        await expect(fields.first()).toBeAttached();
-        const forced = await fields.evaluate((input) => input.getAttribute('capture'));
-        expect(forced, 'capture makes the iPhone open the camera, not the library').toBeNull();
+        const files = page.getByRole('group', { name: 'Upload files' });
+        const library = files.locator('input[type=file][multiple]');
+        const camera = files.locator('input[type=file][capture]');
+        await expect(files.locator('input[type=file]')).toHaveCount(2);
+        expect(
+          await library.getAttribute('capture'),
+          'capture makes the iPhone open the camera, not the library',
+        ).toBeNull();
+        await expect(camera).toHaveAttribute('capture', 'environment');
       });
     } finally {
       await removeDives(number);
@@ -517,7 +520,7 @@ test(
       { number: 12, start: at(150), maxDepth: 17, minutes: 55 },
     ]);
     let drafts: number[] = [];
-    journey.expectErrors(/status of 404/, /Load failed/);
+    journey.expectErrors(/Load failed/);
     await device.signIn();
     try {
       await journey.step('the import page', async () => {
@@ -621,17 +624,7 @@ test(
         await touch(device, next);
         await page.waitForURL(new RegExp(`/admin/dives/${second}$`));
         await touch(device, page.getByRole('link', { name: 'Previous draft' }));
-        const leave = page.getByRole('button', { name: 'Leave', exact: true });
-        await page.waitForTimeout(800);
-        if (await leave.isVisible()) {
-          journey.note({
-            severity: 'polish',
-            category: 'functional',
-            title: 'An untouched draft counts as changed',
-            detail: `leaving draft #${second} asks "Leave without saving?" (05 open question 5)`,
-          });
-          await leave.click();
-        }
+        // An untouched draft asks nothing on the way out.
         await page.waitForURL(new RegExp(`/admin/dives/${first}$`));
       });
 
@@ -726,7 +719,7 @@ test(
     let siteId = '';
     let number = 0;
     // the id check asks for the site and gets 404 while the id is free
-    journey.expectErrors(/Load failed/, /status of 404/);
+    journey.expectErrors(/Load failed/);
     await device.signIn();
     simctl('location', udid, 'set', `${lat.toFixed(5)},${lon.toFixed(5)}`);
     simctl('privacy', udid, 'grant', 'location', SAFARI);
@@ -982,7 +975,7 @@ test(
     const section = page.getByLabel('Section / line');
     const save = page.getByRole('button', { name: 'Save', exact: true });
     const unsaved = page.getByText('Unsaved changes', { exact: false }).first();
-    journey.expectErrors(/status of 404/, /Load failed/);
+    journey.expectErrors(/Load failed/);
     try {
       await journey.step('typing goes on and Save says it failed', async () => {
         await page.goto(`/admin/dives/${number}`);
@@ -990,7 +983,7 @@ test(
         await typeByHand(device, section, 'upstream');
         await closeKeyboard(page);
         await touch(device, save);
-        await expect(page.getByText('Save failed').first()).toBeVisible();
+        await expect(page.getByText(/No connection\. Your changes are kept/).first()).toBeVisible();
         await expect(section).toHaveValue('upstream');
         await expect(unsaved).toBeVisible();
         expect(await backup(page, String(number))).toContain('upstream');
@@ -1041,7 +1034,7 @@ test(
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden')
               Object.assign(window, {
-                journeyHidden: sessionStorage.getItem(
+                journeyHidden: localStorage.getItem(
                   `dl-dive-backup:${location.pathname.split('/').pop()}`,
                 ),
               });

@@ -55,7 +55,7 @@ const SITE: Record<string, string> = {
     '# 01\n\n## Flows\n\n### 01-1.1 Contact\n\ntext\n\n### 01-1.2 Blog\n\ntext\n',
   'docs/flows/03-diver.md':
     '# 03\n\n### 03-1.1 The site map\n\ntext\n\n### 03-1.2 A dive\n\ntext\n',
-  'docs/flows/07-editors.md': `# 07\n\n## Baseline\n\n| Task | Record | Actions today |\n| --- | --- | --- |\n${tasks
+  'docs/flows/07-editors.md': `# 07\n\n## Tasks\n\n| Task | Record | Before |\n| --- | --- | --- |\n${tasks
     .map((task) => `| ${task} | x | 10 (8 taps) |`)
     .join('\n')}\n\n### 07-1.1 Draw a map\n\ntext\n\n### 07-1.2 Draw a route\n\ntext\n`,
   'e2e/journeys/support/helper.ts': 'helper',

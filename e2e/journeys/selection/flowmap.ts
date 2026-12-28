@@ -245,7 +245,11 @@ export function requestGaps(map: FlowMap, flows: string[], requests: unknown): s
   const listed = new Set(flows.flatMap((flow) => map.flows[flow]?.areas ?? []));
   const gaps = new Set<string>();
   for (const request of requests.map(String)) {
-    const url = request.replace(/[?#].*$/, '').replace(/(?<=.)\/$/, '');
+    // SvelteKit asks for the data of a page next to its address.
+    const url = request
+      .replace(/[?#].*$/, '')
+      .replace(/\/__data\.json$/, '/')
+      .replace(/(?<=.)\/$/, '');
     if (servedBy(url, map.sharedRoutes)) continue;
     const serving = Object.entries(map.areas)
       .filter(([, area]) => Array.isArray(area.routes) && servedBy(url, area.routes))

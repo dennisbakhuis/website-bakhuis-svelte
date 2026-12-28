@@ -240,6 +240,21 @@ function createAgent(engine: any) {
       (node as HTMLElement).click();
   };
 
+  // A phone and Safari have the real internet: a tap that lands on a link away is stopped here.
+  window.addEventListener(
+    'click',
+    (event) => {
+      const link = (event.composedPath()[0] as Element).closest?.<HTMLAnchorElement>('a[href]');
+      if (!link || !/^https?:/.test(link.href)) return;
+      const away = new URL(link.href);
+      if (away.origin === location.origin && !away.pathname.startsWith('/go/')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      console.error(`A tap on a link to another site was stopped: ${link.href}`);
+    },
+    true,
+  );
+
   const operations: Record<string, (selector: string, arg: any) => Promise<object> | object> = {
     async click(selector, arg) {
       const spot = await target(one(selector), arg.attempt);

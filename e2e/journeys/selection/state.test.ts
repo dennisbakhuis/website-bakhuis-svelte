@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, beforeEach, describe, test } from 'node:test';
 import type { Finding, Outcome } from '../types.ts';
@@ -14,6 +14,7 @@ import {
   recordDocCheck,
   recordStage,
   setWaiting,
+  TASKS,
   updateState,
 } from './state.ts';
 import { World } from './world.ts';
@@ -180,7 +181,7 @@ test('docs-check lists the flows whose routes changed since the check', () => {
 });
 
 test('the baselines are read from the table', () => {
-  const doc = `## Baseline
+  const doc = `## Tasks
 
 | M1 | site \`a\` (none) | 12 (7 taps, 3 drags) - code only | No |
 | M2 | x | not measured | |
@@ -191,4 +192,12 @@ test('the baselines are read from the table', () => {
 | M2 | Cave line map | 07-1.1 |
 `;
   assert.deepEqual(readBaselines(doc), { M1: 12, R1: 19 });
+});
+
+test('the real document has a baseline for every task', () => {
+  const doc = readFileSync(
+    path.join(import.meta.dirname, '../../../docs/flows/07-editors.md'),
+    'utf8',
+  );
+  assert.deepEqual(Object.keys(readBaselines(doc)), [...TASKS]);
 });
