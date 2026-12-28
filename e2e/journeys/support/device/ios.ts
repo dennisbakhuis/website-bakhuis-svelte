@@ -6,6 +6,7 @@ import { HomeScreen } from '../../ios/homeScreen.ts';
 import { listPages, PageSession, startInspector, stopInspector } from '../../ios/inspector.ts';
 import {
   bootIphone,
+  forgetTabs,
   DEVICE_MODEL,
   journeyIphone,
   otherSimulatorsRunning,
@@ -48,11 +49,13 @@ async function attachTo(base: string): Promise<PageSession> {
 
 export function openUrl(udid: string, url: string, fresh = true): void {
   if (!url.startsWith(`${SITE_URL}/`)) throw new Error(`the phone only opens ${SITE_URL}`);
-  if (fresh)
+  if (fresh) {
     spawnSync('xcrun', ['simctl', 'terminate', udid, SAFARI], {
       encoding: 'utf8',
       timeout: 30_000,
     });
+    forgetTabs();
+  }
   simctl('openurl', udid, url);
 }
 
@@ -138,6 +141,12 @@ class Finger implements Hand {
           bottom: top + view.height,
         };
       });
+    // While the keyboard slides, everything moves: a person waits for that, too.
+    const height = () => this.page.evaluate<number>('visualViewport.height');
+    for (let last = -1, now = await height(); now !== last; now = await height()) {
+      last = now;
+      await sleep(80);
+    }
     let box = await inView();
     const spot = (from: typeof box): Point =>
       'in' in target

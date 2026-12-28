@@ -504,7 +504,9 @@ test(
     const depth = before!.nodes.find((node) => node.label === 'Breakdown Room')!.depth;
     const next = depth === 14.5 ? '15.5' : '14.5';
     await journey.count('M6', async () => {
-      await hand.tap(page.getByRole('button', { name: /^Edit / }).first());
+      const shown = page.getByRole('button', { name: /^Edit / }).first();
+      await reach(device, shown);
+      await hand.tap(shown);
       await expect(editor.art).toBeVisible();
       await journey.look('the largest map');
       await journey.step('find the point', async () => {
@@ -592,7 +594,9 @@ test(
     await journey.step('a commons map is copied before it is changed', async () => {
       const shared = await mapsOf('egy-shaab-samadai');
       await page.goto('/admin/sites/egy-shaab-samadai/maps');
-      await hand.tap(page.getByRole('button', { name: /^Edit / }).first());
+      const shown = page.getByRole('button', { name: /^Edit / }).first();
+      await reach(device, shown);
+      await hand.tap(shown);
       await expect(page.getByText('This map belongs to the commons')).toBeVisible();
       await journey.look('a commons map');
       await hand.tap(page.getByRole('button', { name: 'Make my own copy' }));

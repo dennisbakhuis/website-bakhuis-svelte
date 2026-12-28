@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
 import { sh } from '../support/shell.ts';
 
 /** The journeys' own iPhone simulator. No other simulator is ever touched. */
@@ -61,4 +63,20 @@ export function screenshot(udid: string, file: string): Buffer {
   simctl('io', udid, 'screenshot', '--type=png', file);
   if (!existsSync(file)) throw new Error(`no screenshot at ${file}`);
   return readFileSync(file);
+}
+
+/**
+ * Closes the tabs earlier runs left in Safari: a row of them takes the screen a journey measures.
+ * Safari must not be running.
+ */
+export function forgetTabs(): void {
+  const { udid } = journeyIphone();
+  const safari = path.join(
+    homedir(),
+    'Library/Developer/CoreSimulator/Devices',
+    udid,
+    'data/Library/Safari',
+  );
+  for (const store of ['SafariTabs.db', 'BrowserState.db'])
+    for (const end of ['', '-wal', '-shm']) rmSync(path.join(safari, store + end), { force: true });
 }
