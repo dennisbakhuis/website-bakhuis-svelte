@@ -187,13 +187,15 @@ test(
         await tab(/^Photos/).click();
         const files = page.locator('section.attachments');
         const before = pushedHead();
-        await device.upload(files.locator('input[type=file]'), [
+        await device.upload(files.getByLabel('Choose files'), [
           picture(testInfo.outputPath(`pit-${u}.png`)),
         ]);
         await expect(files.locator('li.row')).toHaveCount(1);
         await expectPushed(before, `Attach photo to site ${siteId}`);
+        const licence = files.getByRole('combobox', { name: 'Licence' });
+        await licence.selectOption('CC-BY-4.0');
+        await expect.poll(() => storedText(file)).toContain('CC-BY-4.0');
         for (const [label, value] of [
-          ['Licence', 'CC-BY-4.0'],
           ['Author', `Journey ${u}`],
           ['Source URL', 'https://example.org/pit'],
         ] as const) {
@@ -216,13 +218,15 @@ test(
         await expect(page.getByRole('button', { name: 'Start from OpenStreetMap' })).toBeVisible();
         await page.getByRole('button', { name: 'Blank stick map' }).click();
         await expect(page.getByText('New map, not saved yet')).toBeVisible();
+        const surface = page.getByRole('group', { name: 'Drawing canvas' }).locator('svg').first();
+        await surface.click({ position: { x: 200, y: 200 } });
         await tab(/^Details/).click();
-        const question = dialog(page, 'Leave the map with unsaved changes?');
-        await question.getByRole('button', { name: 'Stay' }).click();
-        await expect(page.getByText('New map, not saved yet')).toBeVisible();
-        await tab(/^Details/).click();
-        await question.getByRole('button', { name: 'Leave' }).click();
         await expect(text('Name')).toBeVisible();
+        await tab(/^Maps/).click();
+        await expect(page.getByText('Your unsaved drawing from')).toBeVisible();
+        await page.getByRole('button', { name: 'Discard it' }).click();
+        await dialog(page, 'Discard the new map?').getByRole('button', { name: 'Discard' }).click();
+        await expect(page.getByText('New map, not saved yet')).toHaveCount(0);
         await page.goto(`/admin/sites/${siteId}/maps?draft=sitemap`);
         await expect(page.getByText('New map, not saved yet')).toBeVisible();
       });

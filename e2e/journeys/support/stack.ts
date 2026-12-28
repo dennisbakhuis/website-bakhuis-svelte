@@ -149,7 +149,7 @@ export function startStack(env: Record<string, string> = {}): void {
 
 /** Restart one service with other settings, for the journeys that need them (captcha, dead mail). */
 export function restartService(service: string, env: Record<string, string> = {}): void {
-  compose(['up', '-d', '--wait', '--no-deps', service], { ...GIT_ON, ...env });
+  compose(['up', '-d', '--wait', '--no-deps', '--force-recreate', service], { ...GIT_ON, ...env });
 }
 
 export function stopStack(): void {

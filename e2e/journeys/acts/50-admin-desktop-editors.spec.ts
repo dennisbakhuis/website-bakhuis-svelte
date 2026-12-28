@@ -92,7 +92,7 @@ test(
         await page.goto(`/admin/sites/${siteId}/maps`);
         await page.getByRole('button', { name: 'Blank stick map' }).click();
         await expect(page.getByText('New map, not saved yet')).toBeVisible();
-        await expect(page.getByText(/Click or tap anywhere to place the entrance/)).toBeVisible();
+        await expect(page.getByText(/Click anywhere to place the entrance/)).toBeVisible();
         await expect(tool('Station')).toBeChecked();
         await at(0.2, 0.5);
         await at(0.8, 0.5);

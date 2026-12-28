@@ -105,11 +105,15 @@ test(
       });
 
       await journey.step('a new site from the site box', async () => {
+        // Asking whether the new id is free answers 404 when it is.
+        journey.expectErrors(/404 \(Not Found\).*\/admin\/sites\//);
         await page.getByRole('combobox', { name: 'Site' }).fill(siteName);
         await page.getByRole('button', { name: /\+ New site/ }).click();
         const panel = dialog(page, 'New site');
         const create = panel.getByRole('button', { name: 'Create & use' });
         await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue(siteName);
+        // The country of the last site is suggested; here there is none yet.
+        await panel.getByRole('combobox', { name: /^Country/ }).selectOption('');
         await create.click();
         await expect(
           panel.getByText('Pick the country, or place the pin and it is filled in.'),
@@ -121,7 +125,7 @@ test(
         await expect(panel.getByText(/Not a position I can read/)).toBeVisible();
         await coordinates.fill('45.1, 1.2');
         await set.click();
-        await expect(panel.getByText(/^In France/)).toBeVisible();
+        await expect(panel.getByText(/In\s+France/)).toBeVisible();
         await expect(panel.getByText('from the pin')).toBeVisible();
         await expect(panel.getByText(/already in use|· available/)).toContainText('available');
         await journey.look('new site dialog');
@@ -153,14 +157,15 @@ test(
 
       await journey.step('gas, conditions and a queued photo', async () => {
         await page.getByRole('button', { name: '+ Tank' }).click();
+        // A new tank starts as a D12; without its cylinder a filled row is refused.
+        const cylinder = field(page, 'tanks-0-cylinder');
+        await expect(cylinder).toHaveValue('D12');
+        await cylinder.fill('');
         await save.click();
-        await expect(page.locator('#dl-dive-tanks-0-cylinder')).toBeVisible();
-        const volume = field(page, 'tanks-0-volume_l');
-        await volume.fill('12');
-        await expect(page.getByText('Cylinder required')).toHaveCount(0);
-        await save.click();
-        await expect(page.getByText('Cylinder required')).toBeVisible();
-        await field(page, 'tanks-0-cylinder').selectOption({ index: 1 });
+        await expect(page.getByText('Cylinder required', { exact: true })).toBeVisible();
+        await expect(page).toHaveURL(/\/admin\/dives\/new/);
+        await cylinder.fill('D12');
+        await field(page, 'tanks-0-volume_l').fill('12');
         await page.locator('summary', { hasText: 'Conditions' }).click();
         await page.getByRole('button', { name: 'cave', exact: true }).click();
         await expect(page.getByRole('button', { name: 'cave', exact: true })).toHaveAttribute(
@@ -168,7 +173,7 @@ test(
           'true',
         );
         await page.locator('summary', { hasText: 'Story' }).click();
-        await page.getByLabel('Story (markdown)').fill(`A **bold** dive ${u}.`);
+        await page.getByRole('textbox', { name: 'Diary' }).fill(`A **bold** dive ${u}.`);
         await page.getByRole('button', { name: 'Preview' }).click();
         await expect(page.locator('strong', { hasText: 'bold' })).toBeVisible();
         await device.upload(page.locator('form input[type=file]').first(), [
@@ -315,7 +320,7 @@ test(
           const before = pushedHead();
           await question.getByRole('button', { name: 'Delete' }).click();
           await expect(toast(page, `Dive #${dive} deleted`)).toBeVisible();
-          await expect(page).toHaveURL(`${SITE_URL}/admin`);
+          await expect(page).toHaveURL(/\/admin\/dives$/);
           await expectPushed(before, `Delete dive #${dive}`);
           expect(isStored(diveFile(dive))).toBe(false);
         }

@@ -337,7 +337,7 @@ test(
       });
 
       const files = page.locator('section.attachments');
-      const upload = files.locator('input[type=file]');
+      const upload = files.getByLabel('Choose files');
       const rows = files.locator('li.row');
       await journey.step('photos, a scan and the cover', async () => {
         journey.expectErrors(/400/);
@@ -441,7 +441,7 @@ test(
         await save.click();
         const link = await signLink(since);
         const signed = await fetch(
-          `${SITE_URL}/api/v1/sign/${new URL(link).searchParams.get('sign')}`,
+          `${SITE_URL}/api/v1/dive/sign/${new URL(link).searchParams.get('sign')}`,
           {
             method: 'POST',
             headers: {
