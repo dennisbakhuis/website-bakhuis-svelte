@@ -2,7 +2,7 @@
 
 End-to-end tests of every process flow of the dive log site (the public site, /dive and its admin), per role, against a local stack on this Mac. A run collects and reports findings. It fixes nothing in the site, kit or server.
 
-Lanes: desktop Chrome in full; real desktop Safari and iOS Safari on a short list. Android, dev and prod are out of scope.
+Dennis uses the site and its admin in Safari on an iPhone, so iOS Safari is a main lane. Lanes: desktop Chrome for everything a laptop does; iOS Safari for everything Dennis or a visitor does on a phone; real desktop Safari on a short list. Android, dev and prod are out of scope.
 
 The work has a one-time setup (stages 1 to 4) and a cycle that is repeated. A cycle tests only what changed since the last clean pass and reuses the rest.
 

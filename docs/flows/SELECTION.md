@@ -42,7 +42,7 @@ Where the files are read:
 
 Every file in the site, kit, server and content trees must match an area, a shared list or `ignore`. A file that matches none is **unmapped**: every flow runs, and the report lists the file first, until it is mapped. A flow without a map entry always runs.
 
-Cross-check: in the chrome lane the harness records the routes each journey requests and, from the server's access log, the API paths (most are called by the site, not the browser). A request served by an area the flow does not list makes the result not reusable and is reported as a map gap.
+Cross-check: in every lane the harness records the routes each journey requests (in ios and safari from the site's log) and, from the server's access log, the API paths (most are called by the site, not the browser). A request served by an area the flow does not list makes the result not reusable and is reported as a map gap.
 
 ## Output
 

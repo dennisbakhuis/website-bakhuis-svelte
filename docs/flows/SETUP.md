@@ -15,7 +15,7 @@ Take the roles from the code and `PRODUCT.md`. At least:
 3. **Fellow diver:** find a site (search, map, region), read it (depth, entry, drawn map), see the dives there; a trip day by day; a dive with its computer profile; the public people, gear and region pages.
 4. **Buddy:** sign a dive through an emailed link, without an account; used, expired and wrong links.
 5. **Admin on a laptop:** sign in by emailed link and sign out; log a dive by hand; import Subsurface XML, Shearwater XML and Shearwater Cloud; drafts and publishing; edit and delete; the unsaved-changes guard; sites, including search in the commons and "near me"; draw, trace and seed a map; media; people, gear, regions and trips; mark as reviewed; pin a commons site; pull the log and the commons; the git commit each edit makes.
-6. **Admin on a phone:** the same core tasks on a small screen. There is no offline mode, so describe what happens to an unsaved form when the connection drops, the session expires or the page reloads.
+6. **Admin on an iPhone, in Safari (how Dennis uses it):** every admin task, on a small screen. Say per task whether it can be done there, and what gets in the way: the on-screen keyboard covering fields or buttons, file and photo pickers, date and number inputs, the map by touch, location. There is no offline mode, so describe what happens to an unsaved form when the connection drops, the session expires or the page reloads.
 
 Proposing a site to the commons is a command-line tool, and there is no backup screen (the git remote is the backup). Describe both briefly; they get no browser test.
 
@@ -31,11 +31,11 @@ Fix the docs. At the stop, show the review, the open questions, the number of fl
 
 **Lanes**
 
-- **chrome:** desktop Chrome (`channel: "chrome"`), all acts, including the admin-on-a-phone act at phone size with touch.
+- **chrome:** desktop Chrome (`channel: "chrome"`), all acts except `60-admin-phone`, which belongs to the ios lane.
 - **safari:** real desktop Safari through safaridriver, short list. Playwright can't drive it, so port VoetLink's adapter.
-- **ios:** Safari in the iOS Simulator, short list. Port VoetLink's adapter.
+- **ios:** Safari in the iOS Simulator, on the iPhone model Dennis has (ask at stop 1). `60-admin-phone` in full, plus the main journeys of the visitor, reader, diver and buddy. Port VoetLink's adapter. A step the adapter can't do for real (pinch, native pickers) goes on the manual checklist, marked as not tested, never as passed.
 
-The short list is the smoke test plus the most important journeys of each role, including one import with a file and one map view.
+The safari short list is the smoke test plus the most important journeys of each role, including one import with a file and one map view.
 
 **Sign-in:** set a test owner address, request the link once per lane, read it from the mail catcher and reuse the session. Links expire after about 2 minutes, and requests are rate-limited.
 
@@ -49,7 +49,7 @@ The short list is the smoke test plus the most important journeys of each role, 
 
 Test once that `prefers-reduced-motion` stops the descent animation.
 
-**Check this early:** the site sends `Permissions-Policy: geolocation=()` (`src/hooks.server.ts`), which probably breaks "use my location" in the admin. Confirm it in Chrome and record it as a finding.
+**Check this early:** the site sends `Permissions-Policy: geolocation=()` (`src/hooks.server.ts`), which probably breaks "use my location" in the admin. Confirm it in Chrome and in iOS Safari and record it as a finding.
 
 **Commands.** Build `pnpm journeys preflight`, `select`, `run --lane <lane>`, `report`, `content update` and `finding close`, as `SAFETY.md`, `SELECTION.md` and `CYCLE.md` describe them. The selection script and its tests are part of this stage.
 
@@ -60,8 +60,8 @@ Done when `00-smoke` passes in every lane (safari only if the Mac is free; other
 - **Acts:** `00-smoke` (the gate for each lane), `10-visitor`, `20-reader`, `30-diver`, `40-buddy`, `50-admin-desktop`, `60-admin-phone`. Tag every test with its flow IDs.
 - A coverage check fails when a flow ID has no test and no entry with a reason in `docs/flows/coverage-exceptions.md`. Only Dennis approves that file.
 - Fill `flow-map.yml` for every flow and have it reviewed against the code.
-- Write `docs/flows/manual-checklist.md` for Dennis: pinch and pan on the map, switching apps, safe areas, the address bar resizing the page, back/forward cache, native date and file pickers.
+- Write `docs/flows/manual-checklist.md` for Dennis to do on the real iPhone: pinch and pan on the map, switching apps, safe areas, the address bar resizing the page, back/forward cache, native date and file pickers.
 
-Done when the coverage check passes, `pnpm journeys select --all` lists every flow with no unmapped file, and each journey has run at least once in Chrome. At the stop, show the proposed ignore list and the exceptions for approval.
+Done when the coverage check passes, `pnpm journeys select --all` lists every flow with no unmapped file, and each journey has run at least once in Chrome, or in ios for the ios journeys. At the stop, show the proposed ignore list and the exceptions for approval.
 
 After approval Dennis has `feature/journeys` merged into `dev`, so that later cycles test current code. The first full run is a normal cycle (`CYCLE.md`).
