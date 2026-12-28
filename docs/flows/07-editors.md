@@ -152,14 +152,15 @@ What is likely to get in the way, from the code and from 07-2.1 and 07-2.3:
 
 - **Starts:** the Maps tab of a site whose map comes from the commons, which is most of them. Example: `egy-shaab-samadai`.
 - **Steps:**
-  1. The row shows the same "Edit" and "Delete" buttons as a personal map.
-  2. Tap "Edit", change something and tap "Save map".
-- **Ends:** nothing is stored.
-- **Errors and empty states:** the server refuses the save with "commons map; copy it to a personal map to edit". No screen offers that copy (open question 14).
+  1. The row says "from the commons" and has "Edit" but no "Delete".
+  2. Tap "Edit". Before anything opens, a dialog says "This map belongs to the commons" and what a copy means, with "Cancel" and "Make my own copy".
+  3. Tap "Make my own copy". The copy opens in the editor and can be changed and saved like any map.
+- **Ends:** a personal map with its own id, shown first on the site. The commons map and the routes drawn on it stay as they are.
+- **Errors and empty states:** the server also refuses a save on a commons map, and a copy of a map that is personal already.
 - **Phone:** nothing.
 - **Safari:** nothing.
-- **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/server/divelog_server/store/store.py`
-- **Checked:** the buttons in the running site; the refusal code only.
+- **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/server/divelog_server/api/v1/admin.py` (`/maps/{id}/copy`), `packages/server/divelog_server/store/store.py`
+- **Checked:** by journey M7.
 
 ### 07-2.1 Lay stations and give them a depth
 
@@ -660,4 +661,3 @@ The two editors do not feel like one tool yet: undo is "Undo" in a scrolling too
 11. **"Shown first" and the order.** Tapping "Shown first" on the second row also moved it to the top in the test, and one tap on the up arrow right after did not change the list. Is the default map always listed first? Then the arrows and the radio button fight each other.
 12. **The hint after the first shape** on a site map without stations says to tap to place the entry point while the tool is "Move". Expected: the hint of the active tool.
 13. **Landscape.** M4 and R1 must also hold in landscape. Not measured. With 393 px of height, the admin bar and the toolbar alone leave about 170 px.
-14. **Maps from the commons.** 173 of the 203 drawn maps belong to the commons and cannot be edited (07-1.6), yet they show the same "Edit" and "Delete" buttons, and the refusal comes only at "Save map", after the work is done. The message asks for a personal copy, but no screen makes one. Expected: say so before drawing starts, and offer the copy.

@@ -19,6 +19,7 @@ Notes for the reader:
 | J05-4 | Fix a mistake in an old dive and in its site                                                                                     | 05-3.2, 05-3.3, 05-3.9, 05-5.3, 05-5.4, 05-5.5                         | chrome, safari | Dive 520 (public, a cave dive in France); site `fra-ressel` (commons, 25 dives, one drawn map) for the read-only checks; a site made in the test for the edits                          |
 | J05-5 | Keep the reference data in order: a person, a gear item and setup, a region, a trip                                              | 05-6.1, 05-6.2, 05-6.3, 05-6.4                                         | chrome         | Made in the test; region `riviera-maya-cenotes` (19 sites) for the refused delete; trip `quercy-causses-2021-09` to read a derived trip                                                 |
 | J05-6 | Check the repository, push what is waiting, pull the log and the commons, review a stale site                                    | 05-7.1, 05-7.2, 05-7.3, 05-5.6                                         | chrome         | Needs the stack of stage 3 with git on and local bare remotes; a commons change made in the test                                                                                        |
+| J05-7 | Write the diary of a dive with the helpers, and read it on the dive page                                                         | 05-3.10                                                                | chrome, ios    | Dive 640                                                                                                                                                                                |
 
 Not in a journey:
 
@@ -252,6 +253,22 @@ Not in a journey:
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/AnnotationStale.svelte`
 - **Checked:** in the running site for a site without a map; the rest code only.
 
+### 05-3.10 Write the diary of a dive
+
+- **Starts:** the public page of a dive, signed in as the owner, with "Write diary" (or "Edit diary" when there is one); or the dive form, section "Story".
+- **Steps:**
+  1. "Write diary" opens the dive form with "Story" open and in view (`#story`).
+  2. The field "Diary" has two rows of helpers. "Parts of the diary": "Before the dive", "The dive", "What I saw", "Gear and gas", "Afterwards" and "Next time". A tap puts the heading in the text, in the order of a dive, and the cursor under it; a part that is there already gets the cursor at its end.
+  3. "Writing helpers": "Bold", "List item", "Dive facts" as one line (depth, time, temperature, visibility, buddies), and "Moment". "Moment" asks "Minute of the dive"; "Add" writes a line with the minute and the depth the computer logged then.
+  4. Everything is plain text (Markdown); nothing is ever replaced. "Preview" shows it as on the public page.
+  5. Save as any other change of the dive.
+- **Ends:** the diary on the public dive page. Lines that say where an imported dive came from stand apart from it and are kept.
+- **Errors and empty states:** no text: the placeholder "Write freely, or pick a part above to start with." No profile: "Moment" adds the minute without a depth.
+- **Phone:** the helpers wrap, 44 px high. Unsaved text stays in the browser (05-3.3).
+- **Safari:** nothing in the code.
+- **Code:** `packages/kit/src/lib/components/admin/DiaryEditor.svelte`, `packages/kit/src/lib/core/admin/diary.ts`, `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/routes/pages/DiveDetailPage.svelte`
+- **Checked:** by the journey "write the diary of a dive".
+
 ### 05-4.1 Import: choose a file and read the preview
 
 - **Starts:** "Import" in the bar, or "Import from Shearwater" on the dives list and the new-dive page (these jump to the Shearwater Cloud box).
@@ -310,9 +327,10 @@ Not in a journey:
 
 - **Starts:** the third box; one file.
 - **Steps:**
-  1. As 05-4.1. A dive matches a logged dive by start time, or by its number.
-  2. The preview adds "<n> sites matched, <n> new sites to create" and a table "Imported as / Site / How / Origin", for example "matched by name (dot) 1127 m" or "created as a personal site".
-  3. Buddies in the file become people when the log does not know the name.
+  1. As 05-4.1. A dive matches a logged dive when number and moment agree: at most 10 minutes apart, or a whole number of hours (a computer in another time zone) with the same depth and duration. Without a time in the log the date decides.
+  2. Where only one of the two agrees, nothing is changed without a word: the preview lists the dive under "Is this the same dive?" with both dives side by side and a choice per dive: a new draft, attach to the logged dive, or skip. The same number at another moment starts as a new draft; the same moment under another number starts as skipped.
+  3. The preview adds "<n> sites matched, <n> new sites to create" and a table "Imported as / Site / How / Origin", for example "matched by name (dot) 1127 m" or "created as a personal site".
+  4. Buddies in the file become people when the log does not know the name.
 - **Ends:** as 05-4.1. Commits: "Import site <id>", "Link Subsurface site to <id>", "Import person <id>", "Import dive #<n> as draft", "Attach imported profile to dive #<n>", "Record import <id>".
 - **Errors and empty states:** "Could not parse export: Document is empty, ..." (an empty file), "Could not parse export: Start tag expected, ..." (not XML), "File too large". A file without dives, or another kind of XML, gives a preview of zeros with "Import" off and no error (open question 9).
 - **Phone:** see 06-5.1.
