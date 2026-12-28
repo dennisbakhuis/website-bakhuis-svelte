@@ -157,7 +157,8 @@ type Frame = ReturnType<typeof frameOf>;
  * Points 3 and 6 of EDITORS.md: big enough, on the screen, and the page behind stands still.
  *
  * `typingOnItsSide`: the phone lies on its side with the keyboard open. Safari then leaves 41 px,
- * and Dennis accepted that height (28 December 2026) for the note being typed, for nothing else.
+ * or 37 px when the keyboard was last used upright. Dennis accepted 41 px (28 December 2026) for
+ * the note being typed, for nothing else.
  * It holds only when the screen has no 44 px left, and the field must then fill all there is.
  */
 async function comfortable(editor: Frame, { typingOnItsSide = false } = {}): Promise<void> {
@@ -956,7 +957,18 @@ async function drawARoute(
   const six = wayIn(map!, 6);
   await setRoute(640, null);
   await openDive(device, 640);
-  if (way === 'landscape') await device.rotate('landscape');
+  if (way === 'landscape') {
+    // Safari leaves the least when the keyboard was used upright before, as in a form filled in
+    // on the way here. Without this the height depends on the test that ran before.
+    const field = page.getByLabel('Section / line');
+    await reach(device, field);
+    await hand.tap(field);
+    await page.waitForFunction(
+      'visualViewport.height < document.documentElement.clientHeight - 100',
+    );
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await device.rotate('landscape');
+  }
   try {
     const draw = async () => {
       const editor = await openRoute(device, 640);
