@@ -81,6 +81,7 @@ services:
       CAP_ENABLED: ${CAP_ENABLED:-false}
       CAP_SECRET: ${CAP_SECRET:-}
       PUBLIC_CAP_ENABLED: ${CAP_ENABLED:-false}
+      PUBLIC_CAP_API_ENDPOINT: ${PUBLIC_CAP_API_ENDPOINT:-}
       SMTP_HOST: mailpit
       SMTP_PORT: '1025'
       SMTP_SECURE: 'false'

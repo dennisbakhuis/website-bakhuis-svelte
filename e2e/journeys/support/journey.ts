@@ -25,10 +25,6 @@ import { requestsBetween } from './requests.ts';
  */
 
 export const lane = (process.env.JOURNEY_LANE ?? 'chrome') as Lane;
-export const onlyOn = (...lanes: Lane[]): string[] =>
-  (['chrome', 'safari', 'ios'] as const)
-    .filter((name) => !lanes.includes(name))
-    .map((name) => `@skip:${name}`);
 
 export interface JourneyData {
   findings: (RawFinding & { step: string; screenshot?: string })[];
