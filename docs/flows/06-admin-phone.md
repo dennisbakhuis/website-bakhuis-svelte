@@ -11,29 +11,29 @@ Notes for the reader:
 
 ## Can it be done on the phone?
 
-| Task                          | Done at phone size | What gets in the way                                                                                     |
-| ----------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------- |
-| Sign in                       | yes                | The link is valid 2 minutes and the mail app has to be opened in between (06-1.1)                        |
-| Find a dive, a site, a person | yes                | Long lists; small name links in Sites, People and Regions (06-2.1)                                       |
-| Log a dive by hand            | yes                | The bars take a third of the screen; many fields (06-3.1)                                                |
-| Edit a dive, publish a draft  | yes                | Nothing new                                                                                              |
-| Add photos                    | yes                | The photo library may not be offered on a saved dive (06-4.1)                                            |
-| Import from the dive computer | yes                | Finding the export in the Files picker (06-5.1)                                                          |
-| New site at the current spot  | partly             | "Use my location" is refused by the site's own header in Chrome; a tap on the map moves the pin (06-6.1) |
-| Edit a site                   | yes                | No backup of the form (06-6.2)                                                                           |
-| People, gear, regions, trips  | yes                | Regions with a country cannot be saved, as on a laptop                                                   |
-| Push, pull, repository state  | yes                | Hidden under "Menu"                                                                                      |
-| Propose to the commons        | no                 | Command line only                                                                                        |
+| Task                          | Done at phone size | What gets in the way                                                                                                    |
+| ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Sign in                       | yes                | The link is valid 2 minutes and the mail app has to be opened in between (06-1.1)                                       |
+| Find a dive, a site, a person | yes                | Long lists; small name links in Sites, People and Regions (06-2.1)                                                      |
+| Log a dive by hand            | yes                | The bars take a third of the screen; many fields (06-3.1)                                                               |
+| Edit a dive, publish a draft  | yes                | Nothing new                                                                                                             |
+| Add photos                    | yes                | The photo library may not be offered on a saved dive (06-4.1)                                                           |
+| Import from the dive computer | yes                | Finding the export in the Files picker (06-5.1)                                                                         |
+| New site at the current spot  | partly             | "Use my location" is refused by the site's own header in Chrome, not in Safari; a tap on the map moves the pin (06-6.1) |
+| Edit a site                   | yes                | No backup of the form (06-6.2)                                                                                          |
+| People, gear, regions, trips  | yes                | Regions with a country cannot be saved, as on a laptop                                                                  |
+| Push, pull, repository state  | yes                | Hidden under "Menu"                                                                                                     |
+| Propose to the commons        | no                 | Command line only                                                                                                       |
 
 ## Journeys
 
-| ID    | Journey                                                                                                          | Flows covered                  | Lanes       | Data                                                                                                                                |
-| ----- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| J06-1 | Between two dives: sign in, log the dive just made with "Same as previous dive", take a photo, save              | 06-1.1, 06-1.2, 06-3.1, 06-4.1 | ios, chrome | Made in the test; the previous dive is 674                                                                                          |
-| J06-2 | Import today's dives from the phone, complete one draft and publish it                                           | 06-5.1, 06-3.2, 06-2.1         | ios, chrome | Made in the test: the generated Shearwater Cloud database of J05-2, placed in the simulator's Files                                 |
-| J06-3 | Standing at a new spot: make the site from the current position and log a dive there                             | 06-6.1, 06-3.1                 | ios, chrome | Made in the test; the simulator's location set to a point in the sea, away from real sites                                          |
-| J06-4 | Spot a mistake on the public page and fix it: a dive, then its site                                              | 06-2.1, 06-3.2, 06-6.2         | ios, chrome | Start at `/dive/520` and use "Edit"; a site made in the test for the site edit; `fra-ressel` only to read the locked commons fields |
-| J06-5 | Lose nothing: the connection drops during a save, the page reloads, another app comes in front, the session ends | 06-7.1, 06-7.2, 06-7.3, 06-7.4 | ios, chrome | A draft made in the test                                                                                                            |
+| ID    | Journey                                                                                                          | Flows covered                  | Lanes | Data                                                                                                                                |
+| ----- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| J06-1 | Between two dives: sign in, log the dive just made with "Same as previous dive", take a photo, save              | 06-1.1, 06-1.2, 06-3.1, 06-4.1 | ios   | Made in the test; the previous dive is 674                                                                                          |
+| J06-2 | Import today's dives from the phone, complete one draft and publish it                                           | 06-5.1, 06-3.2, 06-2.1         | ios   | Made in the test: the generated Shearwater Cloud database of J05-2, set on the file field (the picker is on the manual list)        |
+| J06-3 | Standing at a new spot: make the site from the current position and log a dive there                             | 06-6.1, 06-3.1                 | ios   | Made in the test; the simulator's location set to a point in the sea, away from real sites                                          |
+| J06-4 | Spot a mistake on the public page and fix it: a dive, then its site                                              | 06-2.1, 06-3.2, 06-6.2         | ios   | Start at `/dive/520` and use "Edit"; a site made in the test for the site edit; `fra-ressel` only to read the locked commons fields |
+| J06-5 | Lose nothing: the connection drops during a save, the page reloads, another app comes in front, the session ends | 06-7.1, 06-7.2, 06-7.3, 06-7.4 | ios   | A draft made in the test                                                                                                            |
 
 Not in a journey: none.
 
@@ -47,9 +47,9 @@ Not in a journey: none.
   2. After "Send me a link" Dennis has to leave Safari, open the mail app and tap the link. The link is valid for 2 minutes.
   3. The link opens in the browser the mail app uses. The session cookie is set in that browser.
 - **Ends:** the dives list, in a new tab. The tab that showed the login page stays behind.
-- **Errors and empty states:** as 05-1.1. A slow mail on a poor connection can use up the 2 minutes: "That link has expired or was already used. Request a new one."
+- **Errors and empty states:** as 05-1.1. A slow mail on a poor connection can use up the 2 minutes: "That link has expired or was already used. Request a new one." A browser that already has a session goes on to the dives list and shows no message.
 - **Phone:** all of the above.
-- **Safari:** from the code: nothing special. A mail app that opens links in its own in-app browser would keep the session there, not in Safari; needs a check on the device.
+- **Safari:** in the simulator the link opens a new tab. The e-mail keyboard covers the lower half of "Send me a link"; the key on the keyboard sends the form. A mail app that opens links in its own in-app browser would keep the session there, not in Safari; needs a check on the device.
 - **Code:** `packages/kit/src/lib/routes/admin/LoginPage.svelte`, `packages/server/divelog_server/services/auth.py`
 - **Checked:** the login page at phone size in the running site; the mail and the link code only.
 
@@ -88,14 +88,14 @@ Not in a journey: none.
 - **Steps:**
   1. The shortest way: tap "Same as previous dive" (site, buddies, tanks, kit and trip of the dive before), set "Time in" and "Time out" (the duration follows), type "Max depth (m)", tap "Save". Four fields.
   2. The fields are one column. Date and time use the phone's own pickers. "Number" and "Duration (min)" ask for the number pad, the depths and temperatures for the decimal pad. Text in fields is 16 px, so the page does not zoom on focus.
-  3. The Save bar stays at the bottom. With "Save", "Save & new", the state and "View" and "Delete" it wraps to two or three rows (114 px on a draft). Between the admin bar and the Save bar 575 of the 852 px are left for the form, before the keyboard opens.
+  3. The Save bar stays at the bottom. With "Save", "Save & new", the state and "View" and "Delete" it wraps to two or three rows (114 px on a draft, about 170 px on a saved dive with buddies). Between the admin bar and the Save bar 575 of the 852 px are left for the form on a draft, before the keyboard opens.
   4. "Site" and "Buddies" open their list under the field; "+ New site" opens a full-screen dialog that scrolls (06-6.1).
   5. Sections that are opened or closed stay that way on the next visit.
   6. "Take a photo" opens the camera; "Choose files" the library (06-4.1).
 - **Ends:** as 05-3.1.
 - **Errors and empty states:** as 05-3.1. The first field with an error is scrolled to the middle and focused, which also opens the keyboard.
 - **Phone:** all of the above.
-- **Safari:** from the code: the form listens to `visibilitychange` and `pagehide` to keep the backup, which is what Safari fires when another app comes in front. Whether the keyboard covers the Save bar or the option lists cannot be seen in Chrome; needs the device (open question 2).
+- **Safari:** from the code: the form listens to `visibilitychange` and `pagehide` to keep the backup, which is what Safari fires when another app comes in front. In the simulator the keyboard covers the Save bar, which does not ride on top of it, and the list under "Site" runs on behind the keyboard, with "+ New site" at its end; the field in use stays in view (open question 2). After a refused save the keyboard opens and the Save bar covers part of the field.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/ui/Combobox.svelte`
 - **Checked:** in the running site at phone size, without a keyboard.
 
@@ -147,14 +147,14 @@ Not in a journey: none.
 - **Starts:** "+ New site" under the site box of the new-dive form (a dialog with "Create & use"), or "Sites", "+ New site". Then as 05-5.1.
 - **Steps:**
   1. Type the name. The id line under it shows "available" or "already in use".
-  2. Tap "Use my location". The phone asks for permission; the pin lands on the position, the map moves there, and country and region are filled in. A rough fix adds "The device puts you within about <distance>; drag the pin to the exact spot."
+  2. Tap "Use my location". The phone asks for permission; the pin lands on the position, the map moves there, and country and region are filled in (at open sea there is none, and "Country" has to be picked by hand). A rough fix adds "The device puts you within about <distance>; drag the pin to the exact spot."
   3. Or tap the map: one tap places the pin, also on the world view. Dragging the pin adjusts it. The map itself needs two fingers to move (so that one finger scrolls the page), and it has "+" and "-" buttons.
   4. "Already known?" shows sites within 300 m or with the same name: "Use this site" or "Adopt" instead of making a second one.
   5. "Create & use" (dialog) or "Create & log a dive here" (page). The buttons are the full width and 44 px high.
 - **Ends:** as 05-5.1; in the dialog the dive form continues with the new site chosen.
 - **Errors and empty states:** as 05-5.1. Without a connection the map tiles, the id check and the nearby search get no answer; the name and the pin stay in the page and "Create" answers "Could not create the site".
 - **Phone:** the dialog fills the screen and scrolls; the map is the first thing under the name, so a thumb that scrolls the dialog can tap the map and move the pin without noticing. The tip "Tap the map to place the pin" is partly covered by the map's credit line. A new-site form has no backup: a reload loses it, and inside the dive form's dialog the dive itself is restored but the half-made site is not.
-- **Safari:** from the code: the site sends `Permissions-Policy: geolocation=()`. In Chrome this switches the location off: "Location access was refused; tap the map or paste the position instead." Whether Safari on the iPhone does the same has to be checked on the device (open question 3). The location also needs the permission for Safari in the iPhone's settings.
+- **Safari:** the site sends `Permissions-Policy: geolocation=()`. In Chrome this switches the location off: "Location access was refused; tap the map or paste the position instead." Safari in the simulator ignores the header: it asks for permission and gives the position. The location also needs the permission for Safari in the iPhone's settings.
 - **Code:** `packages/kit/src/lib/components/admin/SiteCreate.svelte`, `packages/kit/src/lib/components/admin/LocationPicker.svelte`, `packages/kit/src/lib/core/admin/geolocation.ts`, `src/hooks.server.ts`
 - **Checked:** in the running site at phone size: the dialog, the tap on the map, the refused location. A granted location code only.
 
@@ -234,8 +234,8 @@ Not in a journey: none.
 ## Open questions
 
 1. Can photos from the library be added to a saved dive or a site on an iPhone? The file field there has `capture="environment"`; see 05, open question 2. Expected: the two buttons of the new-dive form everywhere.
-2. With the keyboard open, how much of the form is left? At phone size the admin bar (163 px, fixed at the top) and the Save bar (114 px on a draft, fixed at the bottom) leave 575 px; an iPhone keyboard takes about 300 px more. Does the Save bar ride on top of the keyboard, and do the option lists of "Site" and "Buddies" stay in view? Only the device can show it. A bar of one row on a phone would give most of the space back.
-3. Does "Use my location" work in Safari on the iPhone? The site's header forbids it (05, open question 1) and Chrome obeys. If Safari obeys too, the new site "at the current spot" needs a tap on the map or typed coordinates.
+2. With the keyboard open about 390 of the 695 px that Safari gives the page are left. The admin bar scrolls out of view, the Save bar stays behind the keyboard, and the option list of "Site" sizes itself as if the keyboard were not there (seen in the simulator). Expected: the list ends above the keyboard, and the Save bar is one row that rides on it.
+3. "Use my location" works in Safari in the simulator although the site's header forbids it (05, open question 1); Chrome obeys the header. The header is still wrong, and a later Safari may obey it. Check on the real iPhone.
 4. A tap on the location map always places or moves the pin, also at world zoom and also on the Location tab of an existing site. A stray tap while scrolling moves a site's pin, and only not saving undoes it. Expected: a first tap that asks, or an undo.
 5. When the answer to "Save" is lost on a bad connection the dive may be stored anyway; the form then shows "Save failed" and a second save of a new dive gives "Dive #<n> already exists". Not seen, follows from the code. Expected: the form finds out that the dive exists and carries on.
 6. After the session ends there is no way back to the form: "Not signed in" has no link, the sign-in lands on `/admin` in another tab, and the backup stays in the old tab (05, open question 3). Expected: a "Sign in again" link, and a backup that the new tab can read.
