@@ -345,3 +345,39 @@ test(
     }
   },
 );
+
+test(
+  'trace over the locator map: it is drawn under the map, can be hidden and is not saved',
+  { tag: ['@07-3.2', '@skip:ios', '@skip:safari'] },
+  async ({ device, journey }) => {
+    const { page } = device;
+    await device.signIn();
+    await page.goto('/admin/sites/nld-vinkeveen/maps');
+    await page.getByRole('button', { name: 'Blank site map' }).click();
+    const canvas = page.getByRole('group', { name: 'Drawing canvas' });
+    const picture = canvas.locator('svg image');
+    await journey.step('draw the locator map', async () => {
+      await expect(canvas).toBeVisible();
+      const part = page.locator('details', { hasText: 'Trace over' }).last();
+      if (!(await part.evaluate((el: HTMLDetailsElement) => el.open)))
+        await part.locator('summary').click();
+      await page.getByRole('button', { name: 'Trace over the locator map' }).click();
+      await expect(page.getByRole('button', { name: 'Re-render the locator map' })).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(picture).toHaveCount(1);
+      expect(await picture.getAttribute('href')).toMatch(/^(data|blob):/);
+      await journey.look('traced over the locator map');
+    });
+    await journey.step('hide it and show it', async () => {
+      const show = page.getByRole('checkbox', { name: 'show' }).first();
+      await show.uncheck();
+      await expect(picture).toHaveCount(0);
+      await show.check();
+      await expect(picture).toHaveCount(1);
+    });
+    await journey.step('nothing of it is in the map', async () => {
+      expect(JSON.stringify(await drawing(page))).not.toMatch(/data:|blob:/);
+    });
+  },
+);

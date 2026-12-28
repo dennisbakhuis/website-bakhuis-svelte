@@ -383,66 +383,74 @@ test(
   },
 );
 
-for (const way of ['portrait', 'landscape'] as const)
-  test(
-    `M4 correct a map, ${way}`,
-    {
-      tag: ['@07-1.4', '@07-2.2', '@07-2.5', '@07-4.1', '@skip:chrome', '@skip:safari'],
-    },
-    async ({ device, journey }) => {
-      test.setTimeout(240_000);
-      const { page, hand } = device;
-      const title = `Correct me ${way} ${Date.now()}`;
-      const made = await caveLine('nld-zwembad', title);
-      await openMaps(device, 'nld-zwembad');
-      const editor = frameOf(page, 'Map editor');
-      if (way === 'landscape') await device.rotate('landscape');
-      try {
-        const edit = page.getByRole('button', { name: `Edit ${title}` });
-        await reach(device, edit);
-        const correct = async () => {
-          await hand.tap(edit);
-          await expect(editor.art).toBeVisible();
-          await expect(editor.status).toHaveText('Saved');
-          await journey.step('move a point and change its depth', async () => {
-            await hand.tap(editor.station('n3'));
-            const box = await editor.art.boundingBox();
-            const at = await editor.station('n3').boundingBox();
-            const from = { x: at!.x + at!.width / 2 - box!.x, y: at!.y + at!.height / 2 - box!.y };
-            await hand.drag(editor.at(from.x, from.y), editor.at(from.x, from.y + 45));
-            await hand.type(editor.depth, '7,5');
-            await journey.look(`a moved point, ${way}`, { axe: way === 'landscape' });
-            await comfortable(editor);
-          });
-          await journey.step('delete a line, then undo two steps', async () => {
-            // On its side the keyboard leaves no room for the map: a person puts it away.
-            if (way === 'landscape') await hand.done();
-            await hand.tap(editor.frame.locator('.edge[data-id="n6|n7"]'));
-            await hand.tap(editor.button('Delete line'));
-            await expect(editor.frame.locator('.edge[data-id="n6|n7"]')).toHaveCount(0);
-            await hand.tap(editor.button('Undo'));
-            await hand.tap(editor.button('Undo'));
-            await expect(editor.frame.locator('.edge[data-id="n6|n7"]')).toHaveCount(1);
-          });
-          await journey.step('save', async () => {
-            await hand.tap(editor.button('Save'));
-            await saved(editor);
-          });
-        };
-        if (way === 'portrait') await journey.count('M4', correct);
-        else await correct();
-        const map = (await mapsOf('nld-zwembad')).find((item) => item.id === made.id)!;
-        expect(map.edges).toEqual(made.edges);
-        const moved = map.nodes.find((node) => node.id === 'n3')!;
-        expect(moved.depth).toBe(5);
-        expect(moved.y).toBeGreaterThan(5);
-        for (const node of map.nodes.filter((item) => item.id !== 'n3'))
-          expect(node).toMatchObject(made.nodes.find((item) => item.id === node.id)!);
-      } finally {
-        if (way === 'landscape') await device.rotate('portrait');
-      }
-    },
-  );
+async function correctAMap(
+  { device, journey }: { device: Device; journey: Journey },
+  way: 'portrait' | 'landscape',
+) {
+  test.setTimeout(240_000);
+  const { page, hand } = device;
+  const title = `Correct me ${way} ${Date.now()}`;
+  const made = await caveLine('nld-zwembad', title);
+  await openMaps(device, 'nld-zwembad');
+  const editor = frameOf(page, 'Map editor');
+  if (way === 'landscape') await device.rotate('landscape');
+  try {
+    const edit = page.getByRole('button', { name: `Edit ${title}` });
+    await reach(device, edit);
+    const correct = async () => {
+      await hand.tap(edit);
+      await expect(editor.art).toBeVisible();
+      await expect(editor.status).toHaveText('Saved');
+      await journey.step('move a point and change its depth', async () => {
+        await hand.tap(editor.station('n3'));
+        const box = await editor.art.boundingBox();
+        const at = await editor.station('n3').boundingBox();
+        const from = { x: at!.x + at!.width / 2 - box!.x, y: at!.y + at!.height / 2 - box!.y };
+        await hand.drag(editor.at(from.x, from.y), editor.at(from.x, from.y + 45));
+        await hand.type(editor.depth, '7,5');
+        await journey.look(`a moved point, ${way}`, { axe: way === 'landscape' });
+        await comfortable(editor);
+      });
+      await journey.step('delete a line, then undo two steps', async () => {
+        // On its side the keyboard leaves no room for the map: a person puts it away.
+        if (way === 'landscape') await hand.done();
+        await hand.tap(editor.frame.locator('.edge[data-id="n6|n7"]'));
+        await hand.tap(editor.button('Delete line'));
+        await expect(editor.frame.locator('.edge[data-id="n6|n7"]')).toHaveCount(0);
+        await hand.tap(editor.button('Undo'));
+        await hand.tap(editor.button('Undo'));
+        await expect(editor.frame.locator('.edge[data-id="n6|n7"]')).toHaveCount(1);
+      });
+      await journey.step('save', async () => {
+        await hand.tap(editor.button('Save'));
+        await saved(editor);
+      });
+    };
+    if (way === 'portrait') await journey.count('M4', correct);
+    else await correct();
+    const map = (await mapsOf('nld-zwembad')).find((item) => item.id === made.id)!;
+    expect(map.edges).toEqual(made.edges);
+    const moved = map.nodes.find((node) => node.id === 'n3')!;
+    expect(moved.depth).toBe(5);
+    expect(moved.y).toBeGreaterThan(5);
+    for (const node of map.nodes.filter((item) => item.id !== 'n3'))
+      expect(node).toMatchObject(made.nodes.find((item) => item.id === node.id)!);
+  } finally {
+    if (way === 'landscape') await device.rotate('portrait');
+  }
+}
+
+test(
+  'M4 correct a map, portrait',
+  { tag: ['@07-1.4', '@07-2.2', '@07-2.5', '@07-4.1', '@skip:chrome', '@skip:safari'] },
+  async (parts) => correctAMap(parts, 'portrait'),
+);
+
+test(
+  'M4 correct a map, landscape',
+  { tag: ['@07-1.4', '@07-2.2', '@07-2.5', '@07-4.1', '@skip:chrome', '@skip:safari'] },
+  async (parts) => correctAMap(parts, 'landscape'),
+);
 
 test(
   'M5 an area, a line and an object with a name',
@@ -613,57 +621,65 @@ test(
 
 const NOTE = 'found the jump';
 
-for (const way of ['portrait', 'landscape'] as const)
-  test(
-    `R1 a route along six stations with a turn and a note, ${way}`,
-    {
-      tag: ['@07-5.1', '@07-6.1', '@07-6.2', '@07-7.1', '@skip:chrome', '@skip:safari'],
-    },
-    async ({ device, journey }) => {
-      test.setTimeout(240_000);
-      const { page, hand } = device;
-      const [map] = await mapsOf('fra-cabouy');
-      const six = wayIn(map!, 6);
-      await setRoute(640, null);
-      await openDive(device, 640);
-      if (way === 'landscape') await device.rotate('landscape');
-      try {
-        const draw = async () => {
-          const editor = await openRoute(device, 640);
-          await journey.look(`the route editor, ${way}`);
-          await comfortable(editor);
-          await journey.step('six stations and the turn', async () => {
-            for (const { id } of six) await hand.tap(editor.station(id));
-            await hand.tap(editor.button('Turned here'));
-          });
-          await journey.step('a note', async () => {
-            await hand.tap(editor.tool('Note'));
-            await hand.tap(editor.at(120, 60));
-            await hand.typeOn(NOTE);
-            await journey.look(`writing a note, ${way}`, { axe: false });
-            await comfortable(editor);
-            if (way === 'landscape') await hand.done();
-          });
-          await journey.step('save', async () => {
-            await hand.tap(editor.button('Save'));
-            await saved(editor);
-          });
-        };
-        if (way === 'portrait') await journey.count('R1', draw);
-        else await draw();
-        const { map_annotation: route } = await dive(640);
-        expect(route!.route.map((leg) => leg.to)).toEqual(six.map(({ id }) => id));
-        expect(route!.turn).toBe(six.at(-1)!.id);
-        expect(route!.pins).toMatchObject([{ note: NOTE }]);
-      } finally {
-        if (way === 'landscape') await device.rotate('portrait');
-      }
-      await journey.step('the public page shows it', async () => {
-        await page.goto('/dive/640');
-        await expect(page.getByText(NOTE).first()).toBeAttached();
+async function drawARoute(
+  { device, journey }: { device: Device; journey: Journey },
+  way: 'portrait' | 'landscape',
+) {
+  test.setTimeout(240_000);
+  const { page, hand } = device;
+  const [map] = await mapsOf('fra-cabouy');
+  const six = wayIn(map!, 6);
+  await setRoute(640, null);
+  await openDive(device, 640);
+  if (way === 'landscape') await device.rotate('landscape');
+  try {
+    const draw = async () => {
+      const editor = await openRoute(device, 640);
+      await journey.look(`the route editor, ${way}`);
+      await comfortable(editor);
+      await journey.step('six stations and the turn', async () => {
+        for (const { id } of six) await hand.tap(editor.station(id));
+        await hand.tap(editor.button('Turned here'));
       });
-    },
-  );
+      await journey.step('a note', async () => {
+        await hand.tap(editor.tool('Note'));
+        await hand.tap(editor.at(120, 60));
+        await hand.typeOn(NOTE);
+        await journey.look(`writing a note, ${way}`, { axe: false });
+        await comfortable(editor);
+        if (way === 'landscape') await hand.done();
+      });
+      await journey.step('save', async () => {
+        await hand.tap(editor.button('Save'));
+        await saved(editor);
+      });
+    };
+    if (way === 'portrait') await journey.count('R1', draw);
+    else await draw();
+    const { map_annotation: route } = await dive(640);
+    expect(route!.route.map((leg) => leg.to)).toEqual(six.map(({ id }) => id));
+    expect(route!.turn).toBe(six.at(-1)!.id);
+    expect(route!.pins).toMatchObject([{ note: NOTE }]);
+  } finally {
+    if (way === 'landscape') await device.rotate('portrait');
+  }
+  await journey.step('the public page shows it', async () => {
+    await page.goto('/dive/640');
+    await expect(page.getByText(NOTE).first()).toBeAttached();
+  });
+}
+
+test(
+  'R1 a route along six stations with a turn and a note, portrait',
+  { tag: ['@07-5.1', '@07-6.1', '@07-6.2', '@07-7.1', '@skip:chrome', '@skip:safari'] },
+  async (parts) => drawARoute(parts, 'portrait'),
+);
+
+test(
+  'R1 a route along six stations with a turn and a note, landscape',
+  { tag: ['@07-5.1', '@07-6.1', '@07-6.2', '@07-7.1', '@skip:chrome', '@skip:safari'] },
+  async (parts) => drawARoute(parts, 'landscape'),
+);
 
 test(
   'R2 a free route on open water',

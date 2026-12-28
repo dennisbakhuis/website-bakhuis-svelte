@@ -423,52 +423,52 @@ flows:
     lanes: [chrome]
   03-1.1:
     areas: [site-dive, kit-public, server-public, content-log, kit-log]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-1.2:
     areas: [site-dive, kit-public, server-public, content-log, kit-log]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-1.3:
     areas: [site-dive, kit-public, server-public, content-log, kit-log]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-2.1:
     areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   03-2.2:
     areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-3.1:
     areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   03-3.2:
     areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   03-3.3:
     areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   03-3.4:
     areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
     lanes: [chrome]
   03-4.1:
     areas: [site-dive, kit-public, server-public, content-log, kit-dive, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   03-4.2:
     areas: [site-dive, kit-public, server-public, content-log, kit-dive, kit-map]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-5.1:
     areas: [site-dive, kit-public, server-public, content-log, kit-reference]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-5.2:
     areas: [site-dive, kit-public, server-public, content-log, kit-reference]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-6.1:
     areas: [site-dive, kit-public, server-public, content-log, kit-reference]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-6.2:
     areas: [site-dive, kit-public, server-public, content-log, kit-reference]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-6.3:
     areas: [site-dive, kit-public, server-public, content-log, kit-reference]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   03-7.1:
     areas: [site-dive, kit-public, server-public, content-log, site-pages]
     lanes: [chrome]
@@ -477,7 +477,7 @@ flows:
     lanes: [chrome]
   04-1.1:
     areas: [server-signing, server-auth, server-admin, content-log]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   04-1.2:
     areas:
       [
@@ -490,7 +490,7 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   04-2.1:
     areas:
       [
@@ -503,7 +503,7 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   04-2.2:
     areas:
       [
@@ -516,7 +516,7 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   04-2.3:
     areas:
       [
@@ -529,7 +529,7 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   04-3.1:
     areas:
       [
@@ -542,7 +542,7 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   04-3.2:
     areas:
       [
@@ -555,7 +555,7 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios]
   04-4.1:
     areas:
       [
@@ -568,19 +568,19 @@ flows:
         kit-map,
         server-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, ios, safari]
   05-1.1:
     areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-1.2:
     areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-1.3:
     areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-2.1:
     areas: [site-admin, kit-admin, server-admin, server-auth, content-log, kit-admin-lists]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-2.2:
     areas:
       [
@@ -592,7 +592,7 @@ flows:
         kit-admin-lists,
         kit-admin-reference,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.1:
     areas:
       [
@@ -616,7 +616,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.3:
     areas:
       [
@@ -640,7 +640,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.5:
     areas:
       [
@@ -652,7 +652,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.6:
     areas:
       [
@@ -666,7 +666,7 @@ flows:
         server-signing,
         kit-signing,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.7:
     areas:
       [
@@ -678,7 +678,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.8:
     areas:
       [
@@ -705,7 +705,7 @@ flows:
         kit-map,
         kit-editor-frame,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-3.10:
     areas:
       [
@@ -734,7 +734,7 @@ flows:
         server-import,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-4.2:
     areas:
       [
@@ -747,7 +747,7 @@ flows:
         server-import,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-4.3:
     areas:
       [
@@ -760,7 +760,7 @@ flows:
         server-import,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-4.4:
     areas:
       [
@@ -773,7 +773,7 @@ flows:
         server-import,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-5.1:
     areas:
       [
@@ -813,7 +813,7 @@ flows:
         kit-admin-lists,
         server-commons,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-5.4:
     areas:
       [
@@ -830,7 +830,7 @@ flows:
         kit-map,
         kit-sites,
       ]
-    lanes: [chrome]
+    lanes: [chrome, safari]
   05-5.5:
     areas:
       [
@@ -888,10 +888,10 @@ flows:
     lanes: [chrome]
   06-1.1:
     areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
-    lanes: [chrome]
+    lanes: [ios]
   06-1.2:
     areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
-    lanes: [chrome]
+    lanes: [ios]
   06-2.1:
     areas:
       [
@@ -903,7 +903,7 @@ flows:
         kit-admin-lists,
         kit-admin-reference,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-3.1:
     areas:
       [
@@ -915,7 +915,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-3.2:
     areas:
       [
@@ -927,7 +927,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-4.1:
     areas:
       [
@@ -939,7 +939,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-5.1:
     areas:
       [
@@ -952,7 +952,7 @@ flows:
         server-import,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-6.1:
     areas:
       [
@@ -966,7 +966,7 @@ flows:
         kit-admin-lists,
         server-commons,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-6.2:
     areas:
       [
@@ -980,7 +980,7 @@ flows:
         kit-admin-lists,
         server-commons,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-7.1:
     areas:
       [
@@ -992,7 +992,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-7.2:
     areas:
       [
@@ -1004,7 +1004,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-7.3:
     areas:
       [
@@ -1016,7 +1016,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   06-7.4:
     areas:
       [
@@ -1028,7 +1028,7 @@ flows:
         kit-admin-dive,
         kit-admin-lists,
       ]
-    lanes: [chrome]
+    lanes: [ios]
   07-1.1:
     areas:
       [
@@ -1071,7 +1071,7 @@ flows:
         kit-map,
         kit-editor-frame,
       ]
-    lanes: [ios]
+    lanes: [chrome, ios]
   07-1.4:
     areas:
       [
@@ -1254,7 +1254,7 @@ flows:
         kit-map,
         kit-editor-frame,
       ]
-    lanes: [ios]
+    lanes: [chrome, ios]
   07-4.2:
     areas:
       [
@@ -1287,7 +1287,7 @@ flows:
         server-public,
         site-dive,
       ]
-    lanes: [ios]
+    lanes: [chrome, ios]
   07-5.2:
     areas:
       [
@@ -1325,7 +1325,7 @@ flows:
         server-public,
         site-dive,
       ]
-    lanes: [ios]
+    lanes: [chrome, ios]
   07-6.2:
     areas:
       [
@@ -1344,7 +1344,7 @@ flows:
         server-public,
         site-dive,
       ]
-    lanes: [ios]
+    lanes: [chrome, ios]
   07-6.3:
     areas:
       [
@@ -1401,7 +1401,7 @@ flows:
         server-public,
         site-dive,
       ]
-    lanes: [ios]
+    lanes: [chrome, ios]
   07-7.2:
     areas:
       [
