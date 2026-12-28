@@ -1,0 +1,84 @@
+# The isolated stack of the dive log journeys (docs/flows/SAFETY.md).
+#
+#   RUN_DIR=<throwaway folder> docker compose -f e2e/journeys/compose.yml up -d --wait
+#
+# RUN_DIR holds the run's own copies: content/, commons/, media/ and state/. Nothing
+# outside it is mounted. The site, the server and the mail catcher sit on a network
+# without internet access; only the gateway can be reached from the Mac:
+#
+#   http://localhost:4500   the site, with /api and /media behind it
+#   http://localhost:8525   the mail catcher (Mailpit): web page and REST API
+#
+# These ports are the journeys' own. Dennis's stack (8300, 8325, 1325, 5373) and
+# VoetLink's mail catcher (8025, 1025) stay untouched.
+
+name: divelog-journeys
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    networks: [closed]
+
+  server:
+    image: ${SERVER_IMAGE:-ghcr.io/dennisbakhuis/divelog-server:0.8.0}
+    environment:
+      DEBUG: 'false'
+      DATA_ROOT: /data/repo
+      COMMONS_ROOT: /data/commons
+      STATE_DIR: /data/state
+      MEDIA_ROOT: /data/media
+      GIT_ENABLED: ${GIT_ENABLED:-false}
+      COMMONS_GIT_ENABLED: ${COMMONS_GIT_ENABLED:-false}
+      TRUSTED_PROXY_IPS: '0.0.0.0/0'
+      SITE_URL: http://localhost:4500
+      SITE_NAME: Dive log journeys
+      OWNER_NAME: Dennis
+      OWNER_EMAIL: owner@example.org
+      BACKEND_SMTP_HOST: mailpit
+      BACKEND_SMTP_PORT: '1025'
+      BACKEND_SMTP_FROM: login@example.org
+    volumes:
+      - ${RUN_DIR:?set RUN_DIR to the throwaway folder of this run}/content:/data/repo
+      - ${RUN_DIR}/commons:/data/commons
+      - ${RUN_DIR}/state:/data/state
+      - ${RUN_DIR}/media:/data/media
+    depends_on:
+      - mailpit
+    networks: [closed]
+
+  site:
+    image: ${SITE_IMAGE:-bakhuis-frontend:0.5.0}
+    environment:
+      ORIGIN: http://localhost:4500
+      PUBLIC_SITE_URL: http://localhost:4500
+      BACKEND_URL: http://server:8000
+      CAP_ENABLED: ${CAP_ENABLED:-false}
+      PUBLIC_CAP_ENABLED: ${CAP_ENABLED:-false}
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      SMTP_SECURE: 'false'
+      SMTP_FROM_EMAIL: site@example.org
+      SMTP_TO_EMAIL: contact@example.org
+      UMAMI_API_URL: ''
+    depends_on:
+      server:
+        condition: service_healthy
+    networks: [closed]
+
+  gateway:
+    image: caddy:2.11-alpine
+    command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - '127.0.0.1:4500:4500'
+      - '127.0.0.1:8525:8525'
+    depends_on:
+      - site
+      - mailpit
+    networks: [closed, open]
+
+networks:
+  closed:
+    internal: true
+  open:

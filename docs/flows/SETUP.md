@@ -35,11 +35,21 @@ Fix the docs. Then list which flows get a test in which lane. Prefer a few journ
 
 - **chrome:** desktop Chrome (`channel: "chrome"`), all acts except `60-admin-phone` and `70-editors`, which belong to the ios lane; the laptop version of both editors is part of `50-admin-desktop`.
 - **safari:** real desktop Safari through safaridriver, short list. Playwright can't drive it, so port VoetLink's adapter.
-- **ios:** Safari in the iOS Simulator, on the iPhone model named in the goal, or the newest standard iPhone if none is named. `60-admin-phone` and `70-editors` in full, plus the main journeys of the visitor, reader, diver and buddy. Port VoetLink's adapter. A step the adapter can't do for real (pinch, native pickers) goes on the manual checklist, marked as not tested, never as passed. The editor tasks need real touches (`EDITORS.md`).
+- **ios:** Safari in the iOS Simulator, on the iPhone model named in the goal, or an iPhone 15 Pro if none is named. `60-admin-phone` and `70-editors` in full, plus the main journeys of the visitor, reader, diver and buddy. Port VoetLink's adapter. A step the adapter can't do for real (pinch, native pickers) goes on the manual checklist, marked as not tested, never as passed. The editor tasks need real touches (`EDITORS.md`).
 
 The safari short list is the smoke test plus the most important journeys of each role, including one import with a file and one map view.
 
-**Sign-in:** set a test owner address, request the link once per lane, read it from the mail catcher and reuse the session. Links expire after about 2 minutes, and requests are rate-limited.
+**Stack.** `e2e/journeys/compose.yml` already runs and is tested: site on `http://localhost:4500`, mail catcher (Mailpit) on `http://localhost:8525`, both behind a gateway, the containers without internet access. It uses released images; add building the site, kit and server from the working trees. Extend it rather than starting again.
+
+**Mail.** The site sends three kinds of mail: the sign-in link, the request to a buddy to sign, and the contact form. All land in the mail catcher.
+
+- Journeys read them with `e2e/journeys/support/mailpit.ts`: `waitForMail`, `extractLink`, `assertOnlyTestAddresses`, `deleteAllMail`.
+- The addresses are `owner@example.org`, `buddy@example.org` and `contact@example.org`. Nobody in the real log has an email address, so give one buddy of a published dive in the copy `buddy@example.org`, or there is nothing to sign.
+- `node e2e/journeys/mail-check.ts` sends and follows all three. Make it part of the smoke test: if it fails, the lanes don't start.
+- The ios lane opens the mailed links in Safari on the simulator, as a real click from a mail app does. The mail catcher's own page is not a mail client: don't judge its looks.
+- Also test what the user sees when mail can't be sent: stop the mail catcher for that one step.
+
+**Sign-in:** request the link once per lane and reuse the session. Links expire after about 2 minutes, and requests are rate-limited.
 
 **Captcha:** on for one contact form journey, off everywhere else.
 

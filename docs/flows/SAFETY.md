@@ -8,7 +8,7 @@ These apply to every stage, every cycle and every subagent. A broken rule ends t
 - If Dennis later asks for a dev check, propose it separately first. Count requests, not page visits (one page makes several), reuse VoetLink's `refusalGuard.ts`, use one worker and no retries, and keep tests that provoke 4xx responses local. Never work around a ban.
 - Give the site and server containers no internet access, so a forgotten call fails instead of leaving; preflight proves it.
 - Stub Overpass (the site map tool calls public servers). If that needs a change to the server's code, propose a coverage exception instead. Leave `UMAMI_API_URL` and all S3 settings empty.
-- Send all mail, from the site and from the server, to the stack's own mail catcher. Asking a buddy to sign a dive mails the address in the data, so replace every email address in the copy with an `@example.org` one.
+- Send all mail, from the site and from the server, to the stack's own mail catcher, never to another one. Asking a buddy to sign a dive mails the address in the data, so replace every email address in the copy with an `@example.org` one. End each lane with `assertOnlyTestAddresses()`; a mail to anyone else is a bug and ends the run.
 
 ## Nothing touches the real data
 
@@ -18,8 +18,8 @@ These apply to every stage, every cycle and every subagent. A broken rule ends t
 
 ## Nothing gets in the way of Dennis's own work
 
-- Use a separate compose project, `divelog-journeys`, with the site, server and mail catcher in containers and its own ports. Never use 8300, 8325, 1325 or 5373, and never stop containers or processes you didn't start.
-- Create your own simulator, "Divelog test iPhone". Touch no other simulator, and don't run a device lane while a VoetLink journey run is going.
+- Use a separate compose project, `divelog-journeys`, with the site, server and mail catcher in containers and its own ports. Never use 8300, 8325, 1325 or 5373, nor VoetLink's 8025 and 1025, and never stop containers or processes you didn't start.
+- Use your own simulator, "Divelog test iPhone" (create it if it is missing). Touch no other simulator, and don't run a device lane while a VoetLink journey run is going.
 - Safari must stay in front during the safari lane. Run that lane only when Dennis has said the Mac is free.
 - Only one stack and one lane run at a time.
 - Never print secrets. Each run cleans up its own containers, copies and simulator state, and shuts down the simulator and the stack when it ends.

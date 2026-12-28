@@ -1,0 +1,25 @@
+# The gateway of the journey stack: same split as production, over plain http.
+{
+	admin off
+	auto_https off
+}
+
+http://:4500 {
+	log
+	@server path /api/v1/* /media/*
+	handle @server {
+		reverse_proxy server:8000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		encode zstd gzip
+		reverse_proxy site:3000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
+
+http://:8525 {
+	reverse_proxy mailpit:8025
+}
