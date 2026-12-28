@@ -24,7 +24,7 @@ A cycle needs this file, `SAFETY.md`, `CYCLE.md` and, once something is broken, 
 ## Repos
 
 - `~/repos/website-bakhuis-svelte`: the site. The journeys and `docs/flows/` live here. `PRODUCT.md` describes the users.
-- `~/repos/divelog`: the server (FastAPI, uv), the kit (`@divelog/kit`) and `apps/reference`. Never change this checkout: Dennis's own backend runs from it and reloads on every edit. Work in a git worktree, `~/repos/divelog-journeys`, on the branch `feature/journeys`. Leave its existing e2e tests alone: they run against a stub backend, and the reference app has no front page, blog or contact form.
+- `~/repos/divelog`: the server (FastAPI, uv), the kit (`@divelog/kit`) and `apps/reference`. Never change this checkout: Dennis's own backend runs from it and reloads on every edit. Work in the git worktree `~/repos/divelog-journeys`, on the branch `feature/journeys`; it exists and already holds two privacy fixes. Leave its existing e2e tests alone: they run against a stub backend, and the reference app has no front page, blog or contact form.
 - `~/repos/website-bakhuis-content` (dives, sites, posts, maps), `~/repos/divelog-media` (media) and `~/repos/divelog-sites` (the commons): read-only sources for throwaway copies.
 - `~/repos/voetlink-app`: read-only example. You may copy code from `frontend/e2e/journeys/support/`. Read `docs/e2e-device-lanes.md` first.
 

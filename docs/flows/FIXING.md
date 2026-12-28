@@ -6,6 +6,13 @@ Fix between runs, never during one. Bugs first, worst first. Fix polish only whe
 
 Bugs in the site, the kit, the server, the harness and the journeys: something fails, shows wrong data, can't be reached or used on a laptop or iPhone, or breaks accessibility.
 
+## Approved by Dennis on 2026-12-28
+
+Build these with tests, as early as the harness allows. They are part of the goal: log each as an open bug until its journey passes.
+
+- **Copy a commons map.** On a map that belongs to the commons, "Edit" says so before any drawing starts and offers "Make my own copy". The copy is a personal map of that site, opens in the editor and is shown first; the commons map stays as it is. "Delete" is not offered on a commons map. Routes already drawn on the commons map keep working.
+- **Safer Subsurface import.** A dive in the file is matched to a dive in the log only when the number and the date and time agree (choose a margin for clock differences and time zones, and say which in the log). When only the number agrees, the preview shows both dives and nothing is attached unless Dennis picks that match himself.
+
 ## Waits for Dennis
 
 Record it with your recommendation, mark the finding `waiting`, and go on with the rest:
