@@ -380,13 +380,13 @@ flows:
     areas: [site-pages]
     lanes: [chrome, ios, safari]
   01-3.2:
-    areas: [site-go]
+    areas: [site-go, site-home, server-public, site-contact]
     lanes: [chrome, safari]
   01-4.1:
-    areas: [site-pages]
+    areas: [site-pages, server-public, site-blog, kit-log, kit-public, kit-dive]
     lanes: [chrome, ios]
   01-5.1:
-    areas: [site-meta, content-posts, content-log, server-public]
+    areas: [site-meta, content-posts, content-log, server-public, site-contact]
     lanes: [chrome]
   01-5.2:
     areas: [site-home]
@@ -413,7 +413,7 @@ flows:
     areas: [site-blog, content-posts]
     lanes: [chrome]
   02-3.1:
-    areas: [site-blog, content-posts]
+    areas: [site-blog, content-posts, server-public, kit-public, kit-dive, kit-sites]
     lanes: [chrome, ios, safari]
   02-3.2:
     areas: [site-blog, content-posts]
@@ -522,6 +522,7 @@ flows:
         kit-dive,
         kit-log,
         kit-map-editor,
+        server-admin,
       ]
     lanes: [chrome, ios, safari]
   03-3.3:
@@ -554,6 +555,8 @@ flows:
         kit-dive,
         kit-log,
         kit-map-editor,
+        server-admin,
+        kit-reference,
       ]
     lanes: [chrome]
   03-4.1:
@@ -571,6 +574,7 @@ flows:
         kit-map-editor,
         kit-signing,
         kit-sites,
+        server-admin,
       ]
     lanes: [chrome, ios, safari]
   03-4.2:
@@ -720,6 +724,7 @@ flows:
         kit-log,
         kit-map-editor,
         kit-sites,
+        server-admin,
       ]
     lanes: [chrome, ios, safari]
   04-2.1:
@@ -771,6 +776,7 @@ flows:
         kit-log,
         kit-map-editor,
         kit-sites,
+        server-admin,
       ]
     lanes: [chrome, ios, safari]
   04-3.1:
@@ -788,6 +794,7 @@ flows:
         kit-log,
         kit-map-editor,
         kit-sites,
+        server-admin,
       ]
     lanes: [chrome, ios]
   04-3.2:
@@ -822,6 +829,7 @@ flows:
         kit-log,
         kit-map-editor,
         kit-sites,
+        server-admin,
       ]
     lanes: [chrome, ios, safari]
   05-1.1:
@@ -830,11 +838,17 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
         kit-admin-lists,
         kit-map,
+        kit-admin-site,
+        kit-log,
+        kit-public,
+        kit-dive,
+        kit-sites,
       ]
     lanes: [chrome, safari]
   05-1.2:
@@ -843,6 +857,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -856,11 +871,13 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
         kit-admin-lists,
         kit-map,
+        kit-admin-reference,
       ]
     lanes: [chrome, safari]
   05-2.1:
@@ -869,6 +886,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-lists,
@@ -882,6 +900,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-lists,
@@ -896,6 +915,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -909,6 +929,8 @@ flows:
         kit-route-editor,
         kit-signing,
         kit-sites,
+        kit-public,
+        kit-dive,
       ]
     lanes: [chrome]
   05-3.2:
@@ -917,6 +939,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -930,6 +953,8 @@ flows:
         kit-route-editor,
         kit-signing,
         kit-sites,
+        kit-public,
+        kit-dive,
       ]
     lanes: [chrome, safari]
   05-3.3:
@@ -938,6 +963,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -959,6 +985,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -980,6 +1007,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1001,6 +1029,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1023,6 +1052,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1044,6 +1074,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1065,6 +1096,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1086,13 +1118,13 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
         kit-admin-lists,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -1111,6 +1143,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-import,
@@ -1126,6 +1159,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-import,
@@ -1141,6 +1175,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-import,
@@ -1156,6 +1191,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-import,
@@ -1171,6 +1207,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1193,6 +1230,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1213,6 +1251,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1235,6 +1274,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1258,6 +1298,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1280,6 +1321,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1302,6 +1344,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-reference,
@@ -1316,6 +1359,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-reference,
@@ -1330,6 +1374,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-reference,
@@ -1344,6 +1389,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-reference,
@@ -1358,6 +1404,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1371,6 +1418,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1384,6 +1432,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         server-commons,
@@ -1404,6 +1453,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1417,11 +1467,14 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
         kit-admin-lists,
         kit-map,
+        kit-public,
+        kit-dive,
       ]
     lanes: [ios]
   06-2.1:
@@ -1430,12 +1483,15 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-lists,
         kit-admin-reference,
         kit-admin-dive,
         kit-map,
+        kit-public,
+        kit-dive,
       ]
     lanes: [ios]
   06-3.1:
@@ -1444,6 +1500,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1465,6 +1522,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1486,6 +1544,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1507,6 +1566,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-import,
@@ -1522,6 +1582,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1544,6 +1605,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1566,6 +1628,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1587,6 +1650,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1608,6 +1672,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1629,6 +1694,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1650,6 +1716,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1669,6 +1736,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1689,6 +1757,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1708,6 +1777,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1727,6 +1797,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1746,6 +1817,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1765,6 +1837,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1784,6 +1857,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1803,6 +1877,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1822,6 +1897,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1841,6 +1917,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1860,6 +1937,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1879,6 +1957,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1898,6 +1977,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1919,6 +1999,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1938,6 +2019,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1957,6 +2039,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-site,
@@ -1976,6 +2059,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -1985,7 +2069,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2001,6 +2084,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2010,7 +2094,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2026,6 +2109,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2035,7 +2119,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2051,6 +2134,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2060,7 +2144,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2076,6 +2159,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2085,7 +2169,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2101,6 +2184,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2110,7 +2194,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2126,6 +2209,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2135,7 +2219,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,
@@ -2151,6 +2234,7 @@ flows:
         site-admin,
         kit-admin,
         server-admin,
+        server-public,
         server-auth,
         content-log,
         kit-admin-dive,
@@ -2160,7 +2244,6 @@ flows:
         kit-editor-frame,
         kit-dive,
         kit-public,
-        server-public,
         site-dive,
         kit-admin-reference,
         kit-admin-site,

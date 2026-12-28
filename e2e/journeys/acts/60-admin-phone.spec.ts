@@ -726,6 +726,8 @@ test(
     try {
       const dialog = page.getByRole('dialog');
       await journey.step('a new site from the site box of a new dive', async () => {
+        // Asking whether the new id is free answers 404 when it is.
+        journey.expectErrors(/status of 404 .*\/admin\/sites\//);
         await page.goto('/admin/dives/new');
         await typeByHand(device, page.getByRole('combobox', { name: 'Site' }), name);
         await page.waitForTimeout(500);

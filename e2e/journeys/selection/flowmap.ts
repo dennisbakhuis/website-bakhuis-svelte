@@ -237,7 +237,9 @@ export const usesLog = (map: FlowMap, flow: string): boolean =>
   });
 
 const servedBy = (url: string, globs: string[]): boolean =>
-  globs.some((glob) => matches(url, glob) || (glob.endsWith('/**') && url === glob.slice(0, -3)));
+  globs.some(
+    (glob) => matches(url, glob) || (glob.endsWith('/**') && matches(url, glob.slice(0, -3))),
+  );
 
 /** Requests of a test served by an area none of its flows lists, or by no known area. */
 export function requestGaps(map: FlowMap, flows: string[], requests: unknown): string[] {

@@ -603,6 +603,13 @@ test(
         await reach(device, arrow);
         await hand.tap(arrow);
         await expect.poll(order).toEqual(after);
+        await expect
+          .poll(async () =>
+            (await page.locator('.map-title').allTextContents()).filter((title) =>
+              names.includes(title),
+            ),
+          )
+          .toEqual(after);
       }
       const small = await row(names[1]!).evaluate((item: Element) =>
         [...item.querySelectorAll('button, label')]

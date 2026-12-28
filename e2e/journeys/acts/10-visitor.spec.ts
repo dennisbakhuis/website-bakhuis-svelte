@@ -589,6 +589,8 @@ test(
       ).toHaveAttribute('aria-current', 'page');
       await page.waitForLoadState('networkidle');
       await page.reload();
+      // Before its script runs the link goes to the start of the page, not past the log's own menu.
+      await page.waitForLoadState('networkidle');
       await page.keyboard.press('Tab');
       await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
       await page.keyboard.press('Enter');

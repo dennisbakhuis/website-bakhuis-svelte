@@ -47,8 +47,26 @@ test(
       await journey.look('an empty diary');
     });
     await journey.step('write under two parts, the later one first', async () => {
+      // On a phone the parts are a row that slides under the finger.
+      const outside = () =>
+        helper('+ Next time').evaluate(
+          (button: Element) => button.getBoundingClientRect().right > innerWidth,
+        );
+      for (let swipe = 0; swipe < 4 && (await outside()); swipe += 1) {
+        const at = (await helper('Bold').boundingBox())!;
+        const row = at.y - at.height / 2;
+        await hand.drag({ x: 330, y: row }, { x: 60, y: row });
+        await page.waitForTimeout(700);
+      }
       await hand.tap(helper('+ Next time'));
       await expect(diary).toHaveValue(/## Next time/);
+      const back = async () => (await helper('+ The dive').boundingBox())!.x < 0;
+      for (let swipe = 0; swipe < 4 && (await back()); swipe += 1) {
+        const at = (await helper('Bold').boundingBox())!;
+        const row = at.y - at.height / 2;
+        await hand.drag({ x: 60, y: row }, { x: 330, y: row });
+        await page.waitForTimeout(700);
+      }
       await hand.tap(helper('+ The dive'));
       const text = await diary.inputValue();
       expect(text.indexOf('## The dive')).toBeGreaterThanOrEqual(0);

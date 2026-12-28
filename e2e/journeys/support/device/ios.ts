@@ -140,6 +140,7 @@ class Finger implements Hand {
           height: box.height,
           top,
           bottom: top + view.height,
+          screen: view.width,
         };
       });
     // While the keyboard slides, everything moves: a person waits for that, too.
@@ -153,7 +154,8 @@ class Finger implements Hand {
       'in' in target
         ? { x: from.x + target.at.x, y: from.y + target.at.y }
         : { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-    if (spot(box).y < box.top || spot(box).y > box.bottom) {
+    const outside = spot(box).x < 0 || spot(box).x > box.screen;
+    if (outside || spot(box).y < box.top || spot(box).y > box.bottom) {
       throw new Error(`${locator} is off the screen: scroll to it first, as a person would`);
     }
     box = await inView();
