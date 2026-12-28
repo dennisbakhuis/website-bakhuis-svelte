@@ -39,7 +39,7 @@ const handleSite: Handle = async ({ event, resolve }) => {
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.headers.set(
       'Permissions-Policy',
-      'camera=(self), microphone=(), geolocation=(), browsing-topics=()',
+      'camera=(self), microphone=(), geolocation=(self), browsing-topics=()',
     );
   }
 
