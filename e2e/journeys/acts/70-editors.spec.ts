@@ -223,7 +223,13 @@ async function openMaps(device: Device, site: string): Promise<void> {
 }
 
 async function reach(device: Device, target: Locator): Promise<void> {
+  const top = () => target.evaluate((element: Element) => element.getBoundingClientRect().top);
   for (let swipe = 0; swipe < 10; swipe += 1) {
+    // A page that still slides after a swipe, or grows while it loads, gives a wrong answer.
+    for (let last = NaN, now = await top(); now !== last; now = await top()) {
+      last = now;
+      await device.page.waitForTimeout(100);
+    }
     const gap = await target.evaluate((element: Element) => {
       const box = element.getBoundingClientRect();
       const save = document.querySelector('.save-bar')?.getBoundingClientRect();
