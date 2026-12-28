@@ -28,7 +28,7 @@ Record it with your recommendation, mark the finding `waiting`, and go on with t
 1. Reproduce the bug and find its cause before changing anything.
 2. Add a test that fails because of it in the repo's own unit tests where that is possible. The journey that found it counts too.
 3. Make the smallest fix, in the repo where the cause is: kit and server in `~/repos/divelog-journeys`, never a workaround in the site.
-4. Run that repo's own tests, lint and type checks. All must pass.
+4. Run that repo's own tests, lint and type checks. All must pass. The kit's `types:check` reads a running server, by default Dennis's own on 8300: give it the worktree's API with `--file <openapi.json>`.
 5. One commit per bug, saying what was wrong and why this fixes it.
 6. Have the review agent check the fixes and every changed test before the next run. It looks for looser checks, removed steps, and fixes that hide the symptom.
 
