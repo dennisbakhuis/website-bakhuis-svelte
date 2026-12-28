@@ -106,7 +106,7 @@ test(
 
       await journey.step('a new site from the site box', async () => {
         await page.getByRole('combobox', { name: 'Site' }).fill(siteName);
-        await page.getByRole('option', { name: /\+ New site/ }).click();
+        await page.getByRole('button', { name: /\+ New site/ }).click();
         const panel = dialog(page, 'New site');
         const create = panel.getByRole('button', { name: 'Create & use' });
         await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue(siteName);
@@ -141,7 +141,7 @@ test(
         await expect(page.getByRole('button', { name: `Remove ${buddy}` })).toBeVisible();
         await expectPushed(before, /^Add person /);
         await page.getByRole('combobox', { name: 'Trip' }).click();
-        await page.getByRole('option', { name: /\+ New trip/ }).click();
+        await page.getByRole('button', { name: /\+ New trip/ }).click();
         const panel = dialog(page, /Create trip/);
         await panel.getByLabel('Name').fill(tripName);
         await panel.getByLabel('Start').fill(date);
@@ -201,7 +201,7 @@ test(
           tags: ['cave'],
         });
         expect(String(dive.body)).toContain(u);
-        expect(dive.attachments).toHaveLength(1);
+        expect(dive.media).toHaveLength(1);
       });
 
       await journey.step('a link away asks first; Stay keeps the form', async () => {

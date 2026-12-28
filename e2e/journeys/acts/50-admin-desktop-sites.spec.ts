@@ -84,6 +84,7 @@ test(
       });
 
       await journey.step('another site drops the map; save the correction', async () => {
+        await page.getByRole('button', { name: 'Clear', exact: true }).first().click();
         await choose(page, 'Site', name, new RegExp(name));
         await expect(page.getByText(`No drawn map for ${name} yet.`)).toBeVisible();
         await page.locator('#dl-dive-max_depth_m').fill('18.5');
