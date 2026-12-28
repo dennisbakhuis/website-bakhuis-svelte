@@ -8,6 +8,8 @@ Read the READMEs, `PRODUCT.md`, the `docs/` folders and the existing tests of th
 
 ## Stage 2: the process flows, docs only
 
+Finished and reviewed on 2026-12-28: `01-visitor.md` to `07-editors.md`, with the journeys, their lanes and their test data. Go on with stage 3; correct a flow where the tests prove it wrong. The text below is what was asked.
+
 Take the roles from the code and `PRODUCT.md`. At least:
 
 1. **Professional visitor:** the front page (descent, depth gauge, reduced motion), who Dennis is, the contact form with its errors, privacy, `/go/` links.

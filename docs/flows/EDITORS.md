@@ -33,7 +33,7 @@ Each is a journey in the ios lane, starting from the page where Dennis would sta
 Every number is a [DEFAULT]. All hold in portrait on the ios lane; M4 and R1 also in landscape.
 
 1. **Works by touch.** Every task can be finished with one thumb, plus an optional pinch. Everything a gesture does also has a visible button.
-2. **Efficient.** Count taps, drags and text entries per task and record the first version as the baseline. No task takes more actions than its baseline, and none needs a step that adds nothing (a needless dialog, choosing the same tool again, a trip to another screen).
+2. **Efficient.** Count taps, drags and text entries per task and keep the first version as the baseline (measured on 2026-12-28, see `07-editors.md`; measure M1 when Overpass is stubbed). No task takes more actions than its baseline, and none needs a step that adds nothing (a needless dialog, choosing the same tool again, a trip to another screen).
 3. **Hits what you mean.** Controls are at least 44 px. A tap 12 px beside a station still picks it, also zoomed out. Dragging the map never moves or adds a point; placing a point never pans.
 4. **Forgiving.** Every change can be undone and redone, one step at a time. Deleting needs no dialog because it can be undone.
 5. **Nothing is lost.** Unsaved work survives a reload, another app in front, a dropped connection and an expired session, and is offered again on return. It is always clear whether the work is saved.

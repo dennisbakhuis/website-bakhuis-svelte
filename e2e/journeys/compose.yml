@@ -33,6 +33,7 @@ services:
       SITE_URL: http://localhost:4500
       SITE_NAME: Dive log journeys
       OWNER_NAME: Dennis
+      HOME_COUNTRIES: NLD,DEU,BEL
       OWNER_EMAIL: owner@example.org
       BACKEND_SMTP_HOST: mailpit
       BACKEND_SMTP_PORT: '1025'
