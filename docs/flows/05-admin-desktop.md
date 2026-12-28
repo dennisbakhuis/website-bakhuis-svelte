@@ -23,7 +23,7 @@ Notes for the reader:
 
 Not in a journey:
 
-- 05-5.2 (adopt a commons site): every commons site in the current data is already in the log, so the search never offers one. It needs a commons site without dives in the test data (see open question 12).
+- 05-5.2 (adopt a commons site): every commons site in the current data is already in the log, so the search never offers one. It needs a commons site without dives in the test data (see open question 8).
 - 05-8.1 (propose to the commons) and 05-8.2 (backup): no screen; described only.
 
 ## Flows
@@ -52,7 +52,7 @@ Not in a journey:
 - **Starts:** the admin bar, button "Sign out" (at the right on a wide screen, under "Menu" below 1200 px).
 - **Steps:** click "Sign out". The session is revoked on the server and the cookie is deleted.
 - **Ends:** the login page.
-- **Errors and empty states:** if the request fails nothing happens and nothing is shown (see open question 16). A dive or site form with unsaved changes first asks "Leave without saving?".
+- **Errors and empty states:** if the request fails nothing happens and nothing is shown (see open question 12). A dive or site form with unsaved changes first asks "Leave without saving?".
 - **Phone:** under "Menu".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/server/divelog_server/api/v1/auth.py`
@@ -65,7 +65,7 @@ Not in a journey:
   1. The bar shows "dive log admin", the sections "Dives", "Sites", "People", "Trips", "Gear", "Import", the button "+ New dive", the repository state (05-7.1), "view site" and "Sign out". "Regions" is reached from the Sites page.
   2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Mark route" and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
   3. When the session has ended: a page load redirects to the login page with `?next=`; a save shows the message "Not signed in" next to the Save button and keeps the form as it is.
-- **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 3).
+- **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 1).
 - **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Nothing at this depth". A backend error shows "Backend error: <message>" or "Backend unreachable".
 - **Phone:** see 06-1.2.
 - **Safari:** nothing in the code.
@@ -156,12 +156,12 @@ Not in a journey:
   1. The bar shows "(dot) Unsaved changes".
   2. A link or the back button inside the site opens the dialog "Leave without saving?" with "This dive has unsaved changes; they are lost when you leave." and the buttons "Stay" and "Leave". "Leave" also throws away the backup.
   3. Closing the tab or reloading shows the browser's own leave warning.
-  4. While there are changes, the form is copied to the tab's session storage 0.4 s after each change, and at once when the tab is hidden. The key is per dive, or "new" for the new-dive form.
-  5. When the form is opened again in the same tab and the backup differs from what is stored, a notice says "Unsaved changes from <time> were restored." with "Discard them" and "Keep".
+  4. While there are changes, the form is copied to this browser's local storage 0.4 s after each change, and at once when the tab is hidden. The key is per dive, or "new" for the new-dive form.
+  5. When the form is opened again in this browser, also in another tab, and the backup differs from what is stored, a notice says "Unsaved changes from <time> were restored." with "Discard them" and "Keep".
 - **Ends:** the restored form, still unsaved. A successful save or "Discard them" removes the backup.
 - **Errors and empty states:** queued files are not part of the backup: after a reload the queue is empty. The backup does not survive closing the tab, and another tab does not see it.
 - **Phone:** see 06-7.1.
-- **Safari:** from the code: session storage is per tab, as everywhere; a tab that iOS has thrown away and reloads keeps it.
+- **Safari:** from the code: local storage is shared by the tabs of the browser; it survives a closed tab and a new sign-in.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/core/admin/dive-input.ts`
 - **Checked:** in the running site.
 
@@ -192,7 +192,7 @@ Not in a journey:
 - **Ends:** the list reloads. Stored: the file under the media folder; photos lose their EXIF data and get smaller versions; the dive file gets the entry. Commits: "Attach <kind> to dive #<n>", "Update attachment on dive <n>", "Reorder attachments of dive #<n>", "Set cover of dive #<n>", "Remove attachment from dive <n>".
 - **Errors and empty states:** toasts "<file name>: Empty file", "<file name>: Could not read image", "<file name>: File too large", "Could not update <name>: ...", "Could not delete <name>: ...", "Could not set the cover: ...", "Could not reorder: ...".
 - **Phone:** see 06-4.1.
-- **Safari:** from the code: with the kind "photo" the one file field has `capture="environment"` and `multiple`. On an iPhone that can open the camera instead of the photo library (open question 2).
+- **Safari:** with the kind "photo" there are two buttons: on the phone "Choose files" offers the library and "Take a photo" the camera.
 - **Code:** `packages/kit/src/lib/components/admin/Attachments.svelte`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/divelog_server/services/images.py`
 - **Checked:** in the running site; the commits code only.
 
@@ -332,7 +332,7 @@ Not in a journey:
   3. The preview adds "<n> sites matched, <n> new sites to create" and a table "Imported as / Site / How / Origin", for example "matched by name (dot) 1127 m" or "created as a personal site".
   4. Buddies in the file become people when the log does not know the name.
 - **Ends:** as 05-4.1. Commits: "Import site <id>", "Link Subsurface site to <id>", "Import person <id>", "Import dive #<n> as draft", "Attach imported profile to dive #<n>", "Record import <id>".
-- **Errors and empty states:** "Could not parse export: Document is empty, ..." (an empty file), "Could not parse export: Start tag expected, ..." (not XML), "File too large". A file without dives, or another kind of XML, gives a preview of zeros with "Import" off and no error (open question 9).
+- **Errors and empty states:** "Could not parse export: Document is empty, ..." (an empty file), "Could not parse export: Start tag expected, ..." (not XML), "File too large". A file without dives, or another kind of XML, gives a preview of zeros with "Import" off and no error (open question 5).
 - **Phone:** see 06-5.1.
 - **Safari:** nothing in the code.
 - **Code:** `packages/server/divelog_server/importers/subsurface.py`, `packages/server/divelog_server/importers/site_match.py`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/tests/fixtures/subsurface.xml`
@@ -358,7 +358,7 @@ Not in a journey:
   - "<name> was created, but what comes next failed; press the button again to retry."
   - No similar site: "Sites whose name or alias matches (typos allowed) or within 300 m of the pin, in your log and the commons, show up here."
 - **Phone:** see 06-6.1.
-- **Safari:** from the code: "Use my location" needs the geolocation API and the visitor's permission; the site sends the header `Permissions-Policy: geolocation=()`, which switches the API off in browsers that honour it (open question 1).
+- **Safari:** from the code: "Use my location" needs the geolocation API and the visitor's permission. The site's own header allows it (`geolocation=(self)`).
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteNewPage.svelte`, `packages/kit/src/lib/components/admin/SiteCreate.svelte`, `packages/kit/src/lib/components/admin/LocationPicker.svelte`, `packages/kit/src/lib/core/admin/site-create.ts`, `packages/kit/src/lib/core/admin/geolocation.ts`, `src/hooks.server.ts`
 - **Checked:** in the running site; the commit code only.
 
@@ -460,7 +460,7 @@ Not in a journey:
   3. "Edit" while the form holds something typed asks "Discard the item you were typing?" or "Discard the setup you were typing?".
   4. "Delete" asks "Delete <name>?" or "Delete setup <name>?".
 - **Ends:** the toast "<name> saved" and the form empties. Stored: the gear file of the log; commits "Add gear item <id>", "Update gear item <id>", "Delete gear item <id>", "Set photo for gear item <id>", "Add gear setup <id>", "Update gear setup <id>", "Delete gear setup <id>".
-- **Errors and empty states:** "Setup slug already in use"; "Save failed". A failed delete or photo upload shows nothing (open question 15). Leaving the page with a half-typed form gives no warning.
+- **Errors and empty states:** "Setup slug already in use"; "Save failed". A failed delete or photo upload shows nothing (open question 11). Leaving the page with a half-typed form gives no warning.
 - **Phone:** nothing; the two columns stack.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminGearPage.svelte`
@@ -471,7 +471,7 @@ Not in a journey:
 - **Starts:** "Regions" on the Sites page, then "+ New region" or a name; or "+ New region" in the new-site form (a dialog).
 - **Steps:** "Name", "Id" (left empty it is made from the name on saving; fixed once created), "Country (ISO3)", "Waters (comma separated)", "Description (markdown)"; "Create" or "Save". The edit page lists "Sites in this region" and has "Delete region", which asks "Delete the region <name>?".
 - **Ends:** toasts "<name> created", "<name> saved", "<name> deleted". Stored: a region file; commits "Add region <id>", "Update region <id>", "Delete region <id>".
-- **Errors and empty states:** "Region id already in use"; "A region keeps its id"; next to the delete button "Refused while <n> sites use it." and from the server "Still used by <n> sites". A region that exists only in the commons cannot be deleted: "commons region; it cannot be deleted here" (code only). With any value in "Country (ISO3)" the browser refuses the form with its own message ("Please match the requested format."), so nothing is saved (open question 4).
+- **Errors and empty states:** "Region id already in use"; "A region keeps its id"; next to the delete button "Refused while <n> sites use it." and from the server "Still used by <n> sites". A region that exists only in the commons cannot be deleted: "commons region; it cannot be deleted here" (code only). "Country (ISO3)" takes three letters; the browser refuses anything else with its own message.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/RegionForm.svelte`, `AdminRegionNewPage.svelte`, `AdminRegionEditPage.svelte`
@@ -513,7 +513,7 @@ Not in a journey:
 - **Starts:** the buttons "push" (shown when the state is unpushed, conflict or error) and "pull" (shown unless git is off) in the admin bar.
 - **Steps:** "push" runs the same fetch, rebase and push as the automatic one. "pull" fast-forwards the log to the remote, then the commons when it has git on, reloads all data and refreshes the page.
 - **Ends:** the new state in the bar.
-- **Errors and empty states:** a failed push or pull shows no message of its own; the bar only refreshes the state, and the reason is in "Repository status" as the last error (open question 14). The server answers a refused pull with the git output, "no remote configured" or "git disabled".
+- **Errors and empty states:** a failed push or pull shows no message of its own; the bar only refreshes the state, and the reason is in "Repository status" as the last error (open question 10). The server answers a refused pull with the git output, "no remote configured" or "git disabled".
 - **Phone:** under "Menu".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/divelog_server/store/git.py`
@@ -557,20 +557,16 @@ Not in a journey:
 
 ## Open questions
 
-1. "Use my location" and "Near me" cannot work in a browser that honours the site's own header. Saw: `src/hooks.server.ts` sends `Permissions-Policy: geolocation=()` on every page; in Chrome, with the permission granted, both buttons answer "Location access was refused; ..." and the console reports a permissions policy violation. Expected: `geolocation=(self)`. Whether Safari on the iPhone obeys this header has to be checked on the device.
-2. On a saved dive and on a site, the one file field has `capture="environment"` together with `multiple` while the kind is "photo". Expected: as in the new-dive form, one button for the library and one for the camera. On an iPhone this may open the camera only, so photos already taken could not be added. Needs a check on the device.
-3. After a session ends the address keeps `?next=<page>`, but signing in always lands on `/admin`. Expected: back to the page, where the restored form is waiting.
-4. Likely bug: a region with a country cannot be created or saved. Saw: the field "Country (ISO3)" is rendered with `pattern="[A-Za-z]3"` (the `{3}` in the source is read as a template expression), so "MEX" is refused by the browser with "Please match the requested format." and no request is sent. The same form is the "+ New region" dialog of a new site, which prefills the country.
-5. Opening a draft can make it dirty by itself. Saw: an imported draft whose previous dive has a time out shows "(dot) Unsaved changes" on opening, because the derived surface interval is written into the form; leaving then asks "Leave without saving?", and the next visit says "Unsaved changes from <time> were restored." Expected: a form nobody touched is clean. One draft got an interval of "24:03" from a dive of the day before.
-6. After "Clear the filters" on the dives list the search box still shows the old text while the list shows everything.
-7. The "What changed" note of a site is dropped without a word when only overlay or personal fields changed. Saw: a summary saved with a note; the revision stayed 1 and the change log stayed "No changes recorded yet." With git on the note would still be in the commit message. Expected: say that the note is only kept for changes to the record, or keep it.
-8. A Subsurface dive attaches its profile to a logged dive with the same number, even when date and site differ. Saw: the test fixture with dive numbers 120 and 121 from 2024 would give "1 logged dive would get a profile" for the real dive 120. The preview shows it, but a foreign file that numbers from 1 would fill many old dives. Expected: match on the start time only, or warn.
-9. A Subsurface import of another kind of XML (a Perdix file, any XML without dives) gives a preview of zeros and no error. Expected: "not a Subsurface export".
-10. The times under "Previous imports" are UTC, not local time, and are not labelled.
-11. In "Buddy notes" a buddy who is "not asked" (for example after "Withdraw") has no button of his own. Asking again needs the checkbox "E-mail buddies to sign" and a Save of the whole dive. Expected: an "Ask" button in the row.
-12. The test data has no commons site without dives, so adopting (05-5.2) and the "Adopt" button of 05-5.1 cannot be shown. It also has no stale site (05-5.6), no fork and no signed buddy note. Stage 3 needs to add these to the copy.
-13. A published dive in a derived trip shows an empty "Trip" field, and the dives list shows the trip. Is that clear enough, or should the form show the derived trip as a hint?
-14. A failed "push" or "pull" in the bar gives no message; only the state changes. The server's reason (for example "no remote configured") is not shown.
-15. On the Gear page a failed delete or photo upload is not caught: nothing is shown. Leaving the page with a half-typed item or setup gives no warning.
-16. "Sign out" has no error handling: without a connection the click does nothing.
-17. The site form has no backup like the dive form: a reload or a thrown-away tab loses the changes.
+1. After a session ends the address keeps `?next=<page>`, but signing in always lands on `/admin`. Expected: back to the page, where the restored form is waiting.
+2. Opening a draft can make it dirty by itself. Saw: an imported draft whose previous dive has a time out shows "(dot) Unsaved changes" on opening, because the derived surface interval is written into the form; leaving then asks "Leave without saving?", and the next visit says "Unsaved changes from <time> were restored." Expected: a form nobody touched is clean. One draft got an interval of "24:03" from a dive of the day before.
+3. After "Clear the filters" on the dives list the search box still shows the old text while the list shows everything.
+4. The "What changed" note of a site is dropped without a word when only overlay or personal fields changed. Saw: a summary saved with a note; the revision stayed 1 and the change log stayed "No changes recorded yet." With git on the note would still be in the commit message. Expected: say that the note is only kept for changes to the record, or keep it.
+5. A Subsurface import of another kind of XML (a Perdix file, any XML without dives) gives a preview of zeros and no error. Expected: "not a Subsurface export".
+6. The times under "Previous imports" are UTC, not local time, and are not labelled.
+7. In "Buddy notes" a buddy who is "not asked" (for example after "Withdraw") has no button of his own. Asking again needs the checkbox "E-mail buddies to sign" and a Save of the whole dive. Expected: an "Ask" button in the row.
+8. The test data has no commons site without dives, so adopting (05-5.2) and the "Adopt" button of 05-5.1 cannot be shown. It also has no stale site (05-5.6), no fork and no signed buddy note. Stage 3 needs to add these to the copy.
+9. A published dive in a derived trip shows an empty "Trip" field, and the dives list shows the trip. Is that clear enough, or should the form show the derived trip as a hint?
+10. A failed "push" or "pull" in the bar gives no message; only the state changes. The server's reason (for example "no remote configured") is not shown.
+11. On the Gear page a failed delete or photo upload is not caught: nothing is shown. Leaving the page with a half-typed item or setup gives no warning.
+12. "Sign out" has no error handling: without a connection the click does nothing.
+13. The site form has no backup like the dive form: a reload or a thrown-away tab loses the changes.

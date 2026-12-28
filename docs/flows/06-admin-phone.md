@@ -95,7 +95,7 @@ Not in a journey: none.
 - **Ends:** as 05-3.1.
 - **Errors and empty states:** as 05-3.1. The first field with an error is scrolled to the middle and focused, which also opens the keyboard.
 - **Phone:** all of the above.
-- **Safari:** from the code: the form listens to `visibilitychange` and `pagehide` to keep the backup, which is what Safari fires when another app comes in front. In the simulator the keyboard covers the Save bar, which does not ride on top of it, and the list under "Site" runs on behind the keyboard, with "+ New site" at its end; the field in use stays in view (open question 2). After a refused save the keyboard opens and the Save bar covers part of the field.
+- **Safari:** from the code: the form listens to `visibilitychange` and `pagehide` to keep the backup, which is what Safari fires when another app comes in front. In the simulator the keyboard covers the Save bar, which does not ride on top of it; the list under "Site" ends above the keyboard, and the field in use stays in view (open question 1). After a refused save the keyboard opens and the Save bar covers part of the field.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/ui/Combobox.svelte`
 - **Checked:** in the running site at phone size, without a keyboard.
 
@@ -118,12 +118,12 @@ Not in a journey: none.
 - **Starts:** "Photos & files" in a dive form (05-3.1 step 8, 05-3.5) or the "Photos" tab of a site (05-5.4).
 - **Steps:**
   1. On a new dive there are two buttons: "Choose files" (several images) and "Take a photo" (the back camera, one picture). The files wait in a list and upload after the first save.
-  2. On a saved dive and on a site there is one button, "Choose files", and each file uploads at once.
+  2. On a saved dive and on a site there are the same two buttons, and each file uploads at once.
   3. Caption, kind, "public", the cover and the order are changed in the row; each change saves by itself.
 - **Ends:** as 05-3.5.
 - **Errors and empty states:** as 05-3.5. Without a connection each file gives the toast "<file name>: upload failed" and has to be chosen again. A phone photo of a few MB on a poor connection shows only "Uploading <n>..." with no progress.
 - **Phone:** the queue of a new dive is lost when the page reloads (06-7.2); a note of what was chosen is not kept.
-- **Safari:** from the code: the single button of a saved dive or site has `capture="environment"` together with `multiple` while the kind is "photo". On an iPhone that can open the camera without offering the library (open question 1). Photos from an iPhone arrive as JPEG or HEIC depending on the picker; the server takes both and stores a HEIC photo as JPEG (code only).
+- **Safari:** Photos from an iPhone arrive as JPEG or HEIC depending on the picker; the server takes both and stores a HEIC photo as JPEG (code only).
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/Attachments.svelte`
 - **Checked:** uploads in the running site at laptop size; the field attributes at phone size; the pickers code only.
 
@@ -154,7 +154,7 @@ Not in a journey: none.
 - **Ends:** as 05-5.1; in the dialog the dive form continues with the new site chosen.
 - **Errors and empty states:** as 05-5.1. Without a connection the map tiles, the id check and the nearby search get no answer; the name and the pin stay in the page and "Create" answers "Could not create the site".
 - **Phone:** the dialog fills the screen and scrolls; the map is the first thing under the name, so a thumb that scrolls the dialog can tap the map and move the pin without noticing. The tip "Tap the map to place the pin" is partly covered by the map's credit line. A new-site form has no backup: a reload loses it, and inside the dive form's dialog the dive itself is restored but the half-made site is not.
-- **Safari:** the site sends `Permissions-Policy: geolocation=()`. In Chrome this switches the location off: "Location access was refused; tap the map or paste the position instead." Safari in the simulator ignores the header: it asks for permission and gives the position. The location also needs the permission for Safari in the iPhone's settings.
+- **Safari:** Safari asks for permission and then gives the position. The location also needs the permission for Safari in the iPhone's settings.
 - **Code:** `packages/kit/src/lib/components/admin/SiteCreate.svelte`, `packages/kit/src/lib/components/admin/LocationPicker.svelte`, `packages/kit/src/lib/core/admin/geolocation.ts`, `src/hooks.server.ts`
 - **Checked:** in the running site at phone size: the dialog, the tap on the map, the refused location. A granted location code only.
 
@@ -162,7 +162,7 @@ Not in a journey: none.
 
 - **Starts:** "Edit site" in the owner bar of the public site page, or the Sites list. Then as 05-5.3 to 05-5.5.
 - **Steps:**
-  1. The five tabs are under the site's head. They are meant to stay in view while scrolling, but they stick at the very top of the screen, behind the admin bar, so after scrolling they cannot be seen or tapped (open question 11).
+  1. The five tabs are under the site's head. They stay in view below the admin bar while scrolling.
   2. Details and Location are one column. The bar with "What changed", the state and "Save" stays at the bottom of the screen and is 162 px high; with the admin bar that leaves 527 of the 852 px for the form.
   3. The Location tab has two maps under each other (position and entry point); both place their pin on one tap.
   4. "Maps" opens the map editor (`07-editors.md`); "Photos" is 06-4.1; "Dives" has "Log a dive here".
@@ -182,7 +182,7 @@ Not in a journey: none.
   3. A link inside the admin still asks "Leave without saving?"; choosing "Leave" then fails to load the next page and the backup is gone.
   4. When the connection is back, "Save" works. Nothing is sent by itself.
 - **Ends:** the dive saved by a second tap on "Save".
-- **Errors and empty states:** "Save failed"; for a new person "Could not add the person"; for a new trip "Could not create the trip"; for photos "<file name>: upload failed". A save whose answer got lost may have arrived: a second "Save" of a new dive then answers "Dive #<n> already exists" (open question 5).
+- **Errors and empty states:** "Save failed"; for a new person "Could not add the person"; for a new trip "Could not create the trip"; for photos "<file name>: upload failed". A save whose answer got lost may have arrived: a second "Save" of a new dive then answers "Dive #<n> already exists" (open question 3).
 - **Phone:** this is the common case on a trip.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/core/admin/client.ts`
@@ -192,13 +192,13 @@ Not in a journey: none.
 
 - **Starts:** an open form with changes; Safari reloads the tab (pull to refresh, memory pressure, the reload button).
 - **Steps:**
-  1. Dive form: the backup in the tab's session storage is read back and the notice "Unsaved changes from <time> were restored." appears with "Discard them" and "Keep". The form is still unsaved.
+  1. Dive form: the backup in this browser's local storage is read back and the notice "Unsaved changes from <time> were restored." appears with "Discard them" and "Keep". The form is still unsaved.
   2. Without a connection the reload shows the browser's own error page. The backup is still there: loading the same address in the same tab later restores the form.
   3. Lost on a reload: the queue of photos of a new dive, an import preview, a site form, a new-site form, a person, trip, region or gear form, a commons search.
 - **Ends:** the dive form as it was, minus the photo queue.
-- **Errors and empty states:** closing the tab, or opening the dive in another tab, does not bring the backup back.
+- **Errors and empty states:** none; closing the tab, or opening the dive in another tab, brings the backup back too.
 - **Phone:** iOS reloads background tabs on its own, so this happens without Dennis doing anything.
-- **Safari:** from the code: the backup is written 0.4 s after each change and again on `visibilitychange` and `pagehide`; session storage survives a reload of the same tab.
+- **Safari:** from the code: the backup is written 0.4 s after each change and again on `visibilitychange` and `pagehide`; local storage survives a reload, a closed tab and a new sign-in.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/core/admin/dive-input.ts`
 - **Checked:** in the running site (reload with and without a connection).
 
@@ -223,8 +223,8 @@ Not in a journey: none.
   1. "Save" answers "Not signed in" next to the button. The form and the backup stay. There is no link to sign in from there.
   2. A reload or a link redirects to the login page, `/admin/login?next=<page>`.
   3. Dennis asks for a link and opens it from the mail (06-1.1). That lands on `/admin`, usually in a new tab.
-  4. In the old tab, opening the dive again restores the form from the backup; "Save" now works. In the new tab the dive opens without the changes, because the backup belongs to the old tab.
-- **Ends:** the dive saved, if Dennis goes back to the old tab.
+  4. Opening the dive restores the form from the backup, in the new tab as well as in the old one; "Save" now works.
+- **Ends:** the dive saved.
 - **Errors and empty states:** other forms answer with the same "Not signed in" in their own error place; lists and pages redirect to the login page.
 - **Phone:** switching to the mail app and back is 06-7.3 on top.
 - **Safari:** nothing in the code.
@@ -233,14 +233,11 @@ Not in a journey: none.
 
 ## Open questions
 
-1. Can photos from the library be added to a saved dive or a site on an iPhone? The file field there has `capture="environment"`; see 05, open question 2. Expected: the two buttons of the new-dive form everywhere.
-2. With the keyboard open about 390 of the 695 px that Safari gives the page are left. The admin bar scrolls out of view, the Save bar stays behind the keyboard, and the option list of "Site" sizes itself as if the keyboard were not there (seen in the simulator). Expected: the list ends above the keyboard, and the Save bar is one row that rides on it.
-3. "Use my location" works in Safari in the simulator although the site's header forbids it (05, open question 1); Chrome obeys the header. The header is still wrong, and a later Safari may obey it. Check on the real iPhone.
-4. A tap on the location map always places or moves the pin, also at world zoom and also on the Location tab of an existing site. A stray tap while scrolling moves a site's pin, and only not saving undoes it. Expected: a first tap that asks, or an undo.
-5. When the answer to "Save" is lost on a bad connection the dive may be stored anyway; the form then shows "Save failed" and a second save of a new dive gives "Dive #<n> already exists". Not seen, follows from the code. Expected: the form finds out that the dive exists and carries on.
-6. After the session ends there is no way back to the form: "Not signed in" has no link, the sign-in lands on `/admin` in another tab, and the backup stays in the old tab (05, open question 3). Expected: a "Sign in again" link, and a backup that the new tab can read.
-7. Only the dive form has a backup. A site form, a new site, an import preview with its choices and the photo queue are lost on a reload. On a phone a reload is not a choice. Which of these need one?
-8. In the Sites, People and Regions lists the only link into a record is the name, 19 px high. The dives list opens on a tap anywhere on the card. Expected: the same for the other lists.
-9. The dives and sites lists are very long on a phone (27 500 px for the sites). Is the search box enough, or does the phone need shorter pages?
-10. The sign-in link is valid for 2 minutes. On a poor connection, with a switch to the mail app, is that long enough?
-11. On a site's page the tabs stick behind the admin bar. Saw at phone size, scrolled down: the admin bar covers 0 to 163 px and the tab row sits at 0 to 44 px. Expected: the tabs stick under the bar. The same overlap is likely on a laptop, where the bar is lower but also fixed.
+1. With the keyboard open about 390 of the 695 px that Safari gives the page are left. The admin bar scrolls out of view, the Save bar stays behind the keyboard (seen in the simulator). Expected: the Save bar is one row that rides on the keyboard.
+2. A tap on the location map always places or moves the pin, also at world zoom and also on the Location tab of an existing site. A stray tap while scrolling moves a site's pin, and only not saving undoes it. Expected: a first tap that asks, or an undo.
+3. When the answer to "Save" is lost on a bad connection the dive may be stored anyway; the form then shows "Save failed" and a second save of a new dive gives "Dive #<n> already exists". Not seen, follows from the code. Expected: the form finds out that the dive exists and carries on.
+4. After the session ends there is no way back to the form: "Not signed in" has no link, the sign-in lands on `/admin` in another tab (05, open questions). The backup is there too. Expected: a "Sign in again" link.
+5. Only the dive form has a backup. A site form, a new site, an import preview with its choices and the photo queue are lost on a reload. On a phone a reload is not a choice. Which of these need one?
+6. In the Sites, People and Regions lists the only link into a record is the name, 19 px high. The dives list opens on a tap anywhere on the card. Expected: the same for the other lists.
+7. The dives and sites lists are very long on a phone (27 500 px for the sites). Is the search box enough, or does the phone need shorter pages?
+8. The sign-in link is valid for 2 minutes. On a poor connection, with a switch to the mail app, is that long enough?

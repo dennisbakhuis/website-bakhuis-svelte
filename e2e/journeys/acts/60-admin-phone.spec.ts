@@ -1096,7 +1096,7 @@ test(
 );
 
 test(
-  'the session ends, and the typed changes wait in the old tab',
+  'the session ends, and the typed changes wait for the new sign-in',
   { tag: ['@06-7.4', '@06-1.1', '@skip:chrome', '@skip:safari'] },
   async ({ device, journey }) => {
     const { page } = device;
@@ -1137,11 +1137,13 @@ test(
         reattach(page);
         await page.waitForURL(`${SITE_URL}/admin`);
         await page.goto(address);
-        await expect(section).toHaveValue('');
-        await expect(page.getByText(/were restored/)).toBeHidden();
+        await expect(page.getByText(/were restored/)).toBeVisible();
+        await expect(section).toHaveValue('kept');
+        await touch(device, save);
+        await expect.poll(async () => (await storedDive(number)).section).toBe('kept');
       });
 
-      await journey.step('back in the old tab the form is restored and saves', async () => {
+      await journey.step('the old tab shows what was saved and restores nothing', async () => {
         screen.tapNode((await screen.waitForLabel('Tabs', 5_000))!);
         const tab = await screen.waitForLabel(new RegExp(oldTab), 8_000);
         expect(tab, 'the old tab in the overview').toBeTruthy();
@@ -1150,10 +1152,8 @@ test(
         reattach(page);
         await page.waitForURL(/\/admin\/login/);
         await page.goto(address);
-        await expect(page.getByText(/were restored/)).toBeVisible();
         await expect(section).toHaveValue('kept');
-        await touch(device, save);
-        await expect.poll(async () => (await storedDive(number)).section).toBe('kept');
+        await expect(page.getByText(/were restored/)).toBeHidden();
       });
     } finally {
       await removeDives(number);
