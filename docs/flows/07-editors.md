@@ -165,8 +165,9 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   1. Tap the drawing. The first point is the "Entrance" (stick map) or "Entry / exit" (site map). It is selected, and its "Depth (m)" and "Name" are in the strip.
   2. Tap "Depth (m)" and type. A comma or a point both work. The value counts as it is typed.
   3. With the keyboard open, tap the drawing again: the next station is joined to the last one and its depth has the keyboard at once.
-  4. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after n4. To branch, tap another station first."
-- **Ends:** stations with lines between them, where they were tapped.
+  4. On a site map points stand alone: open water has no line to follow. "Connect stations" under "More" joins two.
+  5. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after n4. To branch, tap another station first."
+- **Ends:** stations where they were tapped, on a stick map with lines between them.
 - **Errors and empty states:** text that is no number is not taken over.
 - **Phone:** an object is never joined to a station.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
@@ -433,6 +434,5 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 ## Open questions
 
-1. **Lines between points on a site map.** The tool "Point" joins every new point to the last one. On a cave map that is the guideline; on a lake map it is only sometimes what was meant. Tapping the line and "Delete" removes it.
-2. **The summary of a site map** in the list counts only objects: a map with five points reads "0 objects".
-3. **"Shown first" and the order.** The default map is always listed first, so the arrows cannot move another map above it.
+1. **The summary of a site map** in the list counts only objects: a map with five points reads "0 objects".
+2. **"Shown first" and the order.** The default map is always listed first, so the arrows cannot move another map above it.
