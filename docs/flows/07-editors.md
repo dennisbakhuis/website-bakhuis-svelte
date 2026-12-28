@@ -69,8 +69,9 @@ What holds in both:
 
 - The view stands still: what is tapped stays where it was tapped.
 - A tap picks the nearest station within 22 px, also zoomed out.
-- One finger moves only what was selected before. A drag that starts on anything else pans, so panning never changes the drawing.
-- Every change is one step for "Undo" and "Redo", up to 100: a point, a move, a typed value, a deleted thing. Typing in one field is one step.
+- One finger moves only what was selected before, and only with the tool "Select" (in the route editor: a selected note). Any other drag pans, so panning never changes the drawing. What is dragged keeps its place under the finger.
+- What is selected has a ring around it.
+- Every change is one step for "Undo" and "Redo", up to 100: a point, a move, a typed value, a deleted thing. Typing in one field is one step. What was selected comes back with it.
 - Deleting asks nothing; "Undo" brings it back.
 - Errors appear over the drawing and nothing is lost by them.
 
@@ -166,7 +167,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   2. Tap "Depth (m)" and type. A comma or a point both work. The value counts as it is typed.
   3. With the keyboard open, tap the drawing again: the next station is joined to the last one and its depth has the keyboard at once.
   4. On a site map points stand alone: open water has no line to follow. "Connect stations" under "More" joins two.
-  5. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after n4. To branch, tap another station first."
+  5. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after the ringed one. To branch, tap another station first." After "Undo" or "Delete" the line goes on from the station before.
 - **Ends:** stations where they were tapped, on a stick map with lines between them.
 - **Errors and empty states:** text that is no number is not taken over.
 - **Phone:** an object is never joined to a station.
@@ -186,7 +187,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   4. "Delete" removes what is selected, at once.
 - **Ends:** the map changed, the status "Not saved yet". When every change is undone it reads "Saved" again.
 - **Errors and empty states:** none.
-- **Phone:** press and hold gives the same actions in a menu. Position, passage width, compass bearing and other rarely used fields are under "More".
+- **Phone:** a tap on the middle of a line picks the line, also when its stations are close together. Position, passage width, compass bearing and other rarely used fields are under "More".
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte`, `packages/kit/src/lib/components/dive/SiteMapView.svelte`
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
@@ -198,11 +199,11 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** a map open in the editor.
 - **Steps:**
   1. Tap the tool "Line" or "Area". The strip shows its kind and "Finish".
-  2. Tap the points. The hint counts them: "3 points. Tap the next, then Finish." Taps on areas, lines and stations place a point too.
+  2. Tap the points. The hint counts them: "3 points. Tap the next, or Finish." Taps on areas, lines and stations place a point too.
   3. "Undo" takes back the last point.
   4. Tap "Finish". The shape is selected and the tool is "Select" again.
 - **Ends:** the shape on the map, with "Depth (m)" and "Name" in the strip.
-- **Errors and empty states:** "Finish" is disabled under two points (a line) or three (an area). "Save" waits until the shape is finished.
+- **Errors and empty states:** "Finish" is disabled under two points (a line) or three (an area). Choosing another tool or "Save" finishes the shape too; with fewer points it is dropped, and "Undo" gives it back.
 - **Phone:** tapping the first point again closes the shape as well.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte` (`finishDraft`), `packages/kit/src/lib/components/dive/SiteMapView.svelte`
@@ -270,7 +271,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps on a phone:**
   1. Tap "More", "Trace over a picture" and choose one. It is uploaded to the site, seen by the owner only, and appears under the drawing, as large as fits.
   2. Drag it into place; the round handle turns it. "Undo" works here too.
-  3. Tap "Set the scale", tap two spots you know the distance between, type the "Distance (m)" (the keyboard is there already) and tap "Set scale".
+  3. Tap "Set the scale", tap two spots you know the distance between, type the "Distance (m)" (the keyboard is there already) and tap "Set scale". The whole picture comes back in view, to scale.
   4. Draw (07-2.1).
 - **Steps on a laptop:** upload the picture in the tab "Photos", or use a reference map; choose it under "Trace over", "Underlay"; "Drag to align" and "Scale by two points".
 - **Ends:** stations over the picture. Its place, scale, turn and opacity are saved with the map. The picture itself is never part of the published drawing.
@@ -310,7 +311,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** a map open in the editor with unsaved work.
 - **What happens:**
-  1. The work is kept in this browser (local storage, per site) a moment after every change, and at once when the page goes away: reload, another app, another page, a closed tab.
+  1. The work is kept in this browser (local storage, per site) a moment after every change, a line or area still being drawn included, and at once when the page goes away: reload, another app, another page, a closed tab.
   2. On return the Maps tab shows "Your unsaved drawing from <date and time> is back." with "Discard it". When the map was saved elsewhere since, it says that saving this one replaces that.
   3. Leaving asks nothing, since nothing is lost. Only opening another map, or "Close", asks "Discard the new map?" or "Discard unsaved changes to the open map?".
 - **Ends:** the work is back, or knowingly given up. Saving or undoing every change clears the copy.
@@ -370,7 +371,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the route editor.
 - **Steps:**
   1. Tap the tool "Note", then the map. A numbered pin appears and its field has the keyboard.
-  2. Type. Tap the map or press Enter when done: that tap drops no new pin.
+  2. Type. Tap the map or press Enter when done: that tap only closes the note, whatever the tool.
   3. To change a note, tap its pin, with any tool.
 - **Ends:** the pin with its note. On the public dive page the notes are listed under the map.
 - **Errors and empty states:** a note may stay empty. "Delete" removes it at once.
