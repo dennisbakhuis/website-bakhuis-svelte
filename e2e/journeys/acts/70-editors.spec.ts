@@ -673,6 +673,9 @@ test(
       await expect(editor.art).toBeVisible();
       await expect(editor.status).toHaveText('Saved');
     } finally {
+      // Turned while the keyboard slides away, Safari keeps the room of the keyboard, on the next
+      // page too. A person does not turn the phone that fast.
+      await page.waitForTimeout(1_000);
       await device.rotate('portrait');
     }
   },
