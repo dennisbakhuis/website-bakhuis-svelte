@@ -370,7 +370,7 @@ test(
         await expect(files.getByRole('checkbox', { name: 'scans start private' })).toBeDisabled();
         await device.upload(upload, [picture(out(`scan-${u}.png`), 120)]);
         await expect(rows).toHaveCount(2);
-        const attachments = stored(diveFile(draftA)).attachments as {
+        const attachments = stored(diveFile(draftA)).media as {
           kind: string;
           public?: boolean;
           caption?: string;
