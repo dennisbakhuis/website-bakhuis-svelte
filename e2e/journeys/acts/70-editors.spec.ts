@@ -152,10 +152,20 @@ function frameOf(page: Page, label: 'Map editor' | 'Route on the map') {
 type Frame = ReturnType<typeof frameOf>;
 
 /** Points 3 and 6 of EDITORS.md: big enough, on the screen, and the page behind stands still. */
-async function comfortable(page: Page, editor: Frame): Promise<void> {
+async function comfortable(editor: Frame): Promise<void> {
   const wrong = await editor.frame.evaluate((dialog: Element) => {
     const view = window.visualViewport!;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0';
+    dialog.append(probe);
+    // Where the visible part begins: Safari counts boxes from there while the keyboard is open.
+    const top = view.offsetTop + probe.getBoundingClientRect().top;
+    probe.remove();
     const found: string[] = [];
+    const cover = dialog.getBoundingClientRect();
+    if (cover.top > top + 1 || cover.bottom < top + view.height - 1)
+      found.push(`the page shows behind the drawing: ${cover.top} to ${cover.bottom}`);
+    if (getComputedStyle(document.body).position !== 'fixed') found.push('the page can move');
     for (const control of dialog.querySelectorAll('button, select, input:not([type=file])')) {
       if (control.closest('.sheet')) continue;
       const box = control.getBoundingClientRect();
@@ -164,17 +174,27 @@ async function comfortable(page: Page, editor: Frame): Promise<void> {
         control.getAttribute('aria-label') ?? control.textContent?.trim() ?? control.tagName;
       if (box.width < 43.5 || box.height < 43.5)
         found.push(`${name} is ${Math.round(box.width)} x ${Math.round(box.height)}`);
-      if (box.bottom > view.offsetTop + view.height + 1 || box.right > view.width + 1)
+      if (box.top < top - 1 || box.bottom > top + view.height + 1 || box.right > view.width + 1)
         found.push(`${name} is off the screen`);
     }
     return found;
   });
   expect(wrong).toEqual([]);
-  expect(await page.evaluate(() => scrollY)).toBeLessThanOrEqual(1);
+}
+
+/** Signed in, with nothing an earlier journey left in the browser. */
+async function begin(device: Device): Promise<void> {
+  await device.signIn();
+  await device.page.goto('/admin');
+  await device.page.evaluate(() => {
+    localStorage.clear();
+    // "On the map" stays open once it was opened: Dennis uses it for every dive.
+    localStorage.setItem('dl-disclosure:dive-form-map', '1');
+  });
 }
 
 async function openMaps(device: Device, site: string): Promise<void> {
-  await device.signIn();
+  await begin(device);
   await device.page.goto(`/admin/sites/${site}/maps`);
   await expect(device.page.getByRole('heading', { name: 'Drawn maps' })).toBeVisible();
 }
@@ -185,7 +205,8 @@ async function reach(device: Device, target: Locator): Promise<void> {
       const box = element.getBoundingClientRect();
       const save = document.querySelector('.save-bar')?.getBoundingClientRect();
       const bottom = Math.min(window.visualViewport!.height, save?.top ?? Infinity);
-      const bar = document.querySelector('.dl-admin-bar')?.getBoundingClientRect().bottom ?? 0;
+      const bar =
+        parseFloat(document.documentElement.style.getPropertyValue('--dl-admin-bar-h')) || 0;
       if (box.bottom > bottom - 4) return box.bottom - bottom + 60;
       return box.top < bar + 4 ? box.top - bar - 60 : 0;
     });
@@ -205,9 +226,7 @@ async function openRoute(device: Device, number: number): Promise<Frame> {
 }
 
 async function openDive(device: Device, number: number): Promise<void> {
-  await device.signIn();
-  // "On the map" open, as the form remembers it.
-  await device.page.goto(`/admin/dives/${number}#map`);
+  await begin(device);
   await device.page.goto(`/admin/dives/${number}`);
   await expect(device.page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 }
@@ -230,14 +249,14 @@ test(
         await expect(editor.art).toBeVisible({ timeout: 20_000 });
         await expect(editor.hint).toContainText('Tap where the entry is');
         await journey.look('starter map');
-        await comfortable(page, editor);
+        await comfortable(editor);
       });
       await journey.step('the entry and two depths', async () => {
         await hand.tap(editor.at(60, 200));
         await hand.tap(editor.at(150, 150));
         await hand.type(editor.depth, '5');
         await journey.look('typing a depth', { axe: false });
-        await comfortable(page, editor);
+        await comfortable(editor);
         await hand.tap(editor.at(230, 190));
         await hand.typeOn('9,5');
       });
@@ -289,7 +308,7 @@ test(
           else await hand.type(editor.depth, depth);
         }
         await journey.look('eight stations', { axe: false });
-        await comfortable(page, editor);
+        await comfortable(editor);
       });
       await journey.step('a side passage from the fourth', async () => {
         await hand.tap(editor.at(175, 120));
@@ -340,7 +359,7 @@ test(
         await hand.tap(editor.at(280, 120));
         await hand.typeOn('40');
         await journey.look('the scale', { axe: false });
-        await comfortable(page, editor);
+        await comfortable(editor);
         await hand.tap(editor.button('Set scale'));
       });
       await journey.step('five points and save', async () => {
@@ -392,7 +411,7 @@ for (const way of ['portrait', 'landscape'] as const)
             await hand.drag(editor.at(from.x, from.y), editor.at(from.x, from.y + 45));
             await hand.type(editor.depth, '7,5');
             await journey.look(`a moved point, ${way}`, { axe: way === 'landscape' });
-            await comfortable(page, editor);
+            await comfortable(editor);
           });
           await journey.step('delete a line, then undo two steps', async () => {
             await hand.tap(editor.frame.locator('.edge[data-id="n6|n7"]'));
@@ -460,7 +479,7 @@ test(
         await hand.tap(editor.at(200, 230));
         await hand.type(editor.name, 'The old bus');
         await journey.look('a named object', { axe: false });
-        await comfortable(page, editor);
+        await comfortable(editor);
         await hand.tap(editor.button('Save'));
         await saved(editor);
       });
@@ -523,8 +542,11 @@ test(
       const first = row(names[1]!).getByRole('radio');
       await reach(device, first);
       await hand.tap(first);
-      await expect(page.getByText(`${names[1]} is shown first on the site page`)).toBeVisible();
+      await expect(
+        page.locator('.toast-message', { hasText: `${names[1]} is shown first on the site page` }),
+      ).toBeVisible();
       await journey.look('several maps');
+      await expect(page.locator('.toast-message')).toHaveCount(0, { timeout: 15_000 });
     });
     await journey.step('delete one', async () => {
       const remove = row(names[0]!).getByRole('button', { name: /Delete/ });
@@ -553,7 +575,8 @@ test(
       await device.offline(true);
       await hand.tap(editor.button('Save'));
       await expect(editor.frame.getByRole('alert')).toContainText('kept in this browser', {
-        timeout: 40_000,
+        // The phone gives up on a silent server after a minute.
+        timeout: 75_000,
       });
       await device.offline(false);
       await hand.tap(editor.button('Save'));
@@ -601,7 +624,7 @@ for (const way of ['portrait', 'landscape'] as const)
         const draw = async () => {
           const editor = await openRoute(device, 640);
           await journey.look(`the route editor, ${way}`);
-          await comfortable(page, editor);
+          await comfortable(editor);
           await journey.step('six stations and the turn', async () => {
             for (const { id } of six) await hand.tap(editor.station(id));
             await hand.tap(editor.button('Turned here'));
@@ -611,7 +634,7 @@ for (const way of ['portrait', 'landscape'] as const)
             await hand.tap(editor.at(120, 60));
             await hand.typeOn(NOTE);
             await journey.look(`writing a note, ${way}`, { axe: false });
-            await comfortable(page, editor);
+            await comfortable(editor);
           });
           await journey.step('save', async () => {
             await hand.tap(editor.button('Save'));

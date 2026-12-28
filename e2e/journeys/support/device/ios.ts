@@ -58,12 +58,21 @@ export function openUrl(udid: string, url: string, fresh = true): void {
 
 const LISTEN = `(() => {
   window.__journeyTouch = null;
-  addEventListener('touchstart', (event) => {
+  // The page itself must notice nothing of this touch.
+  const kinds = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'];
+  const swallow = (event) => {
+    event.stopImmediatePropagation();
+    if (event.cancelable) event.preventDefault();
+    if (event.type !== 'touchstart') return;
     const touch = event.touches[0];
     window.__journeyTouch = { x: touch.clientX, y: touch.clientY };
-    event.preventDefault();
-    event.stopPropagation();
-  }, { capture: true, once: true, passive: false });
+    setTimeout(() => {
+      for (const kind of kinds) removeEventListener(kind, swallow, true);
+      window.__journeyTouchOver = true;
+    }, 250);
+  };
+  window.__journeyTouchOver = false;
+  for (const kind of kinds) addEventListener(kind, swallow, { capture: true, passive: false });
   return true;
 })()`;
 
@@ -83,12 +92,22 @@ class Finger implements Hand {
   }
 
   private async toScreen(point: Point): Promise<Point> {
-    if (!this.origin) {
-      const size = await this.page.evaluate<Point>('({ x: innerWidth, y: innerHeight })');
-      const probe = { x: Math.round(size.x / 2), y: Math.round(size.y / 2) + 40 };
+    const size = await this.page.evaluate<Point>(
+      '({ x: innerWidth, y: Math.min(innerHeight, visualViewport.height) })',
+    );
+    // On its side Safari has its bar at the top and shrinks it when the page scrolls, so where
+    // the page begins is asked again for every touch.
+    const sideways = await this.page.evaluate<boolean>('innerWidth > innerHeight');
+    if (!this.origin || sideways) {
+      const probe = {
+        x: Math.round(size.x / 2) + (sideways ? 59 : 0),
+        y: Math.round(size.y / 2) + 40,
+      };
       await this.page.evaluateRaw(LISTEN);
       this.screen.tapPoint(probe.x, probe.y);
-      await this.page.waitForFunction('Boolean(window.__journeyTouch)');
+      await this.page.waitForFunction(
+        'Boolean(window.__journeyTouch && window.__journeyTouchOver)',
+      );
       const seen = await this.page.evaluate<Point>('window.__journeyTouch');
       this.origin = { x: probe.x - seen.x, y: probe.y - seen.y };
     }
@@ -143,8 +162,8 @@ class Finger implements Hand {
       const box = element.getBoundingClientRect();
       const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
       if (!hit || element.contains(hit) || hit.contains(element)) return null;
-      const label = element.closest('label');
-      if (label?.contains(hit)) return null;
+      // A label belongs to its field, and the parts of one drawn thing to each other.
+      if (element.closest('label, button, a, [role=button]')?.contains(hit)) return null;
       return `${hit.tagName.toLowerCase()}.${hit.getAttribute('class') ?? ''}`;
     });
     if (covered) throw new Error(`${target} is covered by ${covered}`);
