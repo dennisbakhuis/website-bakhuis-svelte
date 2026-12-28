@@ -59,7 +59,7 @@ Not in a journey:
 
 On a phone (700 px wide or less, or a touch screen 500 px high or less) both editors fill the screen, over the page, which does not move. From top to bottom:
 
-1. A bar with "Close the drawing" (a cross), whether the work is saved ("Not saved yet", "Saving...", "Saved", and on a new map "New, not saved"), "Undo", "Redo" and "Save" ("Saving..." while it saves). When the keyboard makes the drawing lower, what is selected is moved into view; with the keyboard gone the map is back where it was. The buttons stay in view with the keyboard open, except on a phone on its side with next to no height left.
+1. A bar with "Close the drawing" (a cross), whether the work is saved ("Not saved yet", "Saving...", "Saved", and on a new map "New, not saved"; in the route editor "Nothing drawn yet", "Not saved yet", "Saving...", "Dive saved"), "Undo", "Redo" and "Save" ("Saving..." while it saves). When the keyboard makes the drawing lower, what is selected is moved into view; with the keyboard gone the map is back where it was. The buttons stay in view with the keyboard open, except on a phone on its side with next to no height left.
 2. The drawing, with "+", "-" and the ruler for the lengths of the lines (on a map drawn to scale) in its corner. Once the view is moved a fourth button brings the whole map back. One finger pans; two fingers zoom around the fingers.
 3. One line that says what to do next.
 4. The fields and buttons of what is selected. This strip keeps its height, so the drawing never jumps.
@@ -245,7 +245,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Errors and empty states:** a name that is not there gives an empty list. Stations without a name are found by their id.
 - **Phone:** or zoom and pan to it by hand. On its side with the keyboard open there is no room for the list: the best match stands beside the field.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
-- **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte` (`goTo`), `packages/kit/src/lib/components/dive/SiteMapView.svelte`, `packages/kit/src/lib/core/map/viewport.ts`
+- **Code:** `packages/kit/src/lib/components/map/FindStation.svelte`, `packages/kit/src/lib/components/map/SiteMapEditor.svelte` (`goTo`), `packages/kit/src/lib/components/dive/SiteMapView.svelte`, `packages/kit/src/lib/core/map/viewport.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
 
 **M6 shortest path (7 actions):** "Edit"; tap "Find a station" and type; tap the result; tap "Depth (m)" and type; "Save".
@@ -296,7 +296,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   2. The basemap appears under the drawing, north up and to scale. "show" hides it, "Opacity" fades it, "Detail (zoom)" takes 10 to 19.
 - **Ends:** a basemap to trace. "The basemap is drawn at the map's origin, north-up and to scale, so it needs no aligning. It stays in this browser and is never saved."
 - **Errors and empty states:** "The locator map could not be drawn", or the message of the tile reader.
-- **Phone:** the same long way down the panel as 07-3.1.
+- **Phone:** under "More", far down the panel, in "Trace over".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte` (`traceLocator`), `packages/kit/src/lib/components/map/locator-image.ts`, `packages/kit/src/lib/core/map/trace.ts`.
 - **Checked:** code only.
@@ -305,8 +305,8 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** a map open in the editor with a change, or a new map.
 - **Steps:** tap "Save" in the top bar (on a laptop "Save map" in the save row, with an optional note on the change).
-- **Ends:** the status "Saved"; the map stays open (on a laptop also the toast "Map saved", or "Nothing changed"). Stored: a new map (revision 1 with an empty change log; the note is only in the commit message) or a new revision (note "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet". A map closed before the answer came gets the toast "The map you closed was saved".
-- **Errors and empty states:** no connection, or no answer within 30 seconds: "No connection. Your drawing is kept in this browser. Try again later." When a new map was stored although its answer was lost, the next "Save" finds it and stores no second one. A browser that cannot keep the drawing: "This browser cannot keep your drawing: do not close this page." Signed out: "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save." with a link "Sign in" that opens in a new tab. The cross puts the message away. Else the message of the server. A map closed before the failure: "The map you closed was not saved: <reason>". "Save" is disabled while there is nothing to save.
+- **Ends:** the status "Saved"; the map stays open (on a laptop also the toast "Map saved", or "Nothing changed"). Stored: a new map (revision 1 with an empty change log; the note is only in the commit message) or a new revision (with the note that was typed, else "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet". A map closed before the answer came gets the toast "The map you closed was saved".
+- **Errors and empty states:** no connection, or no answer within 30 seconds: "No connection. Your drawing is kept in this browser. Try again later." When a new map was stored although its answer was lost, the next "Save" finds it and stores no second one. A browser that cannot keep the drawing: "This browser cannot keep your drawing: do not close this page." Signed out: "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save." with a link "Sign in" that opens in a new tab. The cross puts the message away. On a laptop these messages are toasts, without the link. Else the message of the server. A map closed before the failure: "The map you closed was not saved: <reason>". "Save" is disabled while there is nothing to save.
 - **Phone:** a note is typed on the page behind the drawing.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte` (`save`), `packages/server/divelog_server/api/v1/admin.py` (`admin_update_map`), `packages/kit/src/lib/core/admin/client.ts` (`SAVE_TIMEOUT_MS`), `packages/kit/src/lib/core/admin/map-draft.ts`
@@ -367,7 +367,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Code:** `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts` (`extendRoute`, `extendRouteAlong`, `pathBetween`)
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
 
-**R1 shortest path (10 actions with one swipe; 15 when the six stations are tapped one by one):** swipe to "On the map"; "Draw on the map"; the sixth station; "Turned here"; "Note"; tap the map; type the note; "Save".
+**R1 shortest path (10 actions with three swipes; 15 when the six stations are tapped one by one):** swipe to "On the map"; "Draw on the map"; the sixth station; "Turned here"; "Note"; tap the map; type the note; "Save".
 
 **R2 shortest path (10 actions):** swipes; "Draw on the map"; five taps; "Save".
 
@@ -417,7 +417,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** the route editor of a dive that exists.
 - **Steps:** tap "Save" in the top bar. It saves the dive, with everything else changed in the form. On a new dive the button reads "Done" and leads back to the form. It reads "Saving..." while it saves, and is disabled when a saved dive has no changes.
-- **Ends:** the status "Dive saved"; the editor stays open. Before anything is drawn the status is "Nothing drawn yet". Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - deepest 31 m", the legend "way in", "way out", "both ways" and the notes.
+- **Ends:** the status "Dive saved"; the editor stays open. Before anything is drawn the status is "Nothing drawn yet". Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - turned at T2 - deepest 31 m at T2", the legend "way in", "way out", "both ways" and the notes.
 - **Errors and empty states:** when a field of the dive is wrong the editor closes and the form shows which. Any other error is shown over the drawing, which stays open. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." The session has ended: "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." with a link "Sign in" that opens in a new tab. The cross puts the message away.
 - **Phone:** "What happened" is under the preview in the form.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.

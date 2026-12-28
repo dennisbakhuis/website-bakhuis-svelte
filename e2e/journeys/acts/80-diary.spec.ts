@@ -1,4 +1,4 @@
-import { ownerApi } from '../support/device/session.ts';
+import { clearStorage, ownerApi } from '../support/device/session.ts';
 import { expect, lane, test } from '../support/journey.ts';
 
 const DIVE = 640;
@@ -27,20 +27,30 @@ test(
     await device.signIn();
     const diary = page.getByRole('textbox', { name: 'Diary' });
     const helper = (name: string) => page.getByRole('button', { name, exact: true });
+    /** Scroll until both rows of helpers stand between the admin bar and the keyboard or the Save bar. */
     const near = async () => {
       for (let swipe = 0; swipe < 8; swipe += 1) {
-        const gap = await helper('Bold').evaluate((element: Element) => {
-          const at = element.getBoundingClientRect().top;
-          const height = window.visualViewport!.height;
-          return at < 170 ? at - 200 : at > height - 220 ? at - height / 2 : 0;
+        const at = await helper('Bold').evaluate((element: Element) => {
+          // With the keyboard open Safari counts boxes from the visible part, not from the page.
+          const probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;top:0;height:0;width:0';
+          document.body.append(probe);
+          const top = window.visualViewport!.offsetTop + probe.getBoundingClientRect().top;
+          probe.remove();
+          return element.getBoundingClientRect().top - top;
         });
-        if (!gap) return;
-        await hand.scroll(gap);
+        if (at > 215 && at < 325) return;
+        // Within what the keyboard leaves free: a swipe that starts on the keys does nothing.
+        const by = Math.max(-140, Math.min(140, at - 265));
+        await hand.drag({ x: 387, y: 200 + by / 2 }, { x: 387, y: 200 - by / 2 });
+        await page.waitForTimeout(400);
       }
     };
 
     await journey.step('from the dive page to the diary', async () => {
       await page.goto(`/dive/${DIVE}`);
+      // What an attempt before this one left unsaved.
+      await clearStorage(page);
       await page.getByRole('link', { name: 'Write diary' }).click();
       await expect(diary).toBeVisible();
       await near();
@@ -60,6 +70,8 @@ test(
       }
       await hand.tap(helper('+ Next time'));
       await expect(diary).toHaveValue(/## Next time/);
+      // The keyboard came and pushed the parts out of sight.
+      await near();
       const back = async () => (await helper('+ The dive').boundingBox())!.x < 0;
       for (let swipe = 0; swipe < 4 && (await back()); swipe += 1) {
         const at = (await helper('Bold').boundingBox())!;
@@ -73,6 +85,7 @@ test(
       expect(text.indexOf('## The dive')).toBeLessThan(text.indexOf('## Next time'));
     });
     await journey.step('the facts and a moment', async () => {
+      await near();
       await hand.tap(helper('Dive facts'));
       await expect(diary).toHaveValue(/\d m/);
       await near();
@@ -85,7 +98,8 @@ test(
     });
     await journey.step('a reload keeps it', async () => {
       await page.waitForTimeout(600);
-      page.once('dialog', (dialog) => void dialog.accept());
+      // Only Chrome asks here; the reload of the iPhone's inspector does not.
+      if (device.lane === 'chrome') page.once('dialog', (dialog) => void dialog.accept());
       await page.reload();
       await expect(page.getByText(/Unsaved changes from .* were restored/)).toBeVisible();
       await expect(diary).toHaveValue(/one eel/);
@@ -93,6 +107,7 @@ test(
     await journey.step('save and read it', async () => {
       await hand.tap(page.getByRole('button', { name: 'Save', exact: true }));
       await expect(page.getByText(`Dive #${DIVE} saved`)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
       await page.goto(`/dive/${DIVE}`);
       await expect(page.getByText('Two torches, one eel.')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'The dive', exact: true })).toBeVisible();

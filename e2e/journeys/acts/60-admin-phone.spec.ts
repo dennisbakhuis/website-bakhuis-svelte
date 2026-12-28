@@ -121,6 +121,15 @@ const mendFetch = (page: Page) =>
 /** The harness has to look for the page again after Safari showed another tab or app. */
 const reattach = (page: Page) => (page as unknown as { disconnect(): void }).disconnect();
 
+/** Back to one tab: with more, Safari shows a tab bar on its side, over the page of the next act. */
+const oneTab = async (page: Page) => {
+  openOnPhone(journeyIphone().udid, `${SITE_URL}/health`);
+  await page.waitForTimeout(2_000);
+  reattach(page);
+  await page.waitForURL(`${SITE_URL}/health`);
+  expect(await listPages()).toHaveLength(1);
+};
+
 /**
  * Wait for what a save set off before leaving by address: a data request cut off by a new page
  * makes SvelteKit load the old address again, over the new one.
@@ -252,6 +261,7 @@ test(
         page.getByText('That link has expired or was already used. Request a new one.'),
       ).toBeVisible();
     });
+    await oneTab(page);
   },
 );
 
@@ -1152,6 +1162,7 @@ test(
         await expect(section).toHaveValue('kept');
         await expect(page.getByText(/were restored/)).toBeHidden();
       });
+      await oneTab(page);
     } finally {
       await removeDives(number);
     }

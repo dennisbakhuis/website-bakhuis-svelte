@@ -1008,6 +1008,8 @@ test(
       await expect(facts).toContainText('400.00 MXN');
       await expect(page.locator('svg.sitemap')).toContainText('not to scale');
       await expect(page.getByRole('button', { name: 'Line lengths' })).toHaveCount(0);
+      await expect(page.locator('.locator.ready')).toBeAttached({ timeout: 40_000 });
+      await settle(device);
     });
 
     await journey.step('public photos of a site open large', async () => {

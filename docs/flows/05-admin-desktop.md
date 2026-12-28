@@ -64,7 +64,7 @@ Not in a journey:
 - **Steps:**
   1. The bar shows "dive log admin", the sections "Dives", "Sites", "People", "Trips", "Gear", "Import", the button "+ New dive", the repository state (05-7.1), "view site" and "Sign out". "Regions" is reached from the Sites page.
   2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Mark route" (only without a route), "Write diary" or "Edit diary", and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
-  3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, other forms "Not signed in"; the form stays as it is.
+  3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, a save of a map drawing "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save.", other forms "Not signed in"; the form stays as it is.
 - **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 1).
 - **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Nothing at this depth". A backend error shows "Backend error: <message>" or "Backend unreachable".
 - **Phone:** see 06-1.2.
@@ -124,7 +124,7 @@ Not in a journey:
 - **Errors and empty states:**
   - Before sending: "Give the dive a number of 1 or more", "Pick the date of the dive", "Enter how long the dive took", "A dive takes at least a minute", "Enter the maximum depth", "Depth cannot be negative", "Time out is before time in", "Cylinder required". The first field with an error gets the focus and its section opens.
   - From the server: "Dive #<n> already exists" next to Save; for field errors "The server did not accept some fields." with the message under each field, for example "Input should be less than or equal to 400".
-  - No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." A second save of a new dive that had arrived after all: "Dive #<n> already exists. Your earlier save probably did arrive: look in the log before you change the number." Session ended: "Not signed in".
+  - No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." A second save of a new dive that had arrived after all: "Dive #<n> already exists. Your earlier save probably did arrive: look in the log before you change the number." Session ended: "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save."
   - A file that fails: a toast "<file name>: Empty file", "<file name>: Could not read image", "<file name>: File too large" (limit 50 MB) or "<file name>: upload failed". The dive itself is saved.
   - New trip: "Trip slug already in use" or "Could not create the trip". New person: "Could not add the person".
   - Site box without a match: "No matches".

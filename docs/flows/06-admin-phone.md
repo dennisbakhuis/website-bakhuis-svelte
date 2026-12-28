@@ -220,12 +220,12 @@ Not in a journey: none.
 
 - **Starts:** an open form; the 30-day session has ended or was signed out elsewhere.
 - **Steps:**
-  1. "Save" answers "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the button. The form and the backup stay. There is no link to sign in from there.
+  1. "Save" answers "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the button. The form and the backup stay. There is no link to sign in from there; in the drawing of the route the same message has a link "Sign in" that opens a new tab.
   2. A reload or a link redirects to the login page, `/admin/login?next=<page>`.
   3. Dennis asks for a link and opens it from the mail (06-1.1). That lands on `/admin`, usually in a new tab.
   4. Opening the dive restores the form from the backup, in the new tab as well as in the old one; "Save" now works.
 - **Ends:** the dive saved.
-- **Errors and empty states:** other forms answer with "Not signed in" in their own error place; lists and pages redirect to the login page.
+- **Errors and empty states:** a map drawing answers with its own "You are signed out..." and a link "Sign in"; other forms with "Not signed in" in their own error place; lists and pages redirect to the login page.
 - **Phone:** switching to the mail app and back is 06-7.3 on top.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/server/handle.ts`, `packages/kit/src/lib/core/admin/client.ts`, `packages/kit/src/lib/components/admin/DiveForm.svelte`
@@ -236,7 +236,7 @@ Not in a journey: none.
 1. With the keyboard open about 390 of the 695 px that Safari gives the page are left. The admin bar scrolls out of view, the Save bar stays behind the keyboard (seen in the simulator). Expected: the Save bar is one row that rides on the keyboard.
 2. A tap on the location map always places or moves the pin, also at world zoom and also on the Location tab of an existing site. A stray tap while scrolling moves a site's pin, and only not saving undoes it. Expected: a first tap that asks, or an undo.
 3. When the answer to "Save" is lost on a bad connection the dive may be stored anyway; the form then says there is no connection, and a second save of a new dive says it already exists and to look in the log. Not seen, follows from the code. Expected: the form finds out that the dive exists and carries on.
-4. After the session ends there is no way back to the form: the message has no link, the sign-in lands on `/admin` in another tab (05, open questions). The backup is there too. Expected: a "Sign in again" link.
+4. After the session ends there is no way back to the form: the message next to "Save" has no link, the sign-in lands on `/admin` in another tab (05, open questions). The backup is there too. Expected: a "Sign in again" link.
 5. Only the dive form and a map drawing are kept. A site form, a new site, an import preview with its choices and the photo queue are lost on a reload. On a phone a reload is not a choice. Which of these need one?
 6. In the Sites, People and Regions lists the only link into a record is the name, 19 px high. The dives list opens on a tap anywhere on the card. Expected: the same for the other lists.
 7. The dives and sites lists are very long on a phone (27 500 px for the sites). Is the search box enough, or does the phone need shorter pages?
