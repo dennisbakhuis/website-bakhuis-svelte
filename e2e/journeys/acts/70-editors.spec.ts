@@ -329,7 +329,13 @@ test(
         await journey.look('empty map');
       });
       await journey.step('eight stations with their depths', async () => {
-        const view = () => editor.frame.locator('g.view').getAttribute('transform');
+        const view = () =>
+          editor.frame
+            .locator('g.view')
+            .evaluate(
+              (drawn: Element) =>
+                `${drawn.closest('svg')!.getAttribute('viewBox')} ${drawn.getAttribute('transform')}`,
+            );
         let still: string | null = null;
         for (const [index, [x, y, depth]] of LINE.entries()) {
           await hand.tap(editor.at(x, y));
@@ -572,7 +578,7 @@ test(
           (await editor.frame.locator('g.node.selected').boundingBox())!,
         ];
         expect(bus.y).toBeGreaterThanOrEqual(art.y);
-        expect(bus.y + bus.height / 2).toBeLessThanOrEqual(art.y + art.height);
+        expect(bus.y + bus.height).toBeLessThanOrEqual(art.y + art.height);
         await journey.look('a named object', { axe: false });
         await comfortable(editor);
         await hand.tap(editor.button('Save'));

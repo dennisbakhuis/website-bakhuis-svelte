@@ -125,7 +125,8 @@ const reattach = (page: Page) => (page as unknown as { disconnect(): void }).dis
 const oneTab = async (page: Page) => {
   openOnPhone(journeyIphone().udid, `${SITE_URL}/health`);
   await page.waitForTimeout(2_000);
-  reattach(page);
+  // Also forgets the requests of the Safari that was closed.
+  (page as unknown as { reattach(): void }).reattach();
   await page.waitForURL(`${SITE_URL}/health`);
   expect(await listPages()).toHaveLength(1);
 };
@@ -217,51 +218,54 @@ test(
     let link = '';
     await device.signedOut();
 
-    await journey.step('the login page', async () => {
-      await page.goto('/admin');
-      await page.waitForURL(/\/admin\/login\?next=/);
-      const email = page.getByLabel('E-mail');
-      await expect(email).toHaveAttribute('type', 'email');
-      await expect(email).toHaveAttribute('autocomplete', 'email');
-      await atLeast(email, 44);
-      await atLeast(page.getByRole('button', { name: 'Send me a link' }), 44);
-      await journey.look('login');
-    });
+    try {
+      await journey.step('the login page', async () => {
+        await page.goto('/admin');
+        await page.waitForURL(/\/admin\/login\?next=/);
+        const email = page.getByLabel('E-mail');
+        await expect(email).toHaveAttribute('type', 'email');
+        await expect(email).toHaveAttribute('autocomplete', 'email');
+        await atLeast(email, 44);
+        await atLeast(page.getByRole('button', { name: 'Send me a link' }), 44);
+        await journey.look('login');
+      });
 
-    await journey.step('ask for the link with the e-mail keyboard', async () => {
-      const since = new Date();
-      const email = page.getByLabel('E-mail');
-      await typeByHand(device, email, OWNER);
-      expect(screen.findLabel('@'), 'the e-mail keyboard has an @ key').toBeTruthy();
-      await sendLink(device, journey);
-      await expect(page.getByText(/sign-in link is on its way/)).toBeVisible();
-      await expect(page.getByText(/It is valid for 2 minutes/)).toBeVisible();
-      const mail = await waitForMail({ to: OWNER, subject: 'Sign in', since });
-      link = extractLink(mail, /\/api\/v1\/auth\/verify/);
-    });
+      await journey.step('ask for the link with the e-mail keyboard', async () => {
+        const since = new Date();
+        const email = page.getByLabel('E-mail');
+        await typeByHand(device, email, OWNER);
+        expect(screen.findLabel('@'), 'the e-mail keyboard has an @ key').toBeTruthy();
+        await sendLink(device, journey);
+        await expect(page.getByText(/sign-in link is on its way/)).toBeVisible();
+        await expect(page.getByText(/It is valid for 2 minutes/)).toBeVisible();
+        const mail = await waitForMail({ to: OWNER, subject: 'Sign in', since });
+        link = extractLink(mail, /\/api\/v1\/auth\/verify/);
+      });
 
-    await journey.step('the link from the mail opens a new tab on the dives', async () => {
-      await page.evaluate((title) => void (document.title = title), oldTab);
-      openOnPhone(journeyIphone().udid, link, false);
-      await page.waitForTimeout(2_000);
-      reattach(page);
-      await page.waitForURL(`${SITE_URL}/admin`);
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Dives');
-      const titles = (await listPages()).map((candidate) => candidate.title);
-      expect(titles, 'the tab with the login page stays behind').toContain(oldTab);
-    });
+      await journey.step('the link from the mail opens a new tab on the dives', async () => {
+        await page.evaluate((title) => void (document.title = title), oldTab);
+        openOnPhone(journeyIphone().udid, link, false);
+        await page.waitForTimeout(2_000);
+        reattach(page);
+        await page.waitForURL(`${SITE_URL}/admin`);
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Dives');
+        const titles = (await listPages()).map((candidate) => candidate.title);
+        expect(titles, 'the tab with the login page stays behind').toContain(oldTab);
+      });
 
-    await journey.step('a used link says so to someone without a session', async () => {
-      // with a session the login page sends straight on to the dives, without the message
-      await device.signedOut();
-      openOnPhone(journeyIphone().udid, link, false);
-      await page.waitForTimeout(2_000);
-      reattach(page);
-      await expect(
-        page.getByText('That link has expired or was already used. Request a new one.'),
-      ).toBeVisible();
-    });
-    await oneTab(page);
+      await journey.step('a used link says so to someone without a session', async () => {
+        // with a session the login page sends straight on to the dives, without the message
+        await device.signedOut();
+        openOnPhone(journeyIphone().udid, link, false);
+        await page.waitForTimeout(2_000);
+        reattach(page);
+        await expect(
+          page.getByText('That link has expired or was already used. Request a new one.'),
+        ).toBeVisible();
+      });
+    } finally {
+      await oneTab(page);
+    }
   },
 );
 
@@ -1162,9 +1166,9 @@ test(
         await expect(section).toHaveValue('kept');
         await expect(page.getByText(/were restored/)).toBeHidden();
       });
-      await oneTab(page);
     } finally {
       await removeDives(number);
+      await oneTab(page);
     }
   },
 );

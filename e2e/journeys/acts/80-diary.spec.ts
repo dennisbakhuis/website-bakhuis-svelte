@@ -42,7 +42,9 @@ test(
         if (at > 215 && at < 325) return;
         // Within what the keyboard leaves free: a swipe that starts on the keys does nothing.
         const by = Math.max(-140, Math.min(140, at - 265));
-        await hand.drag({ x: 387, y: 200 + by / 2 }, { x: 387, y: 200 - by / 2 });
+        if (device.lane === 'ios')
+          await hand.drag({ x: 387, y: 200 + by / 2 }, { x: 387, y: 200 - by / 2 });
+        else await hand.scroll(by);
         await page.waitForTimeout(400);
       }
     };
@@ -95,6 +97,25 @@ test(
       await expect(diary).toHaveValue(/12/);
       await diary.fill(`${await diary.inputValue()}\n\nTwo torches, one eel.`);
       await journey.look('a written diary');
+    });
+    await journey.step('the helpers stay in reach in a long diary', async () => {
+      const short = await diary.inputValue();
+      await diary.fill(`${short}${'\n\nAnother paragraph.'.repeat(30)}`);
+      // With the keyboard open Safari moves all that sticks to the top out of sight, the admin bar too.
+      await diary.evaluate((element: Element) => (element as HTMLElement).blur());
+      await page.waitForTimeout(700);
+      await diary.evaluate((element: Element) => element.scrollIntoView({ block: 'end' }));
+      await page.waitForTimeout(400);
+      const [above, reached] = await helper('Bold').evaluate((element: Element) => {
+        const box = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        const text = element.closest('.helpers')!.parentElement!.querySelector('textarea')!;
+        return [text.getBoundingClientRect().top < 0, element.contains(hit)];
+      });
+      expect(above, 'the diary began above the screen').toBe(true);
+      expect(reached, 'nothing lies over the helpers').toBe(true);
+      await journey.look('a long diary', { axe: false });
+      await diary.fill(short);
     });
     await journey.step('a reload keeps it', async () => {
       await page.waitForTimeout(600);
