@@ -254,7 +254,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   2. "Connect": tap two stations to add the line between them, or to remove it. The hint reads "Click the first station." and then "Now click the other end for n3."
   3. "Move": a tap selects, a tap on bare canvas clears the selection, nothing is added.
   4. "Snap": the grid step for new and moved points.
-  5. "Hide details" folds the panel away; "Show details" brings it back.
+  5. "Hide details" folds the panel away; "Show details" brings it back (not on a laptop, where the panel always shows).
   6. The panel part "Map": "North (deg)", "Origin lat", "Origin lon" and "Notes".
   7. "JSON" opens a text box with the whole map, "Apply JSON" and "Close".
   8. "?" lists the keyboard shortcuts and holds the switch "Enable single-key shortcuts".
@@ -300,7 +300,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** a map open in the editor with a change, or a new map.
 - **Steps:** tap "Save" in the top bar (on a laptop "Save map" in the save row, with an optional note on the change).
-- **Ends:** the status "Saved"; the map stays open. Stored: a new map (revision 1, note "Created" when none was typed) or a new revision (note "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet".
+- **Ends:** the status "Saved"; the map stays open. Stored: a new map (revision 1 with an empty change log; the note is only in the commit message) or a new revision (note "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet".
 - **Errors and empty states:** no connection: "No connection. Your drawing is kept in this browser; try again later." Signed out: "You are signed out. Your drawing is kept in this browser: sign in and open this page again." Else the message of the server. "Save" is disabled while there is nothing to save.
 - **Phone:** a note is typed on the page behind the drawing.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
