@@ -147,6 +147,7 @@ function frameOf(page: Page, label: 'Map editor' | 'Route on the map') {
     depth: frame.getByLabel('Depth (m)'),
     name: frame.getByLabel('Name'),
     status: frame.locator('.status'),
+    savedText: label === 'Map editor' ? 'Saved' : 'Dive saved',
     hint: frame.locator('.hint'),
   };
 }
@@ -226,7 +227,7 @@ async function reach(device: Device, target: Locator): Promise<void> {
 
 async function openRoute(device: Device, number: number): Promise<Frame> {
   const { page, hand } = device;
-  const draw = page.getByRole('button', { name: 'Draw on the map' });
+  const draw = page.getByRole('button', { name: /^(Draw|Edit) on the map$/ });
   await reach(device, draw);
   await hand.tap(draw);
   const editor = frameOf(page, 'Route on the map');
@@ -253,7 +254,8 @@ async function otherAppAndBack(page: Page): Promise<void> {
   );
 }
 
-const saved = (editor: Frame) => expect(editor.status).toHaveText('Saved', { timeout: 15_000 });
+const saved = (editor: Frame) =>
+  expect(editor.status).toHaveText(editor.savedText, { timeout: 15_000 });
 
 // ── Map editor ──
 
@@ -300,7 +302,8 @@ test(
 /** Eight stations and a side passage in the part of the screen the keyboard leaves. */
 const LINE: [number, number, string][] = [
   [40, 60, '3'],
-  [85, 110, '5'],
+  // On the depth written beside the first one.
+  [75, 60, '5'],
   [130, 70, '8'],
   [175, 120, '11'],
   [220, 80, '11,5'],
@@ -398,6 +401,10 @@ test(
         await journey.look('the scale', { axe: false });
         await comfortable(editor);
         await hand.tap(editor.button('Set scale'));
+        await expect(editor.button('Set scale')).toHaveCount(0);
+        await expect
+          .poll(async () => (await picture.boundingBox())!.width, 'the picture stays as it was')
+          .toBeCloseTo(moved.width, -1);
       });
       await journey.step('five points and save', async () => {
         for (const [x, y] of [
@@ -526,11 +533,14 @@ test(
       await journey.step('an object with a name', async () => {
         await hand.tap(editor.tool('Object'));
         await hand.tap(editor.at(200, 230));
+        const view = () => editor.frame.locator('g.view').getAttribute('transform');
+        const before = await view();
         await hand.type(editor.name, 'The old bus');
         await journey.look('a named object', { axe: false });
         await comfortable(editor);
         await hand.tap(editor.button('Save'));
         await saved(editor);
+        await expect.poll(view, 'the map is back where it was').toBe(before);
       });
     });
     const map = await newestMap('nld-zwembad', before);
@@ -566,6 +576,7 @@ test(
       });
       await journey.step('change and save it', async () => {
         await hand.type(editor.depth, next);
+        await expect(editor.frame.locator('.node.selected')).toContainText(`${next} m`);
         await hand.tap(editor.button('Save'));
         await saved(editor);
       });
@@ -1010,10 +1021,12 @@ test(
         await hand.pick(choice, map.id);
         await expect(editor.art).toBeVisible();
         await hand.tap(editor.button('Close the drawing'));
+        // A list that still has the focus does not open on an iPhone.
+        await expect(choice).not.toBeFocused();
       }
       await journey.look('a chosen map');
       await hand.pick(choice, '');
-      await expect(page.getByRole('button', { name: 'Draw on the map' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /on the map$/ })).toHaveCount(0);
       await hand.tap(page.getByRole('button', { name: 'Save', exact: true }));
     });
     await expect(page.getByText('Dive #645 saved')).toBeVisible();
@@ -1091,6 +1104,7 @@ test(
       await page.context().clearCookies();
       await hand.tap(editor.button('Save'));
       await expect(editor.frame.getByRole('alert')).toContainText('You are signed out');
+      await expect(editor.frame.getByRole('link', { name: 'Sign in' })).toBeVisible();
       await journey.look('signed out while marking a route');
       await device.signIn();
     });

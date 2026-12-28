@@ -26,7 +26,7 @@ The editors were redesigned on 2026-12-28. The flows describe them as they are n
 | R2   | dive 641 (site `nld-grasbroek`, a site map)     | 11                 | 10                 | one save                                                                                  |
 | R3   | dive 640 with a route of six stations           | 22 (workaround)    | 11                 | "Shorten"; notes can be dragged                                                           |
 | R4   | dive 645 (site `nld-diveworld`, two maps)       | 11                 | 10 to 12           | routes of both maps are remembered                                                        |
-| R5   | dive 602 (site `mex-fenomeno`, 466 stations)    | 19                 | 8                  | as R1                                                                                     |
+| R5   | dive 602 (site `mex-fenomeno`, 466 stations)    | 19                 | 9                  | as R1                                                                                     |
 
 The largest map in the data is "Fenomeno cave lines" on `mex-fenomeno`: 466 stations, 473 lines between them. The site map with the most points is the one on `egy-shaab-samadai` (62 areas, 731 points); it belongs to the commons, so editing it starts with a copy (07-1.6). No site in the data has more than one map: R4 makes a second one.
 
@@ -59,7 +59,7 @@ Not in a journey:
 
 On a phone (700 px wide or less, or a touch screen 500 px high or less) both editors fill the screen, over the page, which does not move. From top to bottom:
 
-1. A bar with "Close the drawing" (a cross), whether the work is saved ("Not saved yet", "Saving...", "Saved", and on a new map "New, not saved"), "Undo", "Redo" and "Save" ("Saving..." while it saves). They stay in view with the keyboard open, except on a phone on its side with next to no height left.
+1. A bar with "Close the drawing" (a cross), whether the work is saved ("Not saved yet", "Saving...", "Saved", and on a new map "New, not saved"), "Undo", "Redo" and "Save" ("Saving..." while it saves). When the keyboard makes the drawing lower, what is selected is moved into view; with the keyboard gone the map is back where it was. The buttons stay in view with the keyboard open, except on a phone on its side with next to no height left.
 2. The drawing, with "+", "-" and the ruler for the lengths of the lines (on a map drawn to scale) in its corner. Once the view is moved a fourth button brings the whole map back. One finger pans; two fingers zoom around the fingers.
 3. One line that says what to do next.
 4. The fields and buttons of what is selected. This strip keeps its height, so the drawing never jumps.
@@ -241,7 +241,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** a map with more than 20 stations open in the editor, nothing selected.
 - **Steps:** type part of a name in "Find a station"; tap the station in the list, with its depth, or press Enter for the first one. The drawing goes there, zoomed in, and the station is selected. Change it as in 07-2.2.
-- **Ends:** the station changed.
+- **Ends:** the station changed. The name and depth of the selected station are always shown, also where others are left out for want of room.
 - **Errors and empty states:** a name that is not there gives an empty list. Stations without a name are found by their id.
 - **Phone:** or zoom and pan to it by hand.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
@@ -276,7 +276,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps on a phone:**
   1. Tap "More", "Trace over a picture" and choose one. It is uploaded to the site, seen by the owner only, and appears under the drawing, as large as fits.
   2. Drag it into place; the round handle turns it. "Undo" works here too.
-  3. Tap "Set the scale", tap two spots you know the distance between, type the "Distance (m)" (the keyboard is there already) and tap "Set scale". The whole picture comes back in view, to scale.
+  3. Tap "Set the scale", tap two spots you know the distance between, type the "Distance (m)" (the keyboard is there already) and tap "Set scale". The picture stays where it is on the screen, now to scale. Before that, a tap beside one of the two spots moves the nearer one there.
   4. Draw (07-2.1).
 - **Steps on a laptop:** upload the picture in the tab "Photos", or use a reference map; choose it under "Trace over", "Underlay"; "Drag to align" and "Scale by two points".
 - **Ends:** stations over the picture. Its place, scale, turn and opacity are saved with the map. The picture itself is never part of the published drawing.
@@ -331,7 +331,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the dive in the admin (`/admin/dives/<number>`), for a dive whose site has a drawn map.
 - **Steps:**
   1. Swipe down to "On the map". Tap it if it is closed; the form remembers this in the browser.
-  2. With one map on the site that map is already chosen. Tap "Draw on the map".
+  2. With one map on the site that map is already chosen. Tap "Draw on the map" ("Edit on the map" when something of the dive is on it).
 - **Ends:** the route editor, full screen, the tool "Route" active. A crowded map opens at the end of the route, or else at the entrance, so close that stations are a finger apart.
 - **Errors and empty states:** no map on the site: "No drawn map for <site> yet." with a link to the site's Maps tab. A saved route whose map changed since: a notice with the button "Re-pin route to the current map".
 - **Phone:** the form shows a preview of the map.
@@ -358,7 +358,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps on a stick map (a cave):**
   1. Tap a station. The route follows the line from the entrance to it; one tap on the sixth station draws the five before it too.
   2. Tap on along the way, in the order swum. To swim back, tap where you got out. A tap on a line adds just that leg.
-  3. "Turned here" marks the end of the route as the turning point. The tool "Turn" marks another station; a second tap, or "No turn", takes it away.
+  3. "Turned here" marks the end of the route as the turning point; the hint then begins with "You turned here." The tool "Turn" marks another station; a second tap, or "No turn", takes it away.
 - **Steps on a site map (open water):** tap along the way; the hint counts the points and metres. "Turned here" marks the last point.
 - **Ends:** the route on the map, "Not saved yet".
 - **Errors and empty states:** a station that cannot be reached along the line adds nothing.
@@ -411,13 +411,13 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Code:** `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`, `packages/kit/src/lib/components/dive/SiteMapView.svelte`, `packages/kit/src/lib/core/map/viewport.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
 
-**R5 shortest path (8 actions):** swipes; "Draw on the map"; a station; "Zoom out"; a drag; "Save".
+**R5 shortest path (9 actions):** swipes; "Draw on the map"; a station; "Zoom out"; a drag; a station further on; "Save".
 
 ### 07-7.1 Save the route
 
 - **Starts:** the route editor of a dive that exists.
 - **Steps:** tap "Save" in the top bar. It saves the dive, with everything else changed in the form. On a new dive the button reads "Done" and leads back to the form. It reads "Saving..." while it saves, and is disabled when a saved dive has no changes.
-- **Ends:** the status "Saved"; the editor stays open. Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - deepest 31 m", the legend "way in", "way out", "both ways" and the notes.
+- **Ends:** the status "Dive saved"; the editor stays open. Before anything is drawn the status is "Nothing drawn yet". Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - deepest 31 m", the legend "way in", "way out", "both ways" and the notes.
 - **Errors and empty states:** when a field of the dive is wrong the editor closes and the form shows which. Any other error is shown over the drawing, which stays open. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." The session has ended: "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." with a link "Sign in" that opens in a new tab.
 - **Phone:** "What happened" is under the preview in the form.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
