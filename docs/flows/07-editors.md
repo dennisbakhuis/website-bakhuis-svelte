@@ -380,7 +380,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   3. To change a note, tap its pin, with any tool. With "Route" or "Turn", a tap closer to a station under the pin takes the station.
 - **Ends:** the pin with its note. On the public dive page the notes are listed under the map.
 - **Errors and empty states:** a note may stay empty. "Delete" removes it at once.
-- **Phone:** drag a selected pin to move it. With the phone on its side and the keyboard open Safari leaves 41 px, or 37 px when the keyboard was last used upright, and the note field fills it. Dennis accepted 41 px for this field on 28 December 2026; the 37 px are still open. Every other text field of the two editors, and the best match beside "Find a station", gets the same height in that position; that is open too.
+- **Phone:** drag a selected pin to move it. With the phone on its side and the keyboard open Safari leaves 41 px, or 37 px when the keyboard was last used upright, and the note field fills it. Every other text field of the two editors, and the best match beside "Find a station", gets the same height in that position. Dennis accepted this on 28 December 2026.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts` (`addPin`, `updatePin`, `removePin`)
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.

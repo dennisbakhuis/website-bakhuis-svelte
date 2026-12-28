@@ -157,8 +157,8 @@ type Frame = ReturnType<typeof frameOf>;
  * Points 3 and 6 of EDITORS.md: big enough, on the screen, and the page behind stands still.
  *
  * `typingOnItsSide`: the phone lies on its side with the keyboard open. Safari then leaves 41 px,
- * or 37 px when the keyboard was last used upright. Dennis accepted 41 px (28 December 2026) for
- * the note being typed, for nothing else.
+ * or 37 px when the keyboard was last used upright. Dennis accepted both (28 December 2026)
+ * for the note being typed; no other field is let through here.
  * It holds only when the screen has no 44 px left, and the field must then fill all there is.
  */
 async function comfortable(editor: Frame, { typingOnItsSide = false } = {}): Promise<void> {
@@ -188,7 +188,7 @@ async function comfortable(editor: Frame, { typingOnItsSide = false } = {}): Pro
         control === document.activeElement &&
         control.matches('.note > input') &&
         view.height < 43.5;
-      const least = noRoom ? Math.max(40.5, view.height - 1) : 43.5;
+      const least = noRoom ? Math.max(36.5, view.height - 1) : 43.5;
       if (box.width < 43.5 || box.height < least)
         found.push(`${name} is ${Math.round(box.width)} x ${Math.round(box.height)}`);
       if (scrolls) continue;
