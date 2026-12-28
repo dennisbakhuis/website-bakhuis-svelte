@@ -1,0 +1,295 @@
+import { spawnSync } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { Locator } from '@playwright/test';
+import { ensureCompanion, stopCompanion } from '../../ios/companion.ts';
+import { HomeScreen } from '../../ios/homeScreen.ts';
+import { listPages, PageSession, startInspector, stopInspector } from '../../ios/inspector.ts';
+import {
+  bootIphone,
+  DEVICE_MODEL,
+  journeyIphone,
+  otherSimulatorsRunning,
+  screenshot,
+  shutdownIphone,
+  simctl,
+} from '../../ios/simulator.ts';
+import { countAction } from '../actions.ts';
+import { SITE_URL } from '../paths.ts';
+import { compose } from '../stack.ts';
+import { IosPage } from './iosPage.ts';
+import { clearStorage, ownerSession } from './session.ts';
+import type { Device, Hand, Point, Target } from './types.ts';
+
+/**
+ * Safari on the journeys' own iPhone simulator. The page is read and clicked through the WebKit
+ * inspector (iosPage.ts); the hand is idb, which gives the simulator real touches.
+ */
+
+const SAFARI = 'com.apple.mobilesafari';
+const PORT = 9241;
+
+async function attachTo(base: string): Promise<PageSession> {
+  const deadline = Date.now() + 25_000;
+  for (;;) {
+    for (const candidate of (await listPages()).reverse()) {
+      if (!candidate.url.startsWith(base)) continue;
+      const session = await PageSession.attach(candidate).catch(() => undefined);
+      if (!session) continue;
+      const visible = await session
+        .evaluateAsync<boolean>("document.visibilityState === 'visible'", 3_000)
+        .catch(() => false);
+      if (visible) return session;
+      session.close();
+    }
+    if (Date.now() > deadline) throw new Error(`the simulator shows no Safari page on ${base}`);
+    await sleep(700);
+  }
+}
+
+export function openUrl(udid: string, url: string, fresh = true): void {
+  if (!url.startsWith(`${SITE_URL}/`)) throw new Error(`the phone only opens ${SITE_URL}`);
+  if (fresh)
+    spawnSync('xcrun', ['simctl', 'terminate', udid, SAFARI], {
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+  simctl('openurl', udid, url);
+}
+
+const LISTEN = `(() => {
+  window.__journeyTouch = null;
+  addEventListener('touchstart', (event) => {
+    const touch = event.touches[0];
+    window.__journeyTouch = { x: touch.clientX, y: touch.clientY };
+    event.preventDefault();
+    event.stopPropagation();
+  }, { capture: true, once: true, passive: false });
+  return true;
+})()`;
+
+class Finger implements Hand {
+  readonly screen: HomeScreen;
+  readonly page: IosPage;
+  private origin: Point | undefined;
+
+  constructor(screen: HomeScreen, page: IosPage) {
+    this.screen = screen;
+    this.page = page;
+  }
+
+  /** Where the page's viewport starts on the screen; measured with one swallowed touch per orientation. */
+  forgetOrigin(): void {
+    this.origin = undefined;
+  }
+
+  private async toScreen(point: Point): Promise<Point> {
+    if (!this.origin) {
+      const size = await this.page.evaluate<Point>('({ x: innerWidth, y: innerHeight })');
+      const probe = { x: Math.round(size.x / 2), y: Math.round(size.y / 2) + 40 };
+      await this.page.evaluateRaw(LISTEN);
+      this.screen.tapPoint(probe.x, probe.y);
+      await this.page.waitForFunction('Boolean(window.__journeyTouch)');
+      const seen = await this.page.evaluate<Point>('window.__journeyTouch');
+      this.origin = { x: probe.x - seen.x, y: probe.y - seen.y };
+    }
+    return { x: this.origin.x + point.x, y: this.origin.y + point.y };
+  }
+
+  private async locate(target: Target): Promise<Point> {
+    if ('x' in target) return target;
+    const locator = 'in' in target ? target.in : target;
+    await locator.waitFor();
+    const inView = () =>
+      locator.evaluate((element: Element) => {
+        const box = element.getBoundingClientRect();
+        const view = window.visualViewport!;
+        return {
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+          top: view.offsetTop,
+          bottom: view.offsetTop + view.height,
+        };
+      });
+    let box = await inView();
+    const spot = (from: typeof box): Point =>
+      'in' in target
+        ? { x: from.x + target.at.x, y: from.y + target.at.y }
+        : { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+    if (spot(box).y < box.top || spot(box).y > box.bottom) {
+      throw new Error(`${locator} is off the screen: scroll to it first, as a person would`);
+    }
+    box = await inView();
+    return spot(box);
+  }
+
+  private async touch(target: Target): Promise<Point> {
+    const point = await this.toScreen(await this.locate(target));
+    return { x: Math.round(point.x), y: Math.round(point.y) };
+  }
+
+  /** What the finger would hit, so a covered control fails here instead of doing nothing. */
+  private async mustReach(target: Target): Promise<void> {
+    if ('x' in target || 'in' in target) return;
+    const covered = await target.evaluate((element: Element) => {
+      const box = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      if (!hit || element.contains(hit) || hit.contains(element)) return null;
+      const label = element.closest('label');
+      if (label?.contains(hit)) return null;
+      return `${hit.tagName.toLowerCase()}.${hit.getAttribute('class') ?? ''}`;
+    });
+    if (covered) throw new Error(`${target} is covered by ${covered}`);
+  }
+
+  async tap(target: Target): Promise<void> {
+    const at = await this.touch(target);
+    await this.mustReach(target);
+    countAction();
+    this.screen.tapPoint(at.x, at.y);
+    await sleep(120);
+  }
+
+  async hold(target: Target, ms = 700): Promise<void> {
+    const at = await this.touch(target);
+    countAction();
+    this.screen.idb(['ui', 'tap', String(at.x), String(at.y), '--duration', String(ms / 1000)]);
+    await sleep(120);
+  }
+
+  async drag(from: Target, to: Target): Promise<void> {
+    const start = await this.touch(from);
+    const end = await this.touch(to);
+    countAction();
+    this.swipe(start, end, 0.6);
+    await sleep(200);
+  }
+
+  private swipe(start: Point, end: Point, seconds: number): void {
+    const points = [start.x, start.y, end.x, end.y].map((value) => String(Math.round(value)));
+    this.screen.idb(['ui', 'swipe', ...points, '--duration', String(seconds), '--delta', '4']);
+  }
+
+  async scroll(dy: number): Promise<void> {
+    countAction();
+    const size = await this.page.evaluate<Point>('({ x: innerWidth, y: innerHeight })');
+    const middle = size.y / 2;
+    const reach = Math.min(Math.abs(dy), size.y * 0.7) * Math.sign(dy);
+    const start = await this.toScreen({ x: size.x - 6, y: middle + reach / 2 });
+    const end = await this.toScreen({ x: size.x - 6, y: middle - reach / 2 });
+    this.swipe(start, end, 0.5);
+    await sleep(700);
+  }
+
+  async pinch(at: Target, scale: number): Promise<void> {
+    const { x, y } = await this.touch(at);
+    countAction();
+    this.screen.idb(['ui', 'pinch', String(x), String(y), String(scale), '--duration', '0.6']);
+    await sleep(300);
+  }
+
+  async type(field: Locator, text: string): Promise<void> {
+    await this.tap(field);
+    await this.typeOn(text);
+  }
+
+  /** The keyboard opens on the tap; the text itself goes in as one input event. */
+  async typeOn(text: string): Promise<void> {
+    countAction();
+    await sleep(500);
+    const typed = await this.page.evaluate<boolean>(`(() => {
+      const field = document.activeElement;
+      if (!field || !field.matches('input, textarea')) return false;
+      const proto = field.matches('input') ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, ${JSON.stringify(text)});
+      field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText' }));
+      return true;
+    })()`);
+    if (!typed) throw new Error('no field has the keyboard');
+  }
+
+  async pick(
+    select: Locator,
+    value: string | { label: string } | { index: number },
+  ): Promise<void> {
+    await this.touch(select);
+    await this.mustReach(select);
+    countAction(2);
+    await select.selectOption(value);
+  }
+}
+
+export async function openIos(): Promise<Device> {
+  const others = otherSimulatorsRunning();
+  if (others.length) throw new Error(`another simulator is in use: ${others.join(', ')}`);
+  const iphone = journeyIphone();
+  const { udid } = iphone;
+  bootIphone(udid);
+  await ensureCompanion(udid);
+  const screen = new HomeScreen(udid);
+  openUrl(udid, `${SITE_URL}/health`);
+  await sleep(2_500);
+  await startInspector(PORT, udid);
+  const page = new IosPage({
+    base: SITE_URL,
+    rewrite: (url) => url,
+    capture: (file) => void screenshot(udid, file),
+    attach: () => attachTo(SITE_URL),
+  });
+  await page.waitForLoadState('load');
+  const finger = new Finger(screen, page);
+  let gatewayStopped = false;
+  const setCookie = async (cookie: { name: string; value: string }) => {
+    await page.sendProtocol('Page.setCookie', {
+      cookie: {
+        ...cookie,
+        domain: 'localhost',
+        path: '/',
+        expires: Date.now() + 86_400_000,
+        session: false,
+        httpOnly: true,
+        secure: false,
+        sameSite: 'Lax',
+      },
+    });
+  };
+  return {
+    lane: 'ios',
+    page: page.asPage(),
+    hand: finger,
+    phone: true,
+    description: `Safari, ${iphone.runtime.split('.').at(-1)!.replace('-', ' ').replaceAll('-', '.')}, ${DEVICE_MODEL}`,
+    async signIn() {
+      await setCookie(await ownerSession('ios'));
+    },
+    async signedOut() {
+      await page.clearCookies();
+      await clearStorage(page.asPage());
+    },
+    upload: (input, files) => input.setInputFiles(files),
+    async screenshot(file) {
+      screenshot(udid, file);
+    },
+    async rotate(to) {
+      screen.idb(['ui', 'rotate', to === 'landscape' ? 'LANDSCAPE_LEFT' : 'PORTRAIT']);
+      finger.forgetOrigin();
+      await sleep(1_500);
+    },
+    /** The simulator shares this Mac's network, so the stack's front door closes instead. */
+    async offline(off) {
+      if (off === gatewayStopped) return;
+      compose([off ? 'pause' : 'unpause', 'gateway']);
+      gatewayStopped = off;
+    },
+    async close() {
+      if (gatewayStopped) compose(['unpause', 'gateway']);
+      await page.close();
+      stopInspector();
+      stopCompanion();
+      if (process.env.JOURNEY_KEEP_PHONE !== '1') shutdownIphone();
+    },
+  };
+}
+
+export { openUrl as openOnPhone };

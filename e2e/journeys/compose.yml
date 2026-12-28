@@ -1,10 +1,9 @@
-# The isolated stack of the dive log journeys (docs/flows/SAFETY.md).
+# The isolated stack of the dive log journeys (docs/flows/SAFETY.md). Start it with
+# `pnpm journeys up`, which makes the copies, builds the images and runs the preflight first.
 #
-#   RUN_DIR=<throwaway folder> docker compose -f e2e/journeys/compose.yml up -d --wait
-#
-# RUN_DIR holds the run's own copies: content/, commons/, media/ and state/. Nothing
-# outside it is mounted. The site, the server and the mail catcher sit on a network
-# without internet access; only the gateway can be reached from the Mac:
+# RUN_DIR holds the run's own copies: content/, commons/, media/, state/ and the local bare
+# remotes/. Nothing outside it is mounted. The site, the server and the mail catcher sit on a
+# network without internet access; only the gateway can be reached from the Mac:
 #
 #   http://localhost:4500   the site, with /api and /media behind it
 #   http://localhost:8525   the mail catcher (Mailpit): web page and REST API
@@ -20,7 +19,7 @@ services:
     networks: [closed]
 
   server:
-    image: ${SERVER_IMAGE:-ghcr.io/dennisbakhuis/divelog-server:0.8.0}
+    image: ${SERVER_IMAGE:-divelog-journeys/server}
     environment:
       DEBUG: 'false'
       DATA_ROOT: /data/repo
@@ -38,22 +37,49 @@ services:
       BACKEND_SMTP_HOST: mailpit
       BACKEND_SMTP_PORT: '1025'
       BACKEND_SMTP_FROM: login@example.org
+      STORAGE_BACKEND: local
+      S3_ENDPOINT: ''
+      S3_BUCKET: ''
+      S3_ACCESS_KEY: ''
+      S3_SECRET_KEY: ''
+      # The only authority the server trusts is the stub's own (overpass.mjs).
+      SSL_CERT_FILE: /overpass/ca.pem
+      # The copies belong to the Mac's user, not to the container's.
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: '*'
     volumes:
       - ${RUN_DIR:?set RUN_DIR to the throwaway folder of this run}/content:/data/repo
       - ${RUN_DIR}/commons:/data/commons
       - ${RUN_DIR}/state:/data/state
       - ${RUN_DIR}/media:/data/media
+      - ${RUN_DIR}/remotes:/data/remotes
+      - ${RUN_DIR}/overpass:/overpass:ro
     depends_on:
       - mailpit
+      - overpass
     networks: [closed]
 
+  overpass:
+    image: ${SITE_IMAGE:-divelog-journeys/site}
+    command: node /overpass/overpass.mjs
+    user: root
+    healthcheck:
+      disable: true
+    volumes:
+      - ${RUN_DIR}/overpass:/overpass:ro
+    networks:
+      closed:
+        aliases: [overpass-api.de, overpass.kumi.systems, lz4.overpass-api.de]
+
   site:
-    image: ${SITE_IMAGE:-bakhuis-frontend:0.5.0}
+    image: ${SITE_IMAGE:-divelog-journeys/site}
     environment:
       ORIGIN: http://localhost:4500
       PUBLIC_SITE_URL: http://localhost:4500
-      BACKEND_URL: http://server:8000
+      BACKEND_URL: http://gateway:4600
       CAP_ENABLED: ${CAP_ENABLED:-false}
+      CAP_SECRET: ${CAP_SECRET:-}
       PUBLIC_CAP_ENABLED: ${CAP_ENABLED:-false}
       SMTP_HOST: mailpit
       SMTP_PORT: '1025'
@@ -70,7 +96,8 @@ services:
     image: caddy:2.11-alpine
     command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${RUN_DIR}/gateway:/etc/caddy:ro
+      - ${RUN_DIR}/logs:/logs
     ports:
       - '127.0.0.1:4500:4500'
       - '127.0.0.1:8525:8525'

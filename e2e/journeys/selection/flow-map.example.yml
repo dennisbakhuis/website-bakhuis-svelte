@@ -1,0 +1,93 @@
+# The format of flow-map.yml, with one of everything. The rules are in flowmap.ts; a test reads
+# this file. Globs are relative to their root: site = this repository, kit = packages/kit and
+# server = packages/server of the divelog worktree, divelog = the rest of that worktree, content
+# and commons = those repositories at the commits in content.lock.
+
+areas:
+  site-contact:
+    root: site
+    globs: ['src/routes/contact/**', 'src/lib/forms/**', 'src/lib/server/email*.ts']
+    routes: ['/contact']
+  site-blog:
+    root: site
+    # `[` and `]` are plain characters.
+    globs: ['src/routes/blog/*', 'src/routes/blog/[slug]/**']
+    routes: ['/blog/**']
+  content-posts:
+    root: content
+    globs: ['posts/**']
+  content-log:
+    root: content
+    globs: ['dives/**', 'sites/**', 'maps/**']
+  kit-map:
+    root: kit
+    globs: ['src/lib/components/map/**']
+  kit-map-editor:
+    root: kit
+    # Everything but the unit tests, which then need an entry under `ignore`.
+    globs: ['src/lib/components/editor/**/!(*.test).{ts,svelte}']
+    # `/admin/sites/*/maps` is a kit page behind a catch-all route, so it is named here.
+    routes: ['/admin/sites/*/maps']
+  kit-route-editor:
+    root: kit
+    globs: ['src/lib/components/route/**']
+  server-sites:
+    root: server
+    globs: ['divelog_server/api/v1/sites.py']
+    # `routes: true` without paths marks routes for docs-check only: a request to them is a gap.
+    routes: ['/api/v1/sites/**']
+
+shared:
+  # With every flow.
+  site: ['src/hooks.server.ts', 'src/routes/+layout*', 'package.json', 'pnpm-lock.yaml']
+  harness: ['e2e/journeys/*.{ts,yml,json}', 'e2e/journeys/support/*.ts', 'e2e/journeys/Caddyfile']
+  # With every flow that has a kit or server area, or a content area beyond posts/.
+  kit: ['src/lib/core/**', 'package.json']
+  server: ['divelog_server/core/**', 'divelog_server/store/**', 'pyproject.toml', 'Dockerfile']
+  divelog: ['schema/**', 'package.json', 'pnpm-lock.yaml', 'uv.lock']
+  content: ['divelog.yaml']
+  commons: ['divelog.yaml', 'sites/**', 'maps/**']
+
+# The driver code of each lane, in the site repository.
+lanes:
+  chrome: ['e2e/journeys/support/chrome/**']
+  ios: ['e2e/journeys/support/device/**', 'e2e/journeys/ios/**']
+  safari: ['e2e/journeys/support/device/**']
+
+# First-use tests and the design review hold until one of these areas changes. The map view that
+# both editors use belongs in both lists.
+editors:
+  map: [kit-map-editor, kit-map]
+  route: [kit-route-editor, kit-map]
+
+# Paths any test may request. Every other request must be served by an area one of its flows lists.
+sharedRoutes: ['/media/**', '/_app/**']
+
+ignore:
+  - root: site
+    globs: ['README.md', 'docs/**']
+    reason: Text for people; the flow sections count for their own flow without an entry here.
+  - root: site
+    globs: ['e2e/journeys/flow-map.yml', 'e2e/journeys/content.lock']
+    reason: Their effect counts through the areas they define and the content they point to.
+  - root: site
+    globs: ['e2e/journeys/selection/**']
+    reason: Decides what runs, does not change what a journey sees.
+  - root: kit
+    globs: ['**/*.test.ts']
+    reason: Unit tests.
+
+flows:
+  01-2.1:
+    areas: [site-contact]
+    lanes: [chrome, ios]
+    modes: { captcha: false }
+  02-1.1:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios, safari]
+  07-1.2:
+    areas: [kit-map-editor, kit-map, server-sites, content-log]
+    lanes: [ios]
+
+retired:
+  01-9.9: 2026-12-28

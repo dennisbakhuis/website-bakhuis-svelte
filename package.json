@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "journeys": "node e2e/journeys/cli.ts"
   },
   "dependencies": {
     "@blog/kit": "github:dennisbakhuis/blog#v0.4.0&path:packages/kit",
