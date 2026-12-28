@@ -169,8 +169,9 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   1. Tap the drawing. The first point is the "Entrance" (stick map) or "Entry / exit" (site map). It is selected, and its "Depth (m)" and "Name" are in the strip.
   2. Tap "Depth (m)" and type. A comma or a point both work. The value counts as it is typed.
   3. With the keyboard open, tap the drawing again: the next station is joined to the last one and its depth has the keyboard at once.
-  4. On a site map points stand alone: open water has no line to follow. "Connect stations" under "More" joins two.
-  5. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after the ringed one. To branch, tap another station first." (with a named station its name instead of "the ringed one"). After "Undo" or "Delete" the line goes on from the station before.
+  4. On a site map points stand alone: open water has no line to follow. "Connect points" under "More" joins two.
+  5. A tap on the depth or name written beside a station places a station too, as beside it there is only open map.
+  6. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after the ringed one. To branch, tap another station first." (with a named station its name instead of "the ringed one"). After "Undo" or "Delete" the line goes on from the station before.
 - **Ends:** stations where they were tapped, on a stick map with lines between them.
 - **Errors and empty states:** text that is no number is not taken over.
 - **Phone:** an object is never joined to a station.
@@ -201,7 +202,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** a map open in the editor.
 - **Steps:**
-  1. Tap the tool "Line" or "Area". The strip shows its kind and "Finish".
+  1. Tap the tool "Line" or "Area". On a cave map on a phone the loose line is under "More", "Draw a shore or contour": the third tool there is "Connect", which joins stations. The strip shows its kind and "Finish".
   2. Tap the points. The hint counts them: "3 points. Tap the next, or Finish." Taps on areas, lines and stations place a point too.
   3. "Undo" takes back the last point.
   4. Tap "Finish". The shape is selected and the tool is "Select" again.
@@ -218,7 +219,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps:** tap the tool "Object"; choose the "Kind of object" in the strip if it is not a bus; tap the drawing; type the "Name". The kind can still be changed there, under "Kind".
 - **Ends:** the object with its name on the map.
 - **Errors and empty states:** none.
-- **Phone:** the colour of an object is under "More".
+- **Phone:** the first tap on the drawing after typing a name only puts the keyboard away; the next one places another object. The colour of an object is under "More".
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte`, `packages/kit/src/lib/components/map/ObjectPicker.svelte`
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
@@ -261,10 +262,10 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   6. The panel part "Map": "North (deg)", "Origin lat", "Origin lon" and "Notes".
   7. "JSON" opens a text box with the whole map, "Apply JSON" and "Close".
   8. "?" lists the keyboard shortcuts and holds the switch "Enable single-key shortcuts".
-- **Steps on a phone:** "More" holds "Connect stations", "Survey by numbers" (stick map; "Add" places the station), "Remove everything", "Snap to", "Kind", "Title" and the panel parts, without the origin. There is no JSON box and no shortcut list.
+- **Steps on a phone:** "Connect" is one of the tools on a cave map. "More" holds "Survey by numbers" and "Draw a shore or contour" (stick map) or "Connect points" (site map), "Snap to", "Kind", "Title", the panel parts without the origin, and last "Remove everything". There is no JSON box and no shortcut list.
 - **Ends:** as chosen.
 - **Errors and empty states:** "Apply JSON" with broken text shows the parser's message under the box.
-- **Phone:** with "Connect stations" the hint reads "Tap the first of two stations." and then "Tap the other station. A line that is there goes."
+- **Phone:** with "Connect" the hint reads "Tap the first of two stations." and then "Tap the other station. A line that is there goes."
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte`, `packages/kit/src/lib/components/ui/Toolbar.svelte`.
 - **Checked:** the tools in the running site; the JSON box and the shortcut list code only.
@@ -305,7 +306,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** a map open in the editor with a change, or a new map.
 - **Steps:** tap "Save" in the top bar (on a laptop "Save map" in the save row, with an optional note on the change).
 - **Ends:** the status "Saved"; the map stays open (on a laptop also the toast "Map saved", or "Nothing changed"). Stored: a new map (revision 1 with an empty change log; the note is only in the commit message) or a new revision (note "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet". A map closed before the answer came gets the toast "The map you closed was saved".
-- **Errors and empty states:** no connection, or no answer within 30 seconds: "No connection. Your drawing is kept in this browser. Try again later." When a new map was stored although its answer was lost, the next "Save" finds it and stores no second one. A browser that cannot keep the drawing: "This browser cannot keep your drawing: do not close this page." Signed out: "You are signed out. Your drawing is kept in this browser: sign in and open this page again." Else the message of the server. A map closed before the failure: "The map you closed was not saved: <reason>". "Save" is disabled while there is nothing to save.
+- **Errors and empty states:** no connection, or no answer within 30 seconds: "No connection. Your drawing is kept in this browser. Try again later." When a new map was stored although its answer was lost, the next "Save" finds it and stores no second one. A browser that cannot keep the drawing: "This browser cannot keep your drawing: do not close this page." Signed out: "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save." with a link "Sign in" that opens in a new tab. Else the message of the server. A map closed before the failure: "The map you closed was not saved: <reason>". "Save" is disabled while there is nothing to save.
 - **Phone:** a note is typed on the page behind the drawing.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte` (`save`), `packages/server/divelog_server/api/v1/admin.py` (`admin_update_map`), `packages/kit/src/lib/core/admin/client.ts` (`SAVE_TIMEOUT_MS`), `packages/kit/src/lib/core/admin/map-draft.ts`
@@ -341,7 +342,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 ### 07-5.2 Pick a map, change it, choose none
 
 - **Starts:** "On the map" open on a dive whose site has two or more maps.
-- **Steps:** choose a map under "Map"; on a phone the editor opens by itself. Choose another one, or "- none -", or tap "Remove".
+- **Steps:** choose a map under "Map"; on a phone the editor opens by itself. Choose another one, or "- none -", or tap "Remove route".
 - **Ends:** the route of the chosen map, or no route.
 - **Errors and empty states:** none.
 - **Phone:** what was drawn on a map is remembered until the form is left: choosing that map again brings it back.
@@ -361,7 +362,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps on a site map (open water):** tap along the way; the hint counts the points and metres. "Turned here" marks the last point.
 - **Ends:** the route on the map, "Not saved yet".
 - **Errors and empty states:** a station that cannot be reached along the line adds nothing.
-- **Phone:** with the tool "Route" the strip has "Turned here", "Shorten" and "Clear". "Clear" empties the route and the turning point; "Undo" brings them back.
+- **Phone:** with the tool "Route" the strip has "Turned here", "Shorten" and "Clear"; on a map with more than 20 stations "Find a station" stands there until the route begins. "Clear" empties the route and the turning point; "Undo" brings them back.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts` (`extendRoute`, `extendRouteAlong`, `pathBetween`)
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
@@ -417,7 +418,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the route editor of a dive that exists.
 - **Steps:** tap "Save" in the top bar. It saves the dive, with everything else changed in the form. On a new dive the button reads "Done" and leads back to the form. It reads "Saving..." while it saves, and is disabled when a saved dive has no changes.
 - **Ends:** the status "Saved"; the editor stays open. Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - deepest 31 m", the legend "way in", "way out", "both ways" and the notes.
-- **Errors and empty states:** when a field of the dive is wrong the editor closes and the form shows which. Any other error is shown over the drawing, which stays open. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." The session has ended: "You are signed out. Your changes are kept in this browser: sign in and open this page again."
+- **Errors and empty states:** when a field of the dive is wrong the editor closes and the form shows which. Any other error is shown over the drawing, which stays open. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." The session has ended: "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." with a link "Sign in" that opens in a new tab.
 - **Phone:** "What happened" is under the preview in the form.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte` (`finish`), `packages/kit/src/lib/routes/pages/DiveDetailPage.svelte`

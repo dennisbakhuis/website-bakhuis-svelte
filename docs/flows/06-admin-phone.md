@@ -220,7 +220,7 @@ Not in a journey: none.
 
 - **Starts:** an open form; the 30-day session has ended or was signed out elsewhere.
 - **Steps:**
-  1. "Save" answers "You are signed out. Your changes are kept in this browser: sign in and open this page again." next to the button. The form and the backup stay. There is no link to sign in from there.
+  1. "Save" answers "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the button. The form and the backup stay. There is no link to sign in from there.
   2. A reload or a link redirects to the login page, `/admin/login?next=<page>`.
   3. Dennis asks for a link and opens it from the mail (06-1.1). That lands on `/admin`, usually in a new tab.
   4. Opening the dive restores the form from the backup, in the new tab as well as in the old one; "Save" now works.

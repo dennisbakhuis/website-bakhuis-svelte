@@ -64,7 +64,7 @@ Not in a journey:
 - **Steps:**
   1. The bar shows "dive log admin", the sections "Dives", "Sites", "People", "Trips", "Gear", "Import", the button "+ New dive", the repository state (05-7.1), "view site" and "Sign out". "Regions" is reached from the Sites page.
   2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Mark route" (only without a route), "Write diary" or "Edit diary", and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
-  3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser: sign in and open this page again." next to the Save button, other forms "Not signed in"; the form stays as it is.
+  3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, other forms "Not signed in"; the form stays as it is.
 - **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 1).
 - **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Nothing at this depth". A backend error shows "Backend error: <message>" or "Backend unreachable".
 - **Phone:** see 06-1.2.
