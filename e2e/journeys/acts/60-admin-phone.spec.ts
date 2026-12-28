@@ -1103,13 +1103,15 @@ test(
     const section = page.getByLabel('Section / line');
     const save = page.getByRole('button', { name: 'Save', exact: true });
     try {
-      await journey.step('Save answers "Not signed in" and keeps the form', async () => {
+      await journey.step('Save says that the session ended and keeps the form', async () => {
         await page.goto(address);
         await typeByHand(device, section, 'kept');
         await closeKeyboard(page);
         await page.context().clearCookies();
         await touch(device, save);
-        await expect(page.getByText('Not signed in').first()).toBeVisible();
+        await expect(
+          page.getByText(/^You are signed out\. Your changes are kept/).first(),
+        ).toBeVisible();
         await expect(section).toHaveValue('kept');
         expect(await backup(page, String(number))).toContain('kept');
       });

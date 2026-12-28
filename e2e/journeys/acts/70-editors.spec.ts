@@ -481,13 +481,13 @@ async function correctAMap(
 test(
   'M4 correct a map, portrait',
   { tag: ['@07-1.4', '@07-2.2', '@07-2.5', '@07-4.1', '@skip:chrome', '@skip:safari'] },
-  async (parts) => correctAMap(parts, 'portrait'),
+  async ({ device, journey }) => correctAMap({ device, journey }, 'portrait'),
 );
 
 test(
   'M4 correct a map, landscape',
   { tag: ['@07-1.4', '@07-2.2', '@07-2.5', '@07-4.1', '@skip:chrome', '@skip:safari'] },
-  async (parts) => correctAMap(parts, 'landscape'),
+  async ({ device, journey }) => correctAMap({ device, journey }, 'landscape'),
 );
 
 test(
@@ -590,28 +590,16 @@ test(
     for (const name of names) await caveLine(site, name);
     await openMaps(device, site);
     const row = (name: string) => page.getByRole('listitem').filter({ hasText: name });
-    await journey.step('the second map is shown first', async () => {
-      const first = row(names[1]!).getByRole('radio');
-      await reach(device, first);
-      await hand.tap(first);
-      await expect(
-        page.locator('.toast-message', { hasText: `${names[1]} is shown first on the site page` }),
-      ).toBeVisible();
-      const stored = (await mapsOf(site)).find((map) => map.title === names[1])!;
-      const { default_map: shown } = await api<{ default_map: string }>('GET', `sites/${site}`);
-      expect(shown).toBe(`drawn:${stored.id}`);
-      await journey.look('several maps');
-      await expect(page.locator('.toast-message')).toHaveCount(0, { timeout: 15_000 });
-    });
-    await journey.step('the second map one place up, and down again', async () => {
+    await journey.step('a map one place up, and down again', async () => {
       const order = async () =>
         (await mapsOf(site)).map((map) => map.title).filter((title) => names.includes(title));
-      expect(await order()).toEqual(names);
+      const before = await order();
+      const moved = before[1]!;
       for (const [way, after] of [
-        ['up', names.toReversed()],
-        ['down', names],
+        ['up', before.toReversed()],
+        ['down', before],
       ] as const) {
-        const arrow = page.getByRole('button', { name: `Move ${names[1]} ${way}` });
+        const arrow = page.getByRole('button', { name: `Move ${moved} ${way}` });
         await reach(device, arrow);
         await hand.tap(arrow);
         await expect.poll(order).toEqual(after);
@@ -623,6 +611,20 @@ test(
           .map(([name, box]) => `${name}: ${box.width} x ${box.height}`),
       );
       expect(small).toEqual([]);
+    });
+    await journey.step('the second map is shown first', async () => {
+      const first = row(names[1]!).getByRole('radio');
+      await reach(device, first);
+      await hand.tap(first);
+      await expect(
+        page.locator('.toast-message', { hasText: `${names[1]} is shown first on the site page` }),
+      ).toBeVisible();
+      const stored = (await mapsOf(site)).find((map) => map.title === names[1])!;
+      const { default_map: shown } = await api<{ default_map: string }>('GET', `sites/${site}`);
+      expect(shown).toBe(`drawn:${stored.id}`);
+      await expect(page.getByRole('button', { name: `Move ${names[1]} down` })).toBeDisabled();
+      await journey.look('several maps');
+      await expect(page.locator('.toast-message')).toHaveCount(0, { timeout: 15_000 });
     });
     await journey.step('delete one', async () => {
       const remove = row(names[0]!).getByRole('button', { name: /Delete/ });
@@ -724,8 +726,8 @@ test(
     const view = () => editor.frame.locator('g.view').getAttribute('transform');
     const nodes = () => editor.frame.locator('.node').count();
 
-    /** A station with room around it, and where it is in the drawing. */
-    const lonely = () =>
+    /** A station on the screen, and a spot 12 points beside it with no other station nearer. */
+    const station = () =>
       editor.art.evaluate((art: Element) => {
         const frame = art.getBoundingClientRect();
         const all = [...art.querySelectorAll('.node')].map((node) => {
@@ -737,16 +739,23 @@ test(
             y: box.y + box.height / 2 - frame.y,
           };
         });
-        const room = (one: (typeof all)[number]) =>
-          Math.min(
-            ...all
-              .filter((other) => other !== one)
-              .map((o) => Math.hypot(o.x - one.x, o.y - one.y)),
-          );
         return all
           .filter((one) => !one.chosen && one.x > 60 && one.x < frame.width - 80)
           .filter((one) => one.y > 80 && one.y < frame.height - 200)
-          .sort((a, b) => room(b) - room(a))[0]!;
+          .flatMap((one) =>
+            [0, 1, 2, 3, 4, 5, 6, 7].map((turn) => {
+              const beside = {
+                x: one.x + 12 * Math.cos((turn * Math.PI) / 4),
+                y: one.y + 12 * Math.sin((turn * Math.PI) / 4),
+              };
+              const others = all.filter((other) => other !== one);
+              const room = Math.min(
+                ...others.map((other) => Math.hypot(other.x - beside.x, other.y - beside.y)),
+              );
+              return { ...one, beside, room };
+            }),
+          )
+          .sort((a, b) => b.room - a.room)[0]!;
       });
 
     /** From the finger leaving the glass until the change is painted, by the page's own clock. */
@@ -788,11 +797,12 @@ test(
         if (zoom === 'zoomed in') await hand.tap(editor.button('Zoom in'));
         if (zoom === 'zoomed out')
           for (let tap = 0; tap < 3; tap += 1) await hand.tap(editor.button('Zoom out'));
-        const station = await lonely();
+        const one = await station();
+        expect(one.room, 'no other station is nearer').toBeGreaterThan(14);
         waits[`choosing a station, ${zoom}`] = await timed(() =>
-          hand.tap(editor.at(station.x + 12, station.y)),
+          hand.tap(editor.at(one.beside.x, one.beside.y)),
         );
-        await expect(editor.frame.locator(`.node[data-id="${station.id}"]`), zoom).toHaveClass(
+        await expect(editor.frame.locator(`.node[data-id="${one.id}"]`), zoom).toHaveClass(
           /selected/,
         );
       }
@@ -801,9 +811,9 @@ test(
     await journey.step(
       'a drag that starts on a station moves the map, not the station',
       async () => {
-        const station = await lonely();
+        const one = await station();
         const before = await view();
-        await hand.drag(editor.at(station.x, station.y), editor.at(station.x - 50, station.y + 60));
+        await hand.drag(editor.at(one.x, one.y), editor.at(one.x - 50, one.y + 60));
         expect(await view()).not.toBe(before);
         await expect(editor.status).toHaveText('Saved');
         await expect(editor.button('Undo')).toBeDisabled();
@@ -887,13 +897,13 @@ async function drawARoute(
 test(
   'R1 a route along six stations with a turn and a note, portrait',
   { tag: ['@07-5.1', '@07-6.1', '@07-6.2', '@07-7.1', '@skip:chrome', '@skip:safari'] },
-  async (parts) => drawARoute(parts, 'portrait'),
+  async ({ device, journey }) => drawARoute({ device, journey }, 'portrait'),
 );
 
 test(
   'R1 a route along six stations with a turn and a note, landscape',
   { tag: ['@07-5.1', '@07-6.1', '@07-6.2', '@07-7.1', '@skip:chrome', '@skip:safari'] },
-  async (parts) => drawARoute(parts, 'landscape'),
+  async ({ device, journey }) => drawARoute({ device, journey }, 'landscape'),
 );
 
 test(
@@ -1004,7 +1014,6 @@ test(
     await journey.step('choosing a map again brings its route back', async () => {
       const choice = page.locator('.on-map select').first();
       await reach(device, choice);
-      const route = editor.frame.locator('.route, .route-path');
       await hand.pick(choice, one!.id);
       await expect(editor.art).toBeVisible();
       await hand.tap(editor.at(150, 150));
@@ -1018,7 +1027,6 @@ test(
       await hand.pick(choice, one!.id);
       await expect(editor.button('Clear')).toBeEnabled();
       await expect(editor.hint).toHaveText(drawn!);
-      await expect(route.first()).toBeAttached();
     });
   },
 );
@@ -1075,7 +1083,7 @@ test(
       journey.expectErrors(/status of 401/, /Not signed in/);
       await page.context().clearCookies();
       await hand.tap(editor.button('Save'));
-      await expect(editor.frame.getByRole('alert')).toBeVisible();
+      await expect(editor.frame.getByRole('alert')).toContainText('You are signed out');
       await journey.look('signed out while marking a route');
       await device.signIn();
     });

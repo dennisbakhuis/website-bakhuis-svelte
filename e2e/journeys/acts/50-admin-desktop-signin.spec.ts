@@ -317,7 +317,7 @@ test(
       await device.signedOut();
       journey.expectErrors(/status of 401/);
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(page.getByText('Not signed in', { exact: true })).toBeVisible();
+      await expect(page.getByText(/^You are signed out\. Your changes are kept/)).toBeVisible();
       await expect(page.locator('#dl-dive-max_depth_m')).toHaveValue('12');
       await journey.look('not signed in');
     });

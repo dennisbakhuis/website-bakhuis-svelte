@@ -138,12 +138,12 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the Maps tab of a site with two or more maps.
 - **Steps:**
   1. Each row now also has the radio button "Shown first" and two arrow buttons, up and down (labels "Move <title> up" and "Move <title> down").
-  2. Tap "Shown first" on a row. Toast: "<title> is shown first on the site page". The site's default map is stored. The row moves to the top: the default map is always listed first, and the arrows cannot move another map above it.
+  2. Tap "Shown first" on a row. Toast: "<title> is shown first on the site page". The site's default map is stored. The row moves to the top: the default map is always listed first, and arrows that would pass it are disabled.
   3. Tap the up or down arrow to change the order. A screen reader hears "Moved up" or "Moved down".
   4. Tap "Delete" on a row. A dialog asks "Delete "<title>"?" with "Dives annotated on it lose their route." and the buttons "Cancel" and "Delete". Tap "Delete".
 - **Ends:** the list in its new state. Each of these is stored at once, without "Save map".
 - **Errors and empty states:** "Could not change the first map", "Could not reorder", "Could not delete the map", or the message of the server.
-- **Phone:** the radio button is 13 px wide and the arrows 38 px: under the 44 px of `EDITORS.md`. The delete dialog is the only safeguard: a deleted map cannot be brought back from the page.
+- **Phone:** the buttons and the label of the radio button are at least 44 px. The delete dialog is the only safeguard: a deleted map cannot be brought back from the page.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`.
 - **Checked:** in the running site.
@@ -417,7 +417,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the route editor of a dive that exists.
 - **Steps:** tap "Save" in the top bar. It saves the dive, with everything else changed in the form. On a new dive the button reads "Done" and leads back to the form. It reads "Saving..." while it saves, and is disabled when a saved dive has no changes.
 - **Ends:** the status "Saved"; the editor stays open. Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - deepest 31 m", the legend "way in", "way out", "both ways" and the notes.
-- **Errors and empty states:** when the dive cannot be saved the editor closes and the form shows why. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later."
+- **Errors and empty states:** when a field of the dive is wrong the editor closes and the form shows which. Any other error is shown over the drawing, which stays open. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." The session has ended: "You are signed out. Your changes are kept in this browser: sign in and open this page again."
 - **Phone:** "What happened" is under the preview in the form.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte` (`finish`), `packages/kit/src/lib/routes/pages/DiveDetailPage.svelte`
