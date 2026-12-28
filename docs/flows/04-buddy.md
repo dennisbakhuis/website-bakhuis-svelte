@@ -102,20 +102,21 @@ Two tests outside the table make their own private dive and delete it: the link 
 
 - **Starts:** a link from an older mail, a mistyped link, or a link Dennis took back.
 - **Steps:**
-  1. The dive page opens as a visitor sees it, with status 200.
-  2. In place of the box there is one line: "This sign link has expired; ask Dennis for a new one."
+  1. The dive page opens as a visitor sees it, with status 200. For a private dive a page without the dive opens, with status 410 and the title "This link no longer works".
+  2. In place of the box, or under that title, there is one line: "This sign link has expired; ask Dennis for a new one."
   3. The buddy asks Dennis; "Resend" in the admin mails a new link.
-- **Ends:** the buddy can read the dive and cannot sign.
+- **Ends:** the buddy cannot sign, and can read the dive only when it is public.
 - **Errors and empty states:** the same line shows for each of these, the page does not say which:
   - the link is older than seven days (code only);
   - Dennis pressed "Resend": the new mail's link works, the old one does not;
   - Dennis pressed "Withdraw";
   - the token is wrong or cut short;
   - the buddy was taken off the dive, or the dive was deleted or went back to draft (code only).
+  - A dive that does not exist gives the same page as a private one, so the link does not tell which it is.
   - A right token on the wrong dive (`/dive/673?sign=<token of 674>`) shows that dive with no box and no line at all. An empty token (`?sign=`) is ignored.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
-- **Code:** in the kit `routes/public.ts` (`signPageOf`, `diveRoute`), `routes/pages/DiveDetailPage.svelte`; in the server `services/signing.py` (`_resolve`, `withdraw`, `follow_dive`), `api/v1/public.py`
+- **Code:** in the kit `routes/public.ts` (`signPageOf`, `diveRoute`), `routes/pages/DiveDetailPage.svelte`; in the site `src/routes/+error.svelte`; in the server `services/signing.py` (`_resolve`, `withdraw`, `follow_dive`), `api/v1/public.py`
 - **Checked:** replaced, withdrawn, wrong token, wrong dive and empty token in the running site; the others code only.
 
 ### 04-3.2 Signing fails
@@ -154,7 +155,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 ## Open questions
 
 1. Every dead link says "expired", also a withdrawn or mistyped one, and the page answers 200. That hides the reason on purpose, I think; but a buddy with a cut-off link is told it "expired" one minute after the mail came.
-2. A dead link to a private dive: the page first learns the link is gone and then loads the dive as a visitor, which fails. The buddy gets the site's 404 page instead of "This sign link has expired" (seen in the journeys).
+2. Settled on 28 December 2026: a dead link to a private dive says that it expired, as on a public dive (04-3.1).
 3. A buddy who is hidden from the public pages and leaves the box ticked is told "Your note is on the dive page." The server shows public notes only for buddies with a public name (code only), so visitors would not see it.
 4. On a phone the sign box starts below the first screen and the "Sign the dive" button lower still. Nothing at the top says "sign below". Would a short line or a jump link help?
 5. After signing there is no way for the buddy to correct a typo or withdraw the note, and the "Thank you" text does not say so.

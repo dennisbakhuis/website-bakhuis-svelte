@@ -587,12 +587,25 @@ test(
       const link = await invite(device, number);
       await ownerApi(device.lane, 'DELETE', `${requests(number)}/${PERSON}`);
       await device.signedOut();
-      journey.expectErrors(/status of 404/);
+      journey.expectErrors(/status of 410/);
 
       await journey.step('the dead link of a private dive', async () => {
-        await page.goto(link);
+        const answer = await page.goto(link);
+        expect(answer!.status()).toBe(410);
         await journey.look('dead private link');
         await expect(page.getByText(EXPIRED)).toBeVisible();
+        await expect(page.locator('article.dive')).toHaveCount(0);
+      });
+
+      await journey.step('a dive that does not exist gets the same answer', async () => {
+        const token = new URL(link).search;
+        const bodies = [`${SITE_URL}/dive/${number}`, `${SITE_URL}/dive/99999`].map(async (url) => {
+          const answer = await fetch(url + token);
+          expect(answer.status).toBe(410);
+          expect(await answer.text()).toContain(EXPIRED);
+        });
+        await Promise.all(bodies);
+        expect((await fetch(`${SITE_URL}/dive/${number}`)).status).toBe(404);
       });
     } finally {
       await ownerApi(device.lane, 'DELETE', `/api/v1/admin/dives/${number}`);
