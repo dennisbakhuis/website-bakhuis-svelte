@@ -257,7 +257,8 @@ test(
         await hand.type(editor.depth, '5');
         await journey.look('typing a depth', { axe: false });
         await comfortable(editor);
-        await hand.tap(editor.at(230, 190));
+        // The keyboard is open: only the upper part of the drawing is on the screen.
+        await hand.tap(editor.at(230, 110));
         await hand.typeOn('9,5');
       });
       await journey.step('save', async () => {
