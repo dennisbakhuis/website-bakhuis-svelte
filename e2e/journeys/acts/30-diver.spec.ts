@@ -2,7 +2,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import type { Locator } from '@playwright/test';
 import { ownerApi, ownerSession } from '../support/device/session.ts';
 import type { Device } from '../support/device/types.ts';
-import { expect, onlyOn, test } from '../support/journey.ts';
+import { expect, test } from '../support/journey.ts';
 import { SITE_URL } from '../support/paths.ts';
 
 /** The fellow diver of docs/flows/03-diver.md: everything here is read without an account. */
@@ -1140,7 +1140,7 @@ test(
 
 test(
   'the log page without map tiles still shows the world',
-  { tag: ['@03-1.1', ...onlyOn('chrome')] },
+  { tag: ['@03-1.1', '@skip:ios', '@skip:safari'] },
   async ({ device, journey }) => {
     const { page } = device;
     await device.signedOut();
