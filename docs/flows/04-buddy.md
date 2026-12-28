@@ -9,16 +9,18 @@ Labels and messages are quoted in ASCII: `...` stands for the ellipsis character
 | ID    | Journey                                                                                                                                                                                     | Flows covered                          | Lanes               | Data                                                                                                 |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
 | J04-1 | Open the mail, follow the link, look at the dive, try to sign empty, then draw a signature, write a remark, sign, see the note on the page and open the link again later.                   | 04-1.1, 04-1.2, 04-2.1, 04-2.3, 04-4.1 | ios, chrome, safari | Dive 674 (public, three buddies, computer profile, drawn map); the buddy with `buddy@example.org`    |
-| J04-2 | Sign with a remark only and keep it from the public page; check as a visitor that it is not there.                                                                                          | 04-1.2, 04-2.2, 04-4.1                 | ios, chrome         | Dive 674; a new invite made in the test (delete the note, then "Resend")                             |
-| J04-3 | Open links that no longer work: one replaced by "Resend", one withdrawn, one mistyped, one whose note was deleted; and sign from a page that was open while the link was used or withdrawn. | 04-3.1, 04-3.2                         | chrome, ios         | Dive 674; invites made in the test through the admin; `/dive/674?sign=not-a-real-token`; `/dive/673` |
+| J04-2 | Sign with a remark only and keep it from the public page; check as a visitor that it is not there.                                                                                          | 04-1.2, 04-2.2, 04-4.1                 | ios, chrome         | Dive 507; a new invite made in the test (delete the note, then "Resend")                             |
+| J04-3 | Open links that no longer work: one replaced by "Resend", one withdrawn, one mistyped, one whose note was deleted; and sign from a page that was open while the link was used or withdrawn. | 04-3.1, 04-3.2                         | chrome, ios         | Dive 506; invites made in the test through the admin; `/dive/506?sign=not-a-real-token`; `/dive/673` |
 
-The admin's side (the tick box "E-mail buddies to sign" in the dive form, "Resend", "Withdraw" and "Delete" in the buddy list) belongs to the admin roles. The journeys here use it only to set up a link, on dives 670 to 674.
+The admin's side (the tick box "E-mail buddies to sign" in the dive form, "Resend", "Withdraw" and "Delete" in the buddy list) belongs to the admin roles. The journeys here use it only to set up a link, on dives 506, 507 and 674.
 
 Not in a journey:
 
 - A link that is older than seven days (04-3.1): the stack cannot move the clock. Covered by the server's own tests.
 - "Too many tries" (04-3.2): it would block signing for every lane for ten minutes. Covered by the server's own tests.
-- A link to a private dive, and a link whose dive went back to draft (04-4.1, 04-3.1): they need a dive made for the test; add them once the journeys create their own dive.
+- A link whose dive went back to draft (04-3.1).
+
+Two tests outside the table make their own private dive and delete it: the link to it (04-4.1), and the same link once withdrawn (04-3.1).
 
 ## Flows
 
@@ -61,7 +63,7 @@ Not in a journey:
   3. "Undo" takes the last stroke away, "Clear" all of them. Both are off while the pad is empty.
   4. Leave "Show my note on the dive page" ticked.
   5. Press "Sign the dive". The button reads "Signing..." and the fields are off while it runs.
-- **Ends:** the box becomes "Thank you, <first name>" and "Your note is on the dive page." Further down, under "Buddy notes", the note shows at once: the drawing, the remark in quotes, the first name (linked to the buddy's public page) and "signed <day month>". Stored: one note on the dive with the remark, the strokes, the time and "public"; the link is marked used. The log makes one commit, "Add <first name>'s note to dive #<number>" (from the code; git is off in the test stack).
+- **Ends:** the box becomes "Thank you, <first name>" and "Your note is on the dive page." Further down, under "Buddy notes", the note shows at once: the drawing, the remark in quotes, the first name (linked to the buddy's public page) and "signed <day month>". Stored: one note on the dive with the remark, the strokes, the time and "public"; the link is marked used. The log makes one commit, "Add <first name>'s note to dive #<number>".
 - **Errors and empty states:**
   - Nothing typed and nothing drawn: "Write a comment or draw a signature first." Focus goes to the comment. No request is made.
   - The pad is full (60 strokes or 4000 points): "The pad is full; undo or clear to draw more." Code only.
@@ -138,7 +140,7 @@ Not in a journey:
 - **Starts:** any page opened through the link.
 - **Steps:** the buddy looks around.
   1. Can see: the dive exactly as a visitor sees it, the other buddies by their public name, public notes of other buddies, and the own note even when it is kept from the public page.
-  2. Can see through the link only: a dive that Dennis marked private. The link shows it as a visitor would see a public one. Code only.
+  2. Can see through the link only: a dive that Dennis marked private. The link shows it as a visitor would see a public one, with "private" after the date.
   3. Cannot see: Dennis's private notes on the dive, e-mail addresses, any draft, the "Edit" and "+ New dive" controls, the "owner" pill, or anything under `/admin`.
   4. The page opened through the link has no "previous dive" and "next dive" links and no links to other dives of that day.
   5. The header, the footer and the links on the page lead into the public site. The token does not travel along: every other page is the plain public one.
@@ -147,12 +149,12 @@ Not in a journey:
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** in the server `services/signing.py` (`page_dive`, `sign_page`), `services/buddy_notes.py`, `api/v1/public.py`; in the kit `routes/public.ts`, `routes/pages/DiveDetailPage.svelte`, `routes/table.ts`
-- **Checked:** in the running site for a public dive (no owner controls, no private block, no e-mail address in the page, no pager, no cookie); the private dive code only.
+- **Checked:** in the running site for a public and a private dive (no owner controls, no private block, no e-mail address in the page, no pager, no cookie).
 
 ## Open questions
 
 1. Every dead link says "expired", also a withdrawn or mistyped one, and the page answers 200. That hides the reason on purpose, I think; but a buddy with a cut-off link is told it "expired" one minute after the mail came.
-2. A dead link to a private dive (code only): the page first learns the link is gone and then loads the dive as a visitor, which fails. I expect the buddy gets the site's 404 page instead of "This sign link has expired". Not checked: no private dive among the test records.
+2. A dead link to a private dive: the page first learns the link is gone and then loads the dive as a visitor, which fails. The buddy gets the site's 404 page instead of "This sign link has expired" (seen in the journeys).
 3. A buddy who is hidden from the public pages and leaves the box ticked is told "Your note is on the dive page." The server shows public notes only for buddies with a public name (code only), so visitors would not see it.
 4. On a phone the sign box starts below the first screen and the "Sign the dive" button lower still. Nothing at the top says "sign below". Would a short line or a jump link help?
 5. After signing there is no way for the buddy to correct a typo or withdraw the note, and the "Thank you" text does not say so.
