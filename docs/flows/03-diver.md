@@ -16,7 +16,7 @@ Everything is under `/dive` and is public. Checked in the running copy at phone 
 | J03-4 | See who and what: the buddies, one buddy's page, the gear, and from a setup back to its dives                   | 03-6.1, 03-6.2, 03-6.3                 | chrome, ios         | the first person in the list; setup "Backmount, drysuit"                                   |
 | J03-5 | Odd corners: a site whose position is hidden, a site without a map, wrong addresses and old addresses           | 03-3.4, 03-7.1, 03-7.2                 | chrome              | `nld-clipper-anna`; `nld-vinkeveen`; `/dive/9999`; `/dive/640/og.png`; `/dive/sites/x/map` |
 
-Not in a journey: nothing. A dive with photos (part of 03-4.1) has no record: no dive in the data has a photo.
+Not in a journey: nothing. No dive in the data has a photo, so a test of its own adds one to dive 300 and takes it away again (03-4.1, 03-1.2). Two more tests cover a second drawn map on `deu-hemmoor` (03-3.2) and the log page without map tiles (03-1.1, chrome).
 
 ## Flows
 
@@ -25,13 +25,13 @@ Not in a journey: nothing. A dive with photos (part of 03-4.1) has no record: no
 - **Starts:** `/dive`, or "Dive log" in the site header, then "Log" in the bar "Log, Sites, Trips, People, Gear".
 - **Steps:**
   1. The heading "Every dive, on the record", a lede and the link "Dive words" (to the word list at the end of the page).
-  2. A band of numbers that count up: "Dives", "Time underwater", "Countries", "Sites", "Deepest", "Longest", "Coldest", "Diving since". The deepest, longest and coldest link to their site.
-  3. "By year, by depth, by type": bar charts ("Dives per year", "Max depth", "Bottom time", "Water by country", "Dive types", most-dived sites, buddies), a line of cumulative hours and a block "Rhythm". Each bar is a button that sets the matching filter.
+  2. A band of numbers that count up: "Dives", "Time underwater", "Countries", "Sites", "Deepest", "Longest", "Coldest", "Diving since". The deepest, longest and coldest link to that dive.
+  3. "By year, by depth, by type": bar charts ("Dives per year", "Max depth", "Bottom time", "Water by country", "Dive types", most-dived sites, buddies), a line of cumulative hours and a block "Rhythm". Each bar is a button that sets the matching filter (a year bar sets the period, `?from=` and `?to=`).
   4. "Where, when and what": a globe with a dot per site, country buttons ("Whole world", then a button per country), the options "Size by" (dives, bottom time, same size), "Colour by" (site type, last visit, max depth), "Labels" and the list "Sites in view". Under it a time band: "Each tick is a dive. Drag the handles, or the band between them, to pick a period; the globe and the log follow."
   5. The filters (03-1.2) and the list "All 674 dives" (03-1.3).
   6. "Dive words": the word list.
 - **Ends:** the reader has the size of the log and a way in.
-- **Errors and empty states:** when the tiles of the globe cannot be loaded a flat world map with dots is shown instead (code only).
+- **Errors and empty states:** when the tile index (`/media/tiles/index.json`) cannot be loaded, or the browser has no WebGL, a flat world map with dots is shown instead. A tile archive that fails after that leaves a globe without land.
 - **Phone:** the globe says "Use two fingers to move the map" and "two fingers to turn and zoom - tap a dot for its dives", so one finger scrolls the page. Tapping a dot pins the log to that site (`?site=<slug>`).
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/pages/LogPage.svelte`, `packages/kit/src/lib/components/dive/StatsBand.svelte`, `Charts.svelte`, `DiveGlobe.svelte`, `WorldMap.svelte`, `DiveTimeline.svelte`, `Glossary.svelte`, `packages/kit/src/lib/routes/public.ts` (`logRoute`).
@@ -59,7 +59,7 @@ Not in a journey: nothing. A dive with photos (part of 03-4.1) has no record: no
 - **Steps:**
   1. The dives are grouped by month ("August 2026 - 1 dive"). Each row has the number, the site, the place and "with <names>", the tags, and "date", "depth", "time" and "water".
   2. "Sort" by "Date", "Depth", "Duration" or "Number"; the button next to it turns the order ("Sort descending").
-  3. "Jump to year" scrolls to that year; when the year is not loaded yet it becomes the year filter.
+  3. "Jump to year" scrolls to that year, loading as many rows as that needs; the filter and the address stay as they are.
   4. The first 60 dives are shown. "Show more (614 left)" adds a batch; "Show all" shows the rest.
   5. Tap a row to open the dive (03-4.1).
 - **Ends:** a dive page.
@@ -177,7 +177,7 @@ Not in a journey: nothing. A dive with photos (part of 03-4.1) has no record: no
   5. "Kit and gas": "Gas", "Pressure", "Mode", "Safety stop", "Setup", "Weights", "Suit". Words such as "Nitrox", "Open circuit" and "GF" are buttons that explain themselves ("GF: gradient factors, how conservative the deco is").
   6. A card of the site: type, system, "site max 31.3 m", the summary, "Dive 7 of 7 here - first 2018 - last Sept 2025" and the region.
   7. "Dived with": a card per buddy with the first name, "380 dives together" and "since ... - last ...".
-  8. "On the map": the drawn map of the site with the route in "way in", "way out" and "both ways", a line such as "132 m swum - deepest 31 m at p.100 m", numbered pins and their notes under the map. Without a route: "No route marked". The only dive with a stored route is 654 (`mex-tortuga`). The map has the buttons of 03-3.2.
+  8. "On the map": the drawn map of the site with the route in "way in", "way out" and "both ways", a line such as "1320 m swum - deepest 27 m at Deep Salt Passage", numbered pins and their notes under the map. Without a route: "No route marked". The only dive with a stored route is 654 (`mex-tortuga`). The map has the buttons of 03-3.2.
   9. "Profile": the algorithm and computer ("ZHL-16C - GF 50/85 - Perdix #639"), the depth curve with the water temperature, "Avg depth", "Deepest at", "Descent", "Ascent", "Samples" ("274, every 10 s"), a legend and "hover or touch the chart for the computer's readout". The source line reads "From dive computer (record #639); never logged on paper".
   10. A dive without a profile (dive 1) has no "Profile" part. It can have "Story" and "As written (NL)" as tabs, and "As ticked in the paper log".
   11. "Photos" and scans when the dive has public ones.
@@ -194,10 +194,10 @@ Not in a journey: nothing. A dive with photos (part of 03-4.1) has no record: no
 - **Starts:** a dive page.
 - **Steps:**
   1. Tap "<-" or "->" with "Previous dive: #639 <site>" and "Next dive: <site> #641", at the top or the bottom.
-  2. On a keyboard: "Press [ for the previous dive and ] for the next dive."
+  2. On a keyboard: "[" and "]" go to the previous and next dive. The line that says so ("Press [ for the previous dive and ] for the next dive.") is there for screen readers only.
 - **Ends:** the neighbouring dive. The first dive has no previous one and the last no next.
 - **Errors and empty states:** none.
-- **Phone:** the line about the keys is shown on a phone too.
+- **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/pages/DiveDetailPage.svelte`.
 - **Checked:** in the running site (the links); the keys code only.
@@ -309,7 +309,7 @@ Not in a journey: nothing. A dive with photos (part of 03-4.1) has no record: no
 3. **The profile readout on touch.** After a tap on the depth curve of dive 640 no readout stayed on the page. From the code the readout is cleared when the pointer leaves the chart, which for a finger is when it lifts. So on a phone the readout shows only while the finger rests on the chart, under the finger. Expected: it stays after a tap.
 4. **The year buttons on a site page.** A tap on "2025: 7 dives, show only these" on `mex-mayan-blue` narrows the list below, but from the code the heading keeps the total ("21 dives at ..."), and nothing says a year is chosen except the pressed bar. Expected: the heading follows, or a line says which year is shown.
 5. **The empty state of the site search.** A search without a match on `/dive/sites` only changes the count to "0 sites": there is no line that says nothing was found (seen in the running site; the code has no such text). Expected: a line like the log's "No dives match".
-6. **The search field and the address.** On `/dive` the typed search did not show in the address during my check, while the tag buttons and the site search did at once. It may be a delay. Expected: `?q=` so that the search can be shared.
-7. **Key hint on a phone.** "Press [ for the previous dive and ] for the next dive." is shown on a phone, where there are no such keys.
+6. **The search field and the address.** Answered: the typed search shows in the address as `?q=` after a short delay.
+7. **Key hint on a phone.** Answered: the line is for screen readers only and is not shown.
 8. **No dive has photos.** The filter "with photos" and the "Photos" part of a dive have no record to test with. A test must add a public photo to a dive first.
 9. **Counting numbers.** The band of numbers counts up when it comes into view ("658" on the way to "674"). A test must wait for the end value; with reduced motion it should stand still at once (not checked).
