@@ -103,13 +103,20 @@ class Finger implements Hand {
       locator.evaluate((element: Element) => {
         const box = element.getBoundingClientRect();
         const view = window.visualViewport!;
+        // With the keyboard open Safari counts boxes from the visible part, not from the page:
+        // something fixed at the top tells which.
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:0;height:0;width:0';
+        document.body.append(probe);
+        const top = view.offsetTop + probe.getBoundingClientRect().top;
+        probe.remove();
         return {
           x: box.x,
           y: box.y,
           width: box.width,
           height: box.height,
-          top: view.offsetTop,
-          bottom: view.offsetTop + view.height,
+          top,
+          bottom: top + view.height,
         };
       });
     let box = await inView();
