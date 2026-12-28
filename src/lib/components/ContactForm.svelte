@@ -46,9 +46,11 @@
         sentTo = $form.name.trim().split(/\s+/)[0] || 'you';
       } else if (result.type === 'failure') {
         failure = (result.data as { code?: FormFailureCode } | undefined)?.code;
-      } else if (result.type === 'error') {
-        failure = 'submission_failed';
       }
+    },
+    // The default handler throws, which leaves the form on "Sending" for good.
+    onError() {
+      failure = 'submission_failed';
     },
   });
 
