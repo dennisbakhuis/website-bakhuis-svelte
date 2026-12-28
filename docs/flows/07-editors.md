@@ -53,7 +53,7 @@ M7 and R6 are not in `EDITORS.md`. They cover what M1 to M6 and R1 to R5 leave o
 Not in a journey:
 
 - The JSON box and the keyboard shortcuts of 07-2.7: laptop tools, covered by the laptop admin persona.
-- Tracing over the locator map (07-3.2): it needs the map tiles, and it is the same panel as 07-3.1.
+- Tracing over the locator map (07-3.2) on a phone: it is the same panel as 07-3.1. The laptop admin persona does it.
 
 ## The frame both editors share
 
@@ -76,7 +76,7 @@ What holds in both:
 - What is selected has a ring around it.
 - Every change is one step for "Undo" and "Redo", up to 100: a point, a move, a typed value, a deleted thing. Typing in one field is one step. In the map editor what was selected comes back with it.
 - Deleting asks nothing; "Undo" brings it back.
-- In the map editor errors appear over the drawing, and nothing is lost by them. The route editor closes and the form shows them (07-7.1).
+- In the map editor errors appear over the drawing, and nothing is lost by them. The route editor does the same, except for a wrong field of the dive: then it closes and the form shows which (07-7.1).
 
 On a laptop the editors stay in the page, with the panel beside the drawing (07-2.7).
 
@@ -101,7 +101,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the Maps tab of a site that has coordinates.
 - **Steps:**
   1. Tap "Start from OpenStreetMap". The button reads "Fetching from OpenStreetMap..." while the server asks Overpass, up to 15 seconds. The search radius depends on the site type (120 m for a pool, 250 m for a cave, 700 m for a lake, 900 m for the sea).
-  2. The answer opens in the editor as a new site map, north up, not saved: shorelines, areas and objects. On a phone it fills the screen, with "Tap where the entry is." A toast says "<n> OpenStreetMap features within <radius> m. Check the draft, then Save map."
+  2. The answer opens in the editor as a new site map, north up, not saved: shorelines, areas and objects. On a phone it fills the screen, with "Tap where the entry is." A toast says "<n> OpenStreetMap features within <radius> m. Check the draft, then save it."
 - **Ends:** a draft in the editor. Nothing is stored on the server until "Save" (07-4.1).
 - **Errors and empty states:** Overpass does not answer: toast "OpenStreetMap starter map: Overpass did not answer within 15 s (...)". A site without coordinates: the button is disabled (07-1.1). No answer from the server: "Could not reach the server for a starter map". Unsaved work on another map: the question of 07-4.2.
 - **Phone:** the first point placed is the entry, also when the starter map brought objects. Points can be placed inside areas and on shorelines.

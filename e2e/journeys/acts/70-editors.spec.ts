@@ -329,10 +329,14 @@ test(
         await journey.look('empty map');
       });
       await journey.step('eight stations with their depths', async () => {
+        const view = () => editor.frame.locator('g.view').getAttribute('transform');
+        let still: string | null = null;
         for (const [index, [x, y, depth]] of LINE.entries()) {
           await hand.tap(editor.at(x, y));
           if (index) await hand.typeOn(depth);
           else await hand.type(editor.depth, depth);
+          still ??= await view();
+          expect(await view(), `the view after station ${index + 1}`).toBe(still);
         }
         await journey.look('eight stations', { axe: false });
         await comfortable(editor);
@@ -360,7 +364,7 @@ test(
     expect(map.nodes.map((node) => node.depth)).toEqual([3, 5, 8, 11, 11.5, 14, 12, 9, null]);
     expect(map.edges).toHaveLength(8);
     expect(map.edges.at(-1)).toMatchObject({ from: map.nodes[3]!.id, to: map.nodes[8]!.id });
-    // Drawn where it was tapped: the view stands still while stations are laid.
+    // Drawn where it was tapped.
     const metres = (map.nodes[7]!.x - map.nodes[0]!.x) / (360 - 40);
     for (const [index, [x, y]] of LINE.entries()) {
       const off = [
@@ -557,10 +561,18 @@ test(
       });
       await journey.step('an object with a name', async () => {
         await hand.tap(editor.tool('Object'));
-        await hand.tap(editor.at(200, 230));
+        await hand.tap(editor.at(200, 300));
         const view = () => editor.frame.locator('g.view').getAttribute('transform');
         const before = await view();
         await hand.type(editor.name, 'The old bus');
+        // The keyboard would cover it: the map moves so that it stays in sight.
+        expect(await view()).not.toBe(before);
+        const [art, bus] = [
+          (await editor.art.boundingBox())!,
+          (await editor.frame.locator('g.node.selected').boundingBox())!,
+        ];
+        expect(bus.y).toBeGreaterThanOrEqual(art.y);
+        expect(bus.y + bus.height / 2).toBeLessThanOrEqual(art.y + art.height);
         await journey.look('a named object', { axe: false });
         await comfortable(editor);
         await hand.tap(editor.button('Save'));

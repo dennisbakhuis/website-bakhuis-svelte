@@ -115,7 +115,7 @@ areas:
       ]
   kit-editor-frame:
     root: kit
-    globs: ['src/lib/components/map/EditorFrame.svelte', 'src/lib/core/ui/steps.ts']
+    globs: ['src/lib/components/map/{EditorFrame,FindStation}.svelte', 'src/lib/core/ui/steps.ts']
   kit-map-editor:
     root: kit
     globs:
