@@ -1,0 +1,1423 @@
+# Which code each flow depends on (docs/flows/SELECTION.md, "Flow map"). Format: selection/flow-map.example.yml.
+
+areas:
+  site-home:
+    root: site
+    globs: ['src/routes/+page*', 'src/lib/components/home/**', 'src/lib/anim/!(*.test).ts']
+    routes: ['/']
+  site-contact:
+    root: site
+    globs:
+      [
+        'src/routes/contact/**',
+        'src/routes/api/cap/*/+server.ts',
+        'src/lib/components/ContactForm.svelte',
+        'src/lib/forms/!(*.test).ts',
+        'src/lib/cap-widget-loader.ts',
+        'src/lib/server/{cap,cap-store,contact-action,email,rate-limiter}.ts',
+      ]
+    routes: ['/contact', '/api/cap/**']
+  site-pages:
+    root: site
+    globs: ['src/routes/privacy/**', 'src/routes/+error.svelte']
+    routes: ['/privacy']
+  site-go:
+    root: site
+    globs: ['src/routes/go/**', 'src/lib/go-targets.ts']
+    routes: ['/go/**']
+  site-meta:
+    root: site
+    globs: ['src/routes/{robots.txt,sitemap.xml,health}/**']
+    routes: ['/robots.txt', '/sitemap.xml', '/health']
+  site-blog:
+    root: site
+    globs:
+      [
+        'src/routes/{blog,til,feed.xml}/**',
+        'src/lib/blog.ts',
+        'src/lib/blog-config.ts',
+        'src/lib/crosslinks.ts',
+      ]
+    routes: ['/blog/**', '/til/**', '/feed.xml']
+  site-dive:
+    root: site
+    globs: ['src/routes/dive/**']
+  site-admin:
+    root: site
+    globs: ['src/routes/admin/**']
+  content-posts:
+    root: content
+    globs: ['posts/**']
+  content-log:
+    root: content
+    globs: ['{dives,sites,maps,media,people,gear,profiles,computer,imports}/**', 'maps/**/.*']
+  kit-widget:
+    root: kit
+    globs: ['src/lib/widgets/!(*.test).{ts,svelte}']
+  kit-public:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/public.ts',
+        'src/lib/routes/public-pages.ts',
+        'src/lib/routes/DivePage.svelte',
+      ]
+  kit-log:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/pages/LogPage.svelte',
+        'src/lib/components/dive/{StatsBand,Charts,DiveGlobe,WorldMap,DiveTimeline,DiveFilters,DiveSort,DiveTable}.svelte',
+        'src/lib/core/dive/{filter,list-view,timeline,stats-view,charts-view,sparkline,overlap}.ts',
+        'src/lib/core/map/{globe,world,labels}.ts',
+      ]
+    routes: ['/dive']
+  kit-sites:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/pages/{SitesPage,RegionPage,SitePage}.svelte',
+        'src/lib/components/dive/{SiteLocatorMap,SiteAttribution,SiteMapThumb,NotDivedBadge}.svelte',
+        'src/lib/core/dive/sites-filter.ts',
+        'src/lib/core/map/{locator,thumb}.ts',
+      ]
+    routes: ['/dive/sites/**', '/dive/regions/**']
+  kit-dive:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/pages/DiveDetailPage.svelte',
+        'src/lib/components/dive/{DiveProfile,DiveFacts,DiveNav,Gallery,DetailTop,Cartouche}.svelte',
+        'src/lib/core/dive/{dive-page,profile-view}.ts',
+      ]
+    routes: ['/dive/[0-9]*']
+  kit-signing:
+    root: kit
+    globs:
+      [
+        'src/lib/components/dive/{SignBox,SignatureImage,BuddyNotes}.svelte',
+        'src/lib/components/ui/SignaturePad.svelte',
+        'src/lib/core/dive/{signature,buddy-notes}.ts',
+      ]
+    routes: ['/dive/sign/**']
+  kit-reference:
+    root: kit
+    globs: ['src/lib/routes/pages/{TripsPage,TripPage,PeoplePage,PersonPage,GearPage}.svelte']
+    routes: ['/dive/{trips,people,gear}/**']
+  kit-map:
+    root: kit
+    globs:
+      [
+        'src/lib/components/dive/{SiteMapView,MapPanel,MapLegend,MapOptions,MapKey,MapGlyph}.svelte',
+        'src/lib/core/dive/sitemap.ts',
+        'src/lib/core/map/{viewport,coords}.ts',
+      ]
+  kit-editor-frame:
+    root: kit
+    globs: ['src/lib/components/map/EditorFrame.svelte', 'src/lib/core/ui/steps.ts']
+  kit-map-editor:
+    root: kit
+    globs:
+      [
+        'src/lib/components/map/{SiteMapEditor,ObjectPicker,NumberField}.svelte',
+        'src/lib/components/map/locator-image.ts',
+        'src/lib/core/map/trace.ts',
+        'src/lib/core/admin/map-draft.ts',
+        'src/lib/routes/admin/AdminSiteMapsPage.svelte',
+      ]
+    routes: ['/admin/sites/*/maps']
+  kit-route-editor:
+    root: kit
+    globs: ['src/lib/components/admin/{DiveRouteEditor,AnnotationStale}.svelte']
+  kit-admin:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/admin.ts',
+        'src/lib/routes/admin-pages.ts',
+        'src/lib/routes/AdminPage.svelte',
+        'src/lib/routes/admin/{AdminShell,LoginPage}.svelte',
+        'src/lib/components/shell/{OwnerBar,CommonsStatus}.svelte',
+        'src/lib/core/admin/{client,lookups,slug,uploads,remembered-flag}.ts',
+      ]
+    routes: ['/admin', '/admin/login']
+  kit-admin-lists:
+    root: kit
+    globs: ['src/lib/routes/admin/Admin{Dives,Sites}Page.svelte', 'src/lib/core/admin/dive-list.ts']
+    routes: ['/admin/dives', '/admin/sites']
+  kit-admin-dive:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/admin/AdminDive{Edit,New}Page.svelte',
+        'src/lib/components/admin/{DiveForm,DiaryEditor,Attachments,BuddyNotesPanel}.svelte',
+        'src/lib/core/admin/{dive-input,diary}.ts',
+      ]
+    routes: ['/admin/dives/*']
+  kit-admin-import:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/admin/AdminImportPage.svelte',
+        'src/lib/components/admin/{ImportMatches,ImportSites}.svelte',
+        'src/lib/core/admin/cloud-import.ts',
+      ]
+    routes: ['/admin/import']
+  kit-admin-site:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/admin/{AdminSiteEditPage,AdminSiteNewPage,SiteForm,SiteHeader,SiteDives}.svelte',
+        'src/lib/components/admin/{SiteCreate,LocationPicker,CommonsSearch}.svelte',
+        'src/lib/core/admin/{site-create,site-form,geolocation}.ts',
+      ]
+    routes: ['/admin/sites/*']
+  kit-admin-reference:
+    root: kit
+    globs:
+      [
+        'src/lib/routes/admin/{AdminPeoplePage,AdminPersonEditPage,AdminPersonNewPage,AdminGearPage,AdminRegionsPage,AdminRegionNewPage,AdminRegionEditPage,RegionForm,AdminTripsPage,AdminTripNewPage,AdminTripEditPage}.svelte',
+      ]
+    routes: ['/admin/{people,gear,regions,trips}/**']
+  kit-share-images:
+    root: kit
+    globs: ['src/lib/og/**']
+    routes: ['/dive/og/**']
+  server-public:
+    root: server
+    globs:
+      ['divelog_server/api/v1/public.py', 'divelog_server/services/{dives,stats,trips,profile}.py']
+    routes: ['/api/v1/dive/**']
+  server-auth:
+    root: server
+    globs: ['divelog_server/api/v1/auth.py', 'divelog_server/services/{auth,email}.py']
+    routes: ['/api/v1/auth/**']
+  server-signing:
+    root: server
+    globs: ['divelog_server/services/{signing,buddy_notes}.py']
+  server-admin:
+    root: server
+    globs:
+      [
+        'divelog_server/api/v1/admin.py',
+        'divelog_server/services/{admin_views,images,cylinders}.py',
+      ]
+    routes: ['/api/v1/admin/**']
+  server-import:
+    root: server
+    globs:
+      ['divelog_server/importers/**', 'divelog_server/services/{cloud_import,computer_import}.py']
+    routes: ['/api/v1/admin/import/**', '/api/v1/admin/imports']
+  server-commons:
+    root: server
+    globs: ['divelog_server/api/v1/admin_commons.py']
+    routes: ['/api/v1/admin/commons/**']
+  server-seed:
+    root: server
+    globs: ['divelog_server/services/overpass.py', 'divelog_server/tools/{sitemap_osm,common}.py']
+    routes: ['/api/v1/admin/sites/*/maps/seed']
+  server-cli:
+    root: server
+    globs: ['divelog_server/cli/**', 'divelog_server/__main__.py']
+
+shared:
+  site:
+    - 'src/hooks.server.ts'
+    - 'src/{app.html,app.d.ts,env.ts}'
+    - 'src/routes/+layout*'
+    - 'src/lib/{site,zone,seo,divelog-config,divelog.server}.ts'
+    - 'src/lib/server/{config,umami}.ts'
+    - 'src/lib/styles/**'
+    - 'static/**'
+    - '{vite.config.ts,content.config.js,tsconfig.json}'
+    - '{package.json,pnpm-lock.yaml,pnpm-workspace.yaml}'
+  harness:
+    - 'e2e/journeys/*.{ts,mjs,json,yml,yaml}'
+    - 'e2e/journeys/{Caddyfile,Site.Dockerfile,Site.Dockerfile.dockerignore}'
+    - 'e2e/journeys/support/*.ts'
+    - 'e2e/journeys/support/device/{engine,session,types}.ts'
+    - 'e2e/journeys/acts/files/**'
+  kit:
+    - 'src/lib/core/{index.ts,ui/{announce,combobox,confirm,index}.ts}'
+    - 'src/lib/core/dive/{api.d,back,config,context,format,people,revision,sharing,site-types,types}.ts'
+    - 'src/lib/core/map/countries.ts'
+    - 'src/lib/components/ui/!(SignaturePad).svelte'
+    - 'src/lib/components/anim/**'
+    - 'src/lib/components/stores/**'
+    - 'src/lib/components/map-worker.ts'
+    - 'src/lib/components/shell/{ChangeList,OriginBadge,Toast}.svelte'
+    - 'src/lib/components/dive/{DivelogProvider,Glossary,Jargon,Term}.svelte'
+    - 'src/lib/components/dive/{follow,glossary,stagger,tag-label}.ts'
+    - 'src/lib/routes/{index,pages,snapshot,table}.ts'
+    - 'src/lib/server/**'
+    - 'src/lib/styles/*.css'
+    - 'src/lib/index.ts'
+    - '{package.json,vite.config.ts,tsconfig.json}'
+  server:
+    - 'divelog_server/{__init__,main}.py'
+    - 'divelog_server/{core,store,schemas}/**'
+    - 'divelog_server/api/__init__.py'
+    - 'divelog_server/api/v1/{__init__,media,meta,version}.py'
+    - 'divelog_server/{importers,services,tools}/__init__.py'
+    - 'divelog_server/services/{markdown,storage}.py'
+    - '{pyproject.toml,requirements.lock,Dockerfile,.dockerignore}'
+  divelog:
+    [
+      'schema/**',
+      '{package.json,pnpm-lock.yaml,pnpm-workspace.yaml,pyproject.toml,uv.lock}',
+      '{.nvmrc,.python-version}',
+    ]
+  content: ['divelog.yaml', '.gitignore']
+  commons: ['{divelog,redirects}.yaml', '{sites,maps,media,regions}/**']
+
+lanes:
+  chrome: ['e2e/journeys/support/device/chrome.ts']
+  ios: ['e2e/journeys/support/device/{ios,iosPage}.ts', 'e2e/journeys/ios/**']
+  safari: ['e2e/journeys/support/device/safari.ts']
+
+editors:
+  map: [kit-map-editor, kit-editor-frame, kit-map]
+  route: [kit-route-editor, kit-editor-frame, kit-map]
+
+sharedRoutes:
+  [
+    '/media/**',
+    '/_app/**',
+    '/api/v1/version',
+    '/api/v1/meta/**',
+    '/api/v1/auth/me',
+    '/favicon.*',
+    '/apple-touch-icon*',
+    '/og-image.png',
+  ]
+
+ignore:
+  - root: site
+    globs: ['docs/**', '*.md', 'e2e/journeys/README.md']
+    reason: Text for people; a flow's own section counts for that flow without an entry here.
+  - root: site
+    globs: ['src/**/*.test.ts', 'src/test/**', 'src/test-setup.ts']
+    reason: Unit tests.
+  - root: site
+    globs:
+      [
+        '.github/**',
+        '.impeccable/**',
+        'scripts/**',
+        'Makefile',
+        '.editorconfig',
+        '.gitignore',
+        '.nvmrc',
+        '.pre-commit-config.yaml',
+        '.prettier*',
+        'eslint.config.js',
+        'pyproject.toml',
+        'uv.lock',
+        'VERSION',
+      ]
+    reason: Checks, release and editor settings; the stack uses none of them.
+  - root: site
+    globs: ['Dockerfile', 'docker-compose.yml', '.dockerignore', '.env.example']
+    reason: The live deployment; the stack has its own files in e2e/journeys.
+  - root: site
+    globs: ['e2e/journeys/flow-map.yml', 'e2e/journeys/content.lock']
+    reason: Their effect counts through the areas they define and the content they point to.
+  - root: site
+    globs: ['e2e/journeys/selection/**']
+    reason: Decides what runs, does not change what a journey sees.
+  - root: kit
+    globs: ['**/*.test.ts', '**/__fixtures__/**', '**/__snapshots__/**', 'src/lib/testing/**']
+    reason: Unit tests and their data.
+  - root: kit
+    globs:
+      [
+        'README.md',
+        'LICENSE',
+        '.prettier*',
+        '.gitignore',
+        'eslint.config.js',
+        'scripts/**',
+        'src/app.html',
+        'src/app.d.ts',
+        'src/routes/**',
+        'src/lib/version.ts',
+      ]
+    reason: Not part of what the site takes from the kit; the version stamp is left out on purpose.
+  - root: server
+    globs: ['tests/**', '.env.example', 'requirements-dev.lock', 'README.md', '.gitignore']
+    reason: Unit tests and settings that the image does not hold.
+  - root: server
+    globs: ['divelog_server/tools/{access,maps_render,media,shearwater_pnf,stickmap,tiles}.py']
+    reason: Command line tools that no page or endpoint calls.
+  - root: divelog
+    globs:
+      ['.github/**', '.gitignore', 'apps/**', 'apps/**/.*', 'docs/**', '*.md', 'LICENSE', 'NOTICE']
+    reason: Checks, text and the reference app, which the site does not use.
+  - root: content
+    globs: ['archive/**', 'README.md']
+    reason: Not read by the server.
+  - root: commons
+    globs: ['.github/**', '*.md']
+    reason: Checks and text.
+
+flows:
+  01-1.1:
+    areas: [site-home, kit-widget, server-public, content-log, content-posts]
+    lanes: [chrome, ios, safari]
+  01-1.2:
+    areas: [site-home, kit-widget, server-public, content-log, content-posts]
+    lanes: [chrome]
+  01-1.3:
+    areas: [site-home, site-pages]
+    lanes: [chrome, ios, safari]
+  01-2.1:
+    areas: [site-contact]
+    lanes: [chrome, ios, safari]
+  01-2.2:
+    areas: [site-contact]
+    lanes: [chrome, ios, safari]
+  01-2.3:
+    areas: [site-contact]
+    lanes: [chrome]
+  01-3.1:
+    areas: [site-pages]
+    lanes: [chrome, ios, safari]
+  01-3.2:
+    areas: [site-go]
+    lanes: [chrome, safari]
+  01-4.1:
+    areas: [site-pages]
+    lanes: [chrome, ios]
+  01-5.1:
+    areas: [site-meta, content-posts, content-log, server-public]
+    lanes: [chrome]
+  01-5.2:
+    areas: [site-home]
+    lanes: [chrome]
+  02-1.1:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios, safari]
+  02-1.2:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios, safari]
+  02-1.3:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios, safari]
+  02-1.4:
+    areas: [site-blog, content-posts, site-pages]
+    lanes: [chrome]
+  02-2.1:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios]
+  02-2.2:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios]
+  02-2.3:
+    areas: [site-blog, content-posts]
+    lanes: [chrome]
+  02-3.1:
+    areas: [site-blog, content-posts]
+    lanes: [chrome, ios, safari]
+  02-3.2:
+    areas: [site-blog, content-posts]
+    lanes: [chrome]
+  03-1.1:
+    areas: [site-dive, kit-public, server-public, content-log, kit-log]
+    lanes: [chrome]
+  03-1.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-log]
+    lanes: [chrome]
+  03-1.3:
+    areas: [site-dive, kit-public, server-public, content-log, kit-log]
+    lanes: [chrome]
+  03-2.1:
+    areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
+    lanes: [chrome]
+  03-2.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
+    lanes: [chrome]
+  03-3.1:
+    areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
+    lanes: [chrome]
+  03-3.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
+    lanes: [chrome]
+  03-3.3:
+    areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
+    lanes: [chrome]
+  03-3.4:
+    areas: [site-dive, kit-public, server-public, content-log, kit-sites, kit-map]
+    lanes: [chrome]
+  03-4.1:
+    areas: [site-dive, kit-public, server-public, content-log, kit-dive, kit-map]
+    lanes: [chrome]
+  03-4.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-dive, kit-map]
+    lanes: [chrome]
+  03-5.1:
+    areas: [site-dive, kit-public, server-public, content-log, kit-reference]
+    lanes: [chrome]
+  03-5.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-reference]
+    lanes: [chrome]
+  03-6.1:
+    areas: [site-dive, kit-public, server-public, content-log, kit-reference]
+    lanes: [chrome]
+  03-6.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-reference]
+    lanes: [chrome]
+  03-6.3:
+    areas: [site-dive, kit-public, server-public, content-log, kit-reference]
+    lanes: [chrome]
+  03-7.1:
+    areas: [site-dive, kit-public, server-public, content-log, site-pages]
+    lanes: [chrome]
+  03-7.2:
+    areas: [site-dive, kit-public, server-public, content-log, kit-share-images]
+    lanes: [chrome]
+  04-1.1:
+    areas: [server-signing, server-auth, server-admin, content-log]
+    lanes: [chrome]
+  04-1.2:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  04-2.1:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  04-2.2:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  04-2.3:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  04-3.1:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  04-3.2:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  04-4.1:
+    areas:
+      [
+        site-dive,
+        kit-public,
+        server-public,
+        content-log,
+        kit-signing,
+        kit-dive,
+        kit-map,
+        server-signing,
+      ]
+    lanes: [chrome]
+  05-1.1:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  05-1.2:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  05-1.3:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  05-2.1:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log, kit-admin-lists]
+    lanes: [chrome]
+  05-2.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-lists,
+        kit-admin-reference,
+      ]
+    lanes: [chrome]
+  05-3.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-3.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-3.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome, ios, safari]
+  05-3.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-3.5:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-3.6:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-signing,
+        kit-signing,
+      ]
+    lanes: [chrome]
+  05-3.7:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-3.8:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-3.9:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [chrome]
+  05-3.10:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [chrome, ios, safari]
+  05-4.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-import,
+        server-import,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-4.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-import,
+        server-import,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-4.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-import,
+        server-import,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-4.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-import,
+        server-import,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  05-5.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+      ]
+    lanes: [chrome]
+  05-5.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        server-commons,
+      ]
+    lanes: [chrome]
+  05-5.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+      ]
+    lanes: [chrome]
+  05-5.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+        kit-map-editor,
+        kit-map,
+        kit-sites,
+      ]
+    lanes: [chrome]
+  05-5.5:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+      ]
+    lanes: [chrome]
+  05-5.6:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+      ]
+    lanes: [chrome]
+  05-6.1:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log, kit-admin-reference]
+    lanes: [chrome]
+  05-6.2:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log, kit-admin-reference]
+    lanes: [chrome]
+  05-6.3:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log, kit-admin-reference]
+    lanes: [chrome]
+  05-6.4:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log, kit-admin-reference]
+    lanes: [chrome]
+  05-7.1:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  05-7.2:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  05-7.3:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log, server-commons]
+    lanes: [chrome]
+  05-8.1:
+    areas: [server-cli]
+    lanes: [chrome]
+  05-8.2:
+    areas: [server-cli]
+    lanes: [chrome]
+  06-1.1:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  06-1.2:
+    areas: [site-admin, kit-admin, server-admin, server-auth, content-log]
+    lanes: [chrome]
+  06-2.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-lists,
+        kit-admin-reference,
+      ]
+    lanes: [chrome]
+  06-3.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-3.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-4.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-5.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-import,
+        server-import,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-6.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+      ]
+    lanes: [chrome]
+  06-6.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-admin-dive,
+        kit-admin-lists,
+        server-commons,
+      ]
+    lanes: [chrome]
+  06-7.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-7.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-7.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  06-7.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+      ]
+    lanes: [chrome]
+  07-1.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-1.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+        server-seed,
+      ]
+    lanes: [ios]
+  07-1.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-1.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-1.5:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-1.6:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-2.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-2.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-2.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-2.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-2.5:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-2.6:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [chrome, ios]
+  07-2.7:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [chrome]
+  07-3.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-admin-dive,
+      ]
+    lanes: [ios]
+  07-3.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [chrome]
+  07-4.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-4.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+      ]
+    lanes: [ios]
+  07-5.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
+  07-5.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
+  07-6.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
+  07-6.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
+  07-6.3:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
+  07-6.4:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [chrome, ios]
+  07-7.1:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
+  07-7.2:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-auth,
+        content-log,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-route-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-dive,
+        kit-public,
+        server-public,
+        site-dive,
+      ]
+    lanes: [ios]
