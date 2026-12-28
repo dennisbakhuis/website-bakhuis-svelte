@@ -59,21 +59,24 @@ Not in a journey:
 
 On a phone (700 px wide or less, or a touch screen 500 px high or less) both editors fill the screen, over the page, which does not move. From top to bottom:
 
-1. A bar with "Close the drawing" (a cross), whether the work is saved ("New, not saved", "Not saved yet", "Saving...", "Saved"), "Undo", "Redo" and "Save". They stay in view with the keyboard open.
-2. The drawing, with "+", "-" and the ruler for the lengths of the lines in its corner. Once the view is moved a fourth button brings the whole map back. One finger pans; two fingers zoom around the fingers.
+1. A bar with "Close the drawing" (a cross), whether the work is saved ("Not saved yet", "Saving...", "Saved", and on a new map "New, not saved"), "Undo", "Redo" and "Save" ("Saving..." while it saves). They stay in view with the keyboard open, except on a phone on its side with next to no height left.
+2. The drawing, with "+", "-" and the ruler for the lengths of the lines (on a map drawn to scale) in its corner. Once the view is moved a fourth button brings the whole map back. One finger pans; two fingers zoom around the fingers.
 3. One line that says what to do next.
 4. The fields and buttons of what is selected. This strip keeps its height, so the drawing never jumps.
-5. The tools, the active one marked. They make room for the keyboard. With the phone on its side they stand at the right.
+5. The tools, the active one marked. With the phone on its side they stand at the right, and the hint of 3 is in the top bar.
+
+With the keyboard open the zoom buttons, the hint and the tools are hidden. On a phone on its side the drawing and the tools go too: the bar and the fields stay, or with even less height only the field being typed in.
 
 What holds in both:
 
 - The view stands still: what is tapped stays where it was tapped.
 - A tap picks the nearest station within 22 px, also zoomed out.
-- One finger moves only what was selected before, and only with the tool "Select" (in the route editor: a selected note). Any other drag pans, so panning never changes the drawing. What is dragged keeps its place under the finger.
+- When Safari moves the click of a tap to something clickable close by, the tap still counts where the finger was.
+- One finger moves only what was selected before, and only with the tool "Select" (in the route editor: a selected note, with any tool). The one exception is a picture being placed (07-3.1), which a drag moves. Any other drag pans, so panning never changes the drawing. What is dragged keeps its place under the finger.
 - What is selected has a ring around it.
-- Every change is one step for "Undo" and "Redo", up to 100: a point, a move, a typed value, a deleted thing. Typing in one field is one step. What was selected comes back with it.
+- Every change is one step for "Undo" and "Redo", up to 100: a point, a move, a typed value, a deleted thing. Typing in one field is one step. In the map editor what was selected comes back with it.
 - Deleting asks nothing; "Undo" brings it back.
-- Errors appear over the drawing and nothing is lost by them.
+- In the map editor errors appear over the drawing, and nothing is lost by them. The route editor closes and the form shows them (07-7.1).
 
 On a laptop the editors stay in the page, with the panel beside the drawing (07-2.7).
 
@@ -86,7 +89,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   1. Tap "Sites" in the admin bar.
   2. Find the site and tap it. The site opens on the "Details" tab.
   3. Tap the tab "Maps" (it reads "Maps (1)" when the site has one drawn map). The address becomes `/admin/sites/<id>/maps`.
-- **Ends:** the heading "Drawn maps", the buttons "Start from OpenStreetMap", "Blank site map" and "Blank stick map", and one row per drawn map with its kind, title, a summary ("9 stations - 78 m of line - max 11 m - revision 1") and "Edit" and "Delete" (a map from the commons: 07-1.6).
+- **Ends:** the heading "Drawn maps", the buttons "Start from OpenStreetMap", "Blank site map" and "Blank stick map", and one row per drawn map with its kind, title, a summary ("9 stations - 78 m of line - max 11 m - revision 1") and "Edit" ("Close" while it is open) and "Delete" (a map from the commons: 07-1.6).
 - **Errors and empty states:** with no map: "No drawn maps yet. A site map is a lake, quarry or reef with a shoreline, depth contours, dive paths and objects - start it from OpenStreetMap to get the shore for free. A stick map is a cave line survey: stations, distances, bearings. Both can be traced over the locator map or a reference map." With no coordinates on the site: "This site has no coordinates yet: set them under Details to start from OpenStreetMap and place new maps on the globe." and "Start from OpenStreetMap" is disabled.
 - **Phone:** the admin bar is sticky and 163 px high (three rows, see 06-1.2). The tab row scrolls sideways; "Dives" is off screen. A visitor who opens `/dive/sites/<slug>/map` is sent here, through the sign-in page.
 - **Safari:** nothing in the code.
@@ -98,9 +101,9 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the Maps tab of a site that has coordinates.
 - **Steps:**
   1. Tap "Start from OpenStreetMap". The button reads "Fetching from OpenStreetMap..." while the server asks Overpass, up to 15 seconds. The search radius depends on the site type (120 m for a pool, 250 m for a cave, 700 m for a lake, 900 m for the sea).
-  2. The answer opens in the editor as a new site map, north up, not saved: shorelines, areas and objects. On a phone it fills the screen, with "Tap where the entry is."
+  2. The answer opens in the editor as a new site map, north up, not saved: shorelines, areas and objects. On a phone it fills the screen, with "Tap where the entry is." A toast says "<n> OpenStreetMap features within <radius> m. Check the draft, then Save map."
 - **Ends:** a draft in the editor. Nothing is stored on the server until "Save" (07-4.1).
-- **Errors and empty states:** Overpass does not answer: toast "OpenStreetMap starter map: Overpass did not answer within 15 s (...)". A site without coordinates: the button is disabled (07-1.1). Unsaved work on another map: the question of 07-4.2.
+- **Errors and empty states:** Overpass does not answer: toast "OpenStreetMap starter map: Overpass did not answer within 15 s (...)". A site without coordinates: the button is disabled (07-1.1). No answer from the server: "Could not reach the server for a starter map". Unsaved work on another map: the question of 07-4.2.
 - **Phone:** the first point placed is the entry, also when the starter map brought objects. Points can be placed inside areas and on shorelines.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts` (`seedDraft`, `addNode`), `packages/server/divelog_server/api/v1/admin.py` (`admin_seed_map`), `packages/server/divelog_server/services/overpass.py`, `packages/server/divelog_server/tools/sitemap_osm.py`
@@ -123,7 +126,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** the Maps tab.
 - **Steps:** tap "Edit" in the row of the map.
-- **Ends:** the map in the editor with the tool "Select", nothing selected, the status "Saved" and "Save" disabled: opening a map changes nothing in it. On a laptop the save row shows "Revision <n>" and the list of changes.
+- **Ends:** the map in the editor with the tool "Select", nothing selected, the status "Saved" and "Save" disabled: opening a map changes nothing in it. A saved map with nothing on it opens with the tool that places points. On a laptop the save row shows "Revision <n>" and the list of changes.
 - **Errors and empty states:** another map open with unsaved work: the question of 07-4.2.
 - **Phone:** after "Close the drawing" the page shows a preview, "Draw on the map", the note for the change, and "Save map".
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
@@ -151,9 +154,9 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps:**
   1. The row says "from the commons" and has "Edit" but no "Delete".
   2. Tap "Edit". Before anything opens, a dialog says "This map belongs to the commons" and what a copy means, with "Cancel" and "Make my own copy".
-  3. Tap "Make my own copy". The copy opens in the editor and can be changed and saved like any map.
+  3. Tap "Make my own copy". The copy opens in the editor and can be changed and saved like any map. Toast: "This is your own copy now".
 - **Ends:** a personal map with its own id, shown first on the site. The commons map and the routes drawn on it stay as they are.
-- **Errors and empty states:** the server also refuses a save on a commons map, and a copy of a map that is personal already.
+- **Errors and empty states:** "Could not copy the map", or the message of the server. The server also refuses a save on a commons map, and a copy of a map that is personal already.
 - **Phone:** nothing.
 - **Safari:** nothing.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/server/divelog_server/api/v1/admin.py` (`/maps/{id}/copy`), `packages/server/divelog_server/store/store.py`
@@ -167,7 +170,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   2. Tap "Depth (m)" and type. A comma or a point both work. The value counts as it is typed.
   3. With the keyboard open, tap the drawing again: the next station is joined to the last one and its depth has the keyboard at once.
   4. On a site map points stand alone: open water has no line to follow. "Connect stations" under "More" joins two.
-  5. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after the ringed one. To branch, tap another station first." After "Undo" or "Delete" the line goes on from the station before.
+  5. For a side passage tap the station where it leaves, then tap the drawing. The hint says so: "Tap the next point after the ringed one. To branch, tap another station first." (with a named station its name instead of "the ringed one"). After "Undo" or "Delete" the line goes on from the station before.
 - **Ends:** stations where they were tapped, on a stick map with lines between them.
 - **Errors and empty states:** text that is no number is not taken over.
 - **Phone:** an object is never joined to a station.
@@ -183,7 +186,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps:**
   1. Tap a station with the tool "Select": it is marked and its fields appear. Drag it to move it.
   2. Type another depth or name.
-  3. Tap a line between two stations: "Length (m)", "Style" and "Delete". An area or a drawn line: "Depth (m)", "Name", "Delete", and its points as handles to drag.
+  3. Tap a line between two stations: "Length (m)", "Style" and "Delete". An area or a drawn line: "Depth (m)", "Name", "Delete", and its points as handles to drag. An object: "Name" and "Kind".
   4. "Delete" removes what is selected, at once.
 - **Ends:** the map changed, the status "Not saved yet". When every change is undone it reads "Saved" again.
 - **Errors and empty states:** none.
@@ -203,7 +206,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   3. "Undo" takes back the last point.
   4. Tap "Finish". The shape is selected and the tool is "Select" again.
 - **Ends:** the shape on the map, with "Depth (m)" and "Name" in the strip.
-- **Errors and empty states:** "Finish" is disabled under two points (a line) or three (an area). Choosing another tool or "Save" finishes the shape too; with fewer points it is dropped, and "Undo" gives it back.
+- **Errors and empty states:** "Finish" is disabled under two points (a line) or three (an area). Choosing another tool or "Save" finishes the shape too. With fewer points another tool drops it, and "Undo" gives it back; on a phone "Save" stays disabled until there are enough.
 - **Phone:** tapping the first point again closes the shape as well.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte` (`finishDraft`), `packages/kit/src/lib/components/dive/SiteMapView.svelte`
@@ -212,7 +215,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 ### 07-2.4 Place an object and name it
 
 - **Starts:** a map open in the editor.
-- **Steps:** tap the tool "Object"; choose the "Kind of object" in the strip if it is not a bus; tap the drawing; type the "Name". The kind can still be changed there.
+- **Steps:** tap the tool "Object"; choose the "Kind of object" in the strip if it is not a bus; tap the drawing; type the "Name". The kind can still be changed there, under "Kind".
 - **Ends:** the object with its name on the map.
 - **Errors and empty states:** none.
 - **Phone:** the colour of an object is under "More".
@@ -228,7 +231,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps:** tap "Undo" or "Redo" in the top bar. On a laptop also Ctrl/Cmd Z and Ctrl/Cmd Shift Z.
 - **Ends:** the map one step back or forward, up to 100 steps, points of an unfinished shape included.
 - **Errors and empty states:** the buttons are disabled when there is nothing to undo or redo. Opening a map starts a new list of steps.
-- **Phone:** both stay in view with the keyboard open.
+- **Phone:** both stay in view with the keyboard open, except on a phone on its side with next to no height left (see the frame).
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte`, `packages/kit/src/lib/core/ui/steps.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
@@ -249,21 +252,22 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 ### 07-2.7 Other tools of the editor
 
 - **Starts:** a map open in the editor.
-- **Steps:**
+- **Steps on a laptop:**
   1. "Kind" (stick map or site map) and "Title" sit above the drawing.
   2. "Connect": tap two stations to add the line between them, or to remove it. The hint reads "Click the first station." and then "Now click the other end for n3."
-  3. "Move": a tap selects, a tap on bare canvas clears the selection, nothing is added.
-  4. "Snap": the grid step for new and moved points.
-  5. "Hide details" folds the panel away; "Show details" brings it back (not on a laptop, where the panel always shows).
+  3. "Select": a tap selects, a tap on bare canvas clears the selection, nothing is added.
+  4. "Survey" (stick map): from the selected station type distance, bearing and depth, "Add station".
+  5. "Snap": the grid step for new and moved points. "Delete" removes the selection, "Clear" everything.
   6. The panel part "Map": "North (deg)", "Origin lat", "Origin lon" and "Notes".
   7. "JSON" opens a text box with the whole map, "Apply JSON" and "Close".
   8. "?" lists the keyboard shortcuts and holds the switch "Enable single-key shortcuts".
+- **Steps on a phone:** "More" holds "Connect stations", "Survey by numbers" (stick map; "Add" places the station), "Remove everything", "Snap to", "Kind", "Title" and the panel parts, without the origin. There is no JSON box and no shortcut list.
 - **Ends:** as chosen.
 - **Errors and empty states:** "Apply JSON" with broken text shows the parser's message under the box.
-- **Phone:** the key caps "A", "S", "C" and so on are shown on the tool buttons although a phone has no keys; they make the toolbar longer. After a tap on the canvas the line "Shortcuts active - ? lists them" appears under it and pushes the panel down.
+- **Phone:** with "Connect stations" the hint reads "Tap the first of two stations." and then "Tap the other station. A line that is there goes."
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte`, `packages/kit/src/lib/components/ui/Toolbar.svelte`.
-- **Checked:** "Hide details" and the tools in the running site; the JSON box and the shortcut list code only.
+- **Checked:** the tools in the running site; the JSON box and the shortcut list code only.
 
 ### 07-3.1 Trace over a picture
 
@@ -275,7 +279,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   4. Draw (07-2.1).
 - **Steps on a laptop:** upload the picture in the tab "Photos", or use a reference map; choose it under "Trace over", "Underlay"; "Drag to align" and "Scale by two points".
 - **Ends:** stations over the picture. Its place, scale, turn and opacity are saved with the map. The picture itself is never part of the published drawing.
-- **Errors and empty states:** a refused upload shows the message of the server over the drawing.
+- **Errors and empty states:** a refused upload shows the message of the server over the drawing, or "Could not upload the picture".
 - **Phone:** "Move the picture" under "More" starts step 2 again. The opacity is under "More", "Trace over".
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/SiteMapEditor.svelte` (`addPicture`, `placePicture`, `applyMeasure`), `packages/kit/src/lib/core/map/trace.ts`, `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte` (`addPicture`), `packages/kit/src/lib/components/admin/Attachments.svelte`
@@ -285,7 +289,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 ### 07-3.2 Trace over the locator map
 
-- **Starts:** a map with an origin open in the editor, the panel part "Trace over" open.
+- **Starts:** a map with an origin open in the editor, the panel part "Trace over" open (on a phone under "More").
 - **Steps:**
   1. Tap "Trace over the locator map". The button reads "Drawing the locator map..." and then "Re-render the locator map".
   2. The basemap appears under the drawing, north up and to scale. "show" hides it, "Opacity" fades it, "Detail (zoom)" takes 10 to 19.
@@ -300,11 +304,11 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 
 - **Starts:** a map open in the editor with a change, or a new map.
 - **Steps:** tap "Save" in the top bar (on a laptop "Save map" in the save row, with an optional note on the change).
-- **Ends:** the status "Saved"; the map stays open. Stored: a new map (revision 1 with an empty change log; the note is only in the commit message) or a new revision (note "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet".
-- **Errors and empty states:** no connection: "No connection. Your drawing is kept in this browser; try again later." Signed out: "You are signed out. Your drawing is kept in this browser: sign in and open this page again." Else the message of the server. "Save" is disabled while there is nothing to save.
+- **Ends:** the status "Saved"; the map stays open (on a laptop also the toast "Map saved", or "Nothing changed"). Stored: a new map (revision 1 with an empty change log; the note is only in the commit message) or a new revision (note "Updated the drawing"). The server commits each save to git. What is drawn while the save is running stays "Not saved yet". A map closed before the answer came gets the toast "The map you closed was saved".
+- **Errors and empty states:** no connection, or no answer within 30 seconds: "No connection. Your drawing is kept in this browser. Try again later." When a new map was stored although its answer was lost, the next "Save" finds it and stores no second one. A browser that cannot keep the drawing: "This browser cannot keep your drawing: do not close this page." Signed out: "You are signed out. Your drawing is kept in this browser: sign in and open this page again." Else the message of the server. A map closed before the failure: "The map you closed was not saved: <reason>". "Save" is disabled while there is nothing to save.
 - **Phone:** a note is typed on the page behind the drawing.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
-- **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte` (`save`), `packages/server/divelog_server/api/v1/admin.py` (`admin_update_map`)
+- **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte` (`save`), `packages/server/divelog_server/api/v1/admin.py` (`admin_update_map`), `packages/kit/src/lib/core/admin/client.ts` (`SAVE_TIMEOUT_MS`), `packages/kit/src/lib/core/admin/map-draft.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
 
 ### 07-4.2 Unsaved map work
@@ -312,10 +316,10 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** a map open in the editor with unsaved work.
 - **What happens:**
   1. The work is kept in this browser (local storage, per site) a moment after every change, a line or area still being drawn included, and at once when the page goes away: reload, another app, another page, a closed tab.
-  2. On return the Maps tab shows "Your unsaved drawing from <date and time> is back." with "Discard it". When the map was saved elsewhere since, it says that saving this one replaces that.
-  3. Leaving asks nothing, since nothing is lost. Only opening another map, or "Close", asks "Discard the new map?" or "Discard unsaved changes to the open map?".
+  2. On return the Maps tab shows "Your unsaved drawing from <date and time> is back." with "Discard it"; on a phone the drawing is not full screen until "Draw on the map". When the map was saved elsewhere since, the notice adds "The map was saved elsewhere since then; saving this one replaces it."
+  3. Leaving asks nothing, since nothing is lost. What would replace or drop the work asks "Discard the new map?" or "Discard unsaved changes to the open map?" with "Cancel" and "Discard": another map, a blank one or one from OpenStreetMap, "Close" or "Discard" in the map's row, "Discard it". "Close the drawing" asks nothing and keeps the work.
 - **Ends:** the work is back, or knowingly given up. Saving or undoing every change clears the copy.
-- **Errors and empty states:** a browser that blocks storage keeps nothing.
+- **Errors and empty states:** a browser that blocks storage keeps nothing; leaving then asks "Leave without saving?" with "Stay" and "Leave".
 - **Phone:** a sign-in link opens in another tab; the work is there too.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/kit/src/lib/core/admin/map-draft.ts`, `packages/kit/src/lib/routes/admin/AdminSiteEditPage.svelte`
@@ -328,7 +332,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
   1. Swipe down to "On the map". Tap it if it is closed; the form remembers this in the browser.
   2. With one map on the site that map is already chosen. Tap "Draw on the map".
 - **Ends:** the route editor, full screen, the tool "Route" active. A crowded map opens at the end of the route, or else at the entrance, so close that stations are a finger apart.
-- **Errors and empty states:** no map on the site: "No drawn map for <site> yet." with a link to the site's Maps tab. A saved route whose map changed since: a notice with a button to re-pin it.
+- **Errors and empty states:** no map on the site: "No drawn map for <site> yet." with a link to the site's Maps tab. A saved route whose map changed since: a notice with the button "Re-pin route to the current map".
 - **Phone:** the form shows a preview of the map.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte` (`opening`), `packages/kit/src/lib/components/map/EditorFrame.svelte`, `packages/kit/src/lib/components/admin/AnnotationStale.svelte`
@@ -357,7 +361,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Steps on a site map (open water):** tap along the way; the hint counts the points and metres. "Turned here" marks the last point.
 - **Ends:** the route on the map, "Not saved yet".
 - **Errors and empty states:** a station that cannot be reached along the line adds nothing.
-- **Phone:** "Clear" empties the route and the turning point; "Undo" brings them back.
+- **Phone:** with the tool "Route" the strip has "Turned here", "Shorten" and "Clear". "Clear" empties the route and the turning point; "Undo" brings them back.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts` (`extendRoute`, `extendRouteAlong`, `pathBetween`)
 - **Checked:** by the journeys in `e2e/journeys/acts/70-editors.spec.ts`.
@@ -371,8 +375,8 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the route editor.
 - **Steps:**
   1. Tap the tool "Note", then the map. A numbered pin appears and its field has the keyboard.
-  2. Type. Tap the map or press Enter when done: that tap only closes the note, whatever the tool.
-  3. To change a note, tap its pin, with any tool.
+  2. Type. Enter puts the keyboard away. Tap the map when done: that tap only closes the note, whatever the tool.
+  3. To change a note, tap its pin, with any tool. With "Route" or "Turn", a tap closer to a station under the pin takes the station.
 - **Ends:** the pin with its note. On the public dive page the notes are listed under the map.
 - **Errors and empty states:** a note may stay empty. "Delete" removes it at once.
 - **Phone:** drag a selected pin to move it.
@@ -411,9 +415,9 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 ### 07-7.1 Save the route
 
 - **Starts:** the route editor of a dive that exists.
-- **Steps:** tap "Save" in the top bar. It saves the dive, with everything else changed in the form. On a new dive the button reads "Done" and leads back to the form.
+- **Steps:** tap "Save" in the top bar. It saves the dive, with everything else changed in the form. On a new dive the button reads "Done" and leads back to the form. It reads "Saving..." while it saves, and is disabled when a saved dive has no changes.
 - **Ends:** the status "Saved"; the editor stays open. Stored: the route, the turning point, the notes and "What happened" in the dive's file. The public dive page shows the map with the route, a line such as "132 m swum - deepest 31 m", the legend "way in", "way out", "both ways" and the notes.
-- **Errors and empty states:** when the dive cannot be saved the editor closes and the form shows why.
+- **Errors and empty states:** when the dive cannot be saved the editor closes and the form shows why. No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later."
 - **Phone:** "What happened" is under the preview in the form.
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte` (`finish`), `packages/kit/src/lib/routes/pages/DiveDetailPage.svelte`
@@ -424,7 +428,7 @@ On a laptop the editors stay in the page, with the panel beside the drawing (07-
 - **Starts:** the dive form with a changed route, not saved.
 - **What happens:**
   1. The form keeps a copy of itself in this browser (local storage) 0.4 s after each change, and at once when the page goes to the background.
-  2. After a reload, a closed tab or a new sign-in the form opens with the changes back and a notice "Unsaved changes from <date and time> were restored." with "Discard them" and "Keep".
+  2. After a reload, a closed tab or a new sign-in the form opens with the changes back and a notice "Unsaved changes from <date and time> were restored." with "Discard them" and "Keep". When the dive was saved elsewhere since, the notice adds "The dive was saved elsewhere since then; saving these replaces that."
   3. A link to another page asks "Leave without saving?" with "Stay" and "Leave". "Leave" throws the copy away.
 - **Ends:** the route is back, or knowingly given up.
 - **Errors and empty states:** none.

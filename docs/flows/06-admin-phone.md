@@ -11,19 +11,19 @@ Notes for the reader:
 
 ## Can it be done on the phone?
 
-| Task                          | Done at phone size | What gets in the way                                                                                                    |
-| ----------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Sign in                       | yes                | The link is valid 2 minutes and the mail app has to be opened in between (06-1.1)                                       |
-| Find a dive, a site, a person | yes                | Long lists; small name links in Sites, People and Regions (06-2.1)                                                      |
-| Log a dive by hand            | yes                | The bars take a third of the screen; many fields (06-3.1)                                                               |
-| Edit a dive, publish a draft  | yes                | Nothing new                                                                                                             |
-| Add photos                    | yes                | The photo library may not be offered on a saved dive (06-4.1)                                                           |
-| Import from the dive computer | yes                | Finding the export in the Files picker (06-5.1)                                                                         |
-| New site at the current spot  | partly             | "Use my location" is refused by the site's own header in Chrome, not in Safari; a tap on the map moves the pin (06-6.1) |
-| Edit a site                   | yes                | No backup of the form (06-6.2)                                                                                          |
-| People, gear, regions, trips  | yes                | Regions with a country cannot be saved, as on a laptop                                                                  |
-| Push, pull, repository state  | yes                | Hidden under "Menu"                                                                                                     |
-| Propose to the commons        | no                 | Command line only                                                                                                       |
+| Task                          | Done at phone size | What gets in the way                                                              |
+| ----------------------------- | ------------------ | --------------------------------------------------------------------------------- |
+| Sign in                       | yes                | The link is valid 2 minutes and the mail app has to be opened in between (06-1.1) |
+| Find a dive, a site, a person | yes                | Long lists; small name links in Sites, People and Regions (06-2.1)                |
+| Log a dive by hand            | yes                | The bars take a third of the screen; many fields (06-3.1)                         |
+| Edit a dive, publish a draft  | yes                | Nothing new                                                                       |
+| Add photos                    | yes                | Nothing new                                                                       |
+| Import from the dive computer | yes                | Finding the export in the Files picker (06-5.1)                                   |
+| New site at the current spot  | yes                | A tap on the map moves the pin (06-6.1)                                           |
+| Edit a site                   | yes                | No backup of the form (06-6.2)                                                    |
+| People, gear, regions, trips  | yes                | Nothing new                                                                       |
+| Push, pull, repository state  | yes                | Hidden under "Menu"                                                               |
+| Propose to the commons        | no                 | Command line only                                                                 |
 
 ## Journeys
 
@@ -59,7 +59,7 @@ Not in a journey: none.
 - **Steps:**
   1. The bar wraps to three rows: "dive log admin", "+ New dive" and "Menu"; then "Dives", "Sites", "People", "Trips", "Gear"; then "Import". It is 163 px high and stays at the top while scrolling.
   2. "Menu" opens a panel with the repository state, "pull commons", "push" and "pull" when they apply, "view site" and "Sign out". A dot on "Menu" marks a repository state that needs attention.
-  3. The owner bar on public pages ("Edit", "Mark route", "+ New dive", "Edit site", "Maps", "+ Log a dive here") has buttons 44 px high and is the quickest way from a public page into the admin.
+  3. The owner bar on public pages ("Edit", "Mark route", "Write diary" or "Edit diary", "+ New dive", "Edit site", "Maps", "+ Log a dive here") has buttons 44 px high and is the quickest way from a public page into the admin.
 - **Ends:** as 05-1.3.
 - **Errors and empty states:** as 05-1.3.
 - **Phone:** all of the above.
@@ -91,7 +91,7 @@ Not in a journey: none.
   3. The Save bar stays at the bottom. With "Save", "Save & new", the state and "View" and "Delete" it wraps to two or three rows (114 px on a draft, about 170 px on a saved dive with buddies). Between the admin bar and the Save bar 575 of the 852 px are left for the form on a draft, before the keyboard opens.
   4. "Site" and "Buddies" open their list under the field; "+ New site" opens a full-screen dialog that scrolls (06-6.1).
   5. Sections that are opened or closed stay that way on the next visit.
-  6. "Take a photo" opens the camera; "Choose files" the library (06-4.1).
+  6. With the kind "photo", "Take a photo" opens the camera and "Choose files" the library (06-4.1).
 - **Ends:** as 05-3.1.
 - **Errors and empty states:** as 05-3.1. The first field with an error is scrolled to the middle and focused, which also opens the keyboard.
 - **Phone:** all of the above.
@@ -117,7 +117,7 @@ Not in a journey: none.
 
 - **Starts:** "Photos & files" in a dive form (05-3.1 step 8, 05-3.5) or the "Photos" tab of a site (05-5.4).
 - **Steps:**
-  1. On a new dive there are two buttons: "Choose files" (several images) and "Take a photo" (the back camera, one picture). The files wait in a list and upload after the first save.
+  1. On a new dive with the kind "photo" there are two buttons: "Choose files" (several images) and "Take a photo" (the back camera, one picture). The files wait in a list and upload after the first save.
   2. On a saved dive and on a site there are the same two buttons, and each file uploads at once.
   3. Caption, kind, "public", the cover and the order are changed in the row; each change saves by itself.
 - **Ends:** as 05-3.5.
@@ -178,11 +178,11 @@ Not in a journey: none.
 - **Starts:** an open dive form with changes (05-3.3).
 - **Steps:**
   1. Typing goes on as before; the form does not need the server until a save. The lists of sites, people and trips were loaded with the page. The hints that come from the server (previous dive, last dive at the site) stop updating without a message.
-  2. "Save" answers "Save failed" next to the button. The form, the state "(dot) Unsaved changes" and the backup stay.
+  2. "Save" answers "No connection. Your changes are kept in this browser; try again later." next to the button, at once or after 30 seconds without an answer. The form, the state "(dot) Unsaved changes" and the backup stay.
   3. A link inside the admin still asks "Leave without saving?"; choosing "Leave" then fails to load the next page and the backup is gone.
   4. When the connection is back, "Save" works. Nothing is sent by itself.
 - **Ends:** the dive saved by a second tap on "Save".
-- **Errors and empty states:** "Save failed"; for a new person "Could not add the person"; for a new trip "Could not create the trip"; for photos "<file name>: upload failed". A save whose answer got lost may have arrived: a second "Save" of a new dive then answers "Dive #<n> already exists" (open question 3).
+- **Errors and empty states:** as step 2; for a new person "Could not add the person"; for a new trip "Could not create the trip"; for photos "<file name>: upload failed". A save whose answer got lost may have arrived: a second "Save" of a new dive then answers "Dive #<n> already exists. Your earlier save probably did arrive: look in the log before you change the number." (open question 3).
 - **Phone:** this is the common case on a trip.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/core/admin/client.ts`
@@ -193,7 +193,7 @@ Not in a journey: none.
 - **Starts:** an open form with changes; Safari reloads the tab (pull to refresh, memory pressure, the reload button).
 - **Steps:**
   1. Dive form: the backup in this browser's local storage is read back and the notice "Unsaved changes from <time> were restored." appears with "Discard them" and "Keep". The form is still unsaved.
-  2. Without a connection the reload shows the browser's own error page. The backup is still there: loading the same address in the same tab later restores the form.
+  2. Without a connection the reload shows the browser's own error page. The backup is still there: loading the same address later in this browser restores the form.
   3. Lost on a reload: the queue of photos of a new dive, an import preview, a site form, a new-site form, a person, trip, region or gear form, a commons search.
 - **Ends:** the dive form as it was, minus the photo queue.
 - **Errors and empty states:** none; closing the tab, or opening the dive in another tab, brings the backup back too.
@@ -235,9 +235,9 @@ Not in a journey: none.
 
 1. With the keyboard open about 390 of the 695 px that Safari gives the page are left. The admin bar scrolls out of view, the Save bar stays behind the keyboard (seen in the simulator). Expected: the Save bar is one row that rides on the keyboard.
 2. A tap on the location map always places or moves the pin, also at world zoom and also on the Location tab of an existing site. A stray tap while scrolling moves a site's pin, and only not saving undoes it. Expected: a first tap that asks, or an undo.
-3. When the answer to "Save" is lost on a bad connection the dive may be stored anyway; the form then shows "Save failed" and a second save of a new dive gives "Dive #<n> already exists". Not seen, follows from the code. Expected: the form finds out that the dive exists and carries on.
+3. When the answer to "Save" is lost on a bad connection the dive may be stored anyway; the form then says there is no connection, and a second save of a new dive says it already exists and to look in the log. Not seen, follows from the code. Expected: the form finds out that the dive exists and carries on.
 4. After the session ends there is no way back to the form: "Not signed in" has no link, the sign-in lands on `/admin` in another tab (05, open questions). The backup is there too. Expected: a "Sign in again" link.
-5. Only the dive form has a backup. A site form, a new site, an import preview with its choices and the photo queue are lost on a reload. On a phone a reload is not a choice. Which of these need one?
+5. Only the dive form and a map drawing are kept. A site form, a new site, an import preview with its choices and the photo queue are lost on a reload. On a phone a reload is not a choice. Which of these need one?
 6. In the Sites, People and Regions lists the only link into a record is the name, 19 px high. The dives list opens on a tap anywhere on the card. Expected: the same for the other lists.
 7. The dives and sites lists are very long on a phone (27 500 px for the sites). Is the search box enough, or does the phone need shorter pages?
 8. The sign-in link is valid for 2 minutes. On a poor connection, with a switch to the mail app, is that long enough?

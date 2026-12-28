@@ -33,7 +33,7 @@ Not in a journey:
   7. The last band is light again: "0 m - surfaced" and a line like "142 days surface interval since the last dive, 8 Aug 2026 - Slijk-Ewijk." The date links to that dive.
 - **Ends:** the visitor has read who Dennis is and what he built, and is one click from the log, the writing, the contact page or LinkedIn. Nothing is stored except `intro-played` in the tab's session storage.
 - **Errors and empty states:**
-  - If the log's server does not answer, the page still renders. The gauge scale falls back to 40 m, "Deepest sounding" shows "40.0 m" and the surface-interval line is left out. Code only.
+  - If the log's server does not answer, the page still renders. The gauge scale falls back to 40 m, "Deepest sounding" shows "40.0 m", the "Diving" tile says "The dive log is taking a surface interval - try again in a moment." and the surface-interval line is left out. Code only.
   - If the newest dive in the list is not the one the summary names, the last-dive text is shown without a link. Code only.
 - **Phone:** the header keeps all three links in one row, there is no menu button. The gauge is a thin rail on the right with the reading turned sideways; the phase word is hidden. Some of the hero's depth numbers are hidden. The tiles and cards are one column. No sideways scroll.
 - **Safari:** the page changes `theme-color` while scrolling so Safari's bars follow the band; from the code.

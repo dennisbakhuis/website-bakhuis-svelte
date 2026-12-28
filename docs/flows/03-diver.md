@@ -32,7 +32,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   6. "Dive words": the word list.
 - **Ends:** the reader has the size of the log and a way in.
 - **Errors and empty states:** when the tile index (`/media/tiles/index.json`) cannot be loaded, or the browser has no WebGL, a flat world map with dots is shown instead. A tile archive that fails after that leaves a globe without land.
-- **Phone:** the globe says "Use two fingers to move the map" and "two fingers to turn and zoom - tap a dot for its dives", so one finger scrolls the page. Tapping a dot pins the log to that site (`?site=<slug>`).
+- **Phone:** the globe says "Use two fingers to move the map" and "two fingers to turn and zoom - tap a dot for its dives", so one finger scrolls the page. Tapping a dot opens a card of that site with its dives, "Pin the log to this site" (`?site=<slug>`; "All <n> in the log" for a long list, "Unpin the log" when pinned) and "Site page ->".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/pages/LogPage.svelte`, `packages/kit/src/lib/components/dive/StatsBand.svelte`, `Charts.svelte`, `DiveGlobe.svelte`, `WorldMap.svelte`, `DiveTimeline.svelte`, `Glossary.svelte`, `packages/kit/src/lib/routes/public.ts` (`logRoute`).
 - **Checked:** in the running site (the text and the controls; the globe itself was not operated).
@@ -44,8 +44,9 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   1. Type in "Search dives" (placeholder "Search anything: site, buddy, notes, cave line, gas...").
   2. Choose from "Country", "Region", "Site type", "Water", "Year", "Buddy", "Gas", "Setup", "Depth" and "Bottom time".
   3. Tap the tag buttons: "cave", "boat", "training", "wreck", "scooter", "deco", "night", "stage", "drift", "mine", "cavern", "with photos", "with profile".
-  4. Each choice goes into the address (`q`, `country`, `region`, `site`, `type`, `water`, `year`, `with`, `gas`, `setup`, `min`, `max`, `tmin`, `tmax`, `tag`, `photos`, `profile`, `from`, `to`), so a filtered log can be shared. `/dive?tag=cave&year=2025` opens filtered.
-  5. "Clear all" removes every filter.
+  4. Each choice goes into the address (`q`, `country`, `region`, `site`, `type`, `water`, `year`, `with`, `gas`, `setup`, `min`, `max`, `tmin`, `tmax`, `tag`, `photos`, `profile`, `from`, `to`, `section`), so a filtered log can be shared. `/dive?tag=cave&year=2025` opens filtered.
+  5. A pinned site, line or period shows as an extra button ("site: <name>", "line: <name>") that removes it. A search also shows the sites and buddies it matched, with counts, as links above the list.
+  6. "Clear all" removes every filter.
 - **Ends:** the heading of the list changes from "All 674 dives" to "3 of 674 dives"; the charts and the globe follow.
 - **Errors and empty states:** "No dives match - loosen a filter or two."
 - **Phone:** the filters are one column of selects; nothing else.
@@ -59,7 +60,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 - **Steps:**
   1. The dives are grouped by month ("August 2026 - 1 dive"). Each row has the number, the site, the place and "with <names>", the tags, and "date", "depth", "time" and "water".
   2. "Sort" by "Date", "Depth", "Duration" or "Number"; the button next to it turns the order ("Sort descending").
-  3. "Jump to year" scrolls to that year, loading as many rows as that needs; the filter and the address stay as they are.
+  3. "Jump to year" (when sorted by date) scrolls to that year, loading as many rows as that needs; the filter and the address stay as they are.
   4. The first 60 dives are shown. "Show more (614 left)" adds a batch; "Show all" shows the rest.
   5. Tap a row to open the dive (03-4.1).
 - **Ends:** a dive page.
@@ -73,11 +74,11 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 
 - **Starts:** `/dive/sites` ("Sites" in the bar).
 - **Steps:**
-  1. The heading "210 places in 11 countries" and a lede with the link "go by trip".
+  1. The heading "210 places in 11 countries" and a lede that ends "Or go by trip." with a link on "trip".
   2. Type in "Find a site..." (a search field). The address gets `?q=`. "ressel" leaves 2 sites.
   3. Or choose "Country" ("All countries", then each country) or "Site type" ("All types", "cave", "cavern", "lake", "mine", "pool", "quarry lake", "sea", "wreck" and more). The address gets `?country=FR`.
   4. A row of country buttons with their number of sites jumps to that country.
-  5. The sites are grouped by country ("Netherlands 262 dives") and region ("Dutch inland lakes"). Each card has the name, the type, the area, the depth, the number of dives, "last 2025", the mark "drawn map" and a small outline of the map.
+  5. The sites are grouped by country ("Netherlands 262 dives") and region ("Dutch inland lakes"). Each card has the name, the type, the area, the depth, the number of dives, "last 2025", the mark "drawn map" and a small outline of the map. When the list holds sites that were never dived, those are marked and a tick box "Only my dives" appears (code only).
   6. Tap a card.
 - **Ends:** the site page (03-3.1).
 - **Errors and empty states:** a search without a match shows no sites and no message (see the open questions).
@@ -94,7 +95,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   2. Numbers: "Dives", "Sites dived", "Time underwater", "Deepest", "First - last", "Most dived" with a link to that site.
   3. A map of the region with a dot per site and a legend by site type.
   4. The story of the region.
-  5. "Sites": the sites of the region as links.
+  5. "Sites": the sites of the region as links, and "All dives here ->", which opens the log filtered on the region.
 - **Ends:** a site page.
 - **Errors and empty states:** an unknown region gives the not-found page (03-7.1). A region whose map cannot be made shows no map (code only).
 - **Phone:** nothing.
@@ -107,7 +108,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 - **Starts:** `/dive/sites/<slug>`. Example: `mex-mayan-blue`.
 - **Steps:**
   1. "<- Dive sites", the flag and name, "Dive site - cave - <region>" (the region is a link), the place and "part of <system>", and a summary.
-  2. Facts: "Dives here", "Deepest", "Water" ("fresh - halocline at 18 m"; the word "halocline" is a button that explains it), "First - last", "Position" (latitude and longitude), "Getting in" (the way in, with its own position), "Entry" (a price, on `mex-xulo`), "Also known as", and "Lines & sections".
+  2. Facts: "Dives here", "Deepest", "Water" ("fresh - halocline at 18 m"; the word "halocline" is a button that explains it), "First - last", "Position" (latitude and longitude), "Getting in" (the way in, with its own position), "Entry" (a price, on `mex-xulo`), "Also known as", and "Lines & sections" (each opens the log filtered on that site and line). The position links to OpenStreetMap.
   3. A locator map of the place ("Use two fingers to move the map").
   4. The drawn maps (03-3.2).
   5. The story, in sections with their own headings.
@@ -115,7 +116,8 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   7. "Dived here with": first names, each a link to that person.
   8. "Nearby sites": other sites with their distance, dives and type.
   9. "21 dives at <site>": "Dives per year" (a button per year: "2025: 7 dives, show only these"), "Water temperature by month", and the dives as in 03-1.3.
-  10. "Sources and history": the sources as links, "Revision 2 - changed 18 Oct 2026", "History" (opens the list of revisions with date, note and author) and the licence line "Site data (c) divelog-sites contributors (ODbL), descriptions and maps CC BY-SA 4.0 - <version>".
+  10. "Uploaded maps" and a table "What it cost" (when, price, note) when the site has them.
+  11. "Sources and history": the sources as links, "Revision 2 - changed 18 Oct 2026", "History" (opens the list of revisions with date, note and author) and, on a site taken from the commons, the licence line "Site data (c) divelog-sites contributors (ODbL), descriptions and maps CC BY-SA 4.0 - <version>".
 - **Ends:** the reader knows the site; a tap on a dive opens it.
 - **Errors and empty states:** an unknown slug gives the not-found page. Parts without data are left out.
 - **Phone:** nothing.
@@ -131,7 +133,8 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   2. The map shows stations, lines, depths ("18.3 m" behind a down arrow), names, a north arrow and a scale bar ("50 m"), or "not to scale" (`mex-xulo`).
   3. A legend names what is on this map: "Entrance", "T", "Jump", "Restriction", "End of line", "Shoreline", "Depth", "Along the line" and so on.
   4. Under it a summary ("Stick map - 238 stations - 4676 m of line - max 27.4 m") and the notes of the map.
-  5. Buttons on the map: "Zoom in", "Zoom out", "Line lengths", and "Full screen" (03-3.3). On a laptop also "Rotate left" and "Rotate right".
+  5. When logged dives have a route on the map, buttons above it: "All dived lines" (the start), one per dive ("<date> - #654", which also gives "Open dive #654") and "Map only".
+  6. Buttons on the map: "Zoom in", "Zoom out", "Line lengths" (maps to scale), "Full screen" (03-3.3) and, once the view was moved, "Reset view". On a laptop also "Rotate left" and "Rotate right".
 - **Ends:** the reader has read the map.
 - **Errors and empty states:** a site without a drawn map has no such part (`nld-vinkeveen`).
 - **Phone:** one finger scrolls the page until the map has been tapped once; after that one finger pans the map and two fingers zoom. Depths under the names appear only after zooming in. The rotate buttons are hidden on a touch screen.
@@ -157,7 +160,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 
 - **Starts:** `/dive/sites/nld-clipper-anna` and `/dive/sites/nld-vinkeveen`.
 - **Steps:**
-  1. On `nld-clipper-anna` the fact "Position" reads "region only". There is no locator map, no "Getting in", no "Nearby sites" and no drawn map. The story says why.
+  1. On `nld-clipper-anna` the fact "Position" reads "region only". There is no locator map (a plain world map without a dot stands in its place), no "Getting in", no "Nearby sites" and no drawn map. The story says why.
   2. On `nld-vinkeveen` the position is shown and there is no drawn map.
 - **Ends:** the page without those parts. The public data of the hidden site carries no latitude or longitude.
 - **Errors and empty states:** these are the empty states.
@@ -171,17 +174,17 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 - **Starts:** `/dive/<number>`. Example: 640.
 - **Steps:**
   1. "<- Dive log", and the previous and next dive with their number and site.
-  2. The site as the title, "Dive #640 - Monday, 22 September 2025 - 13:30-14:15", the place, the region (a link) and the tags.
-  3. Lines that place the dive: "Day 6 of 14 - Mexico Feb-Mar 2025 ->" (a link to the trip, dive 616), "2nd dive of the day (also #615 ...)", "deeper than 72 % of all dives", "first dive in the log" (dive 1).
-  4. Numbers: "Max depth", "Avg depth", "Bottom time", "Water", and on older dives "Surface", "Air", "Visibility".
-  5. "Kit and gas": "Gas", "Pressure", "Mode", "Safety stop", "Setup", "Weights", "Suit". Words such as "Nitrox", "Open circuit" and "GF" are buttons that explain themselves ("GF: gradient factors, how conservative the deco is").
+  2. The site (or the dive's own title) as the title, "Dive #640 - Monday, 22 September 2025 - 13:30-14:15", the place, the region (a link) and the tags (each opens the log filtered on it). Under the tags a short line per tag that needs one, and "More dive words". On older dives "As ticked in the paper log" stands next to the tags.
+  3. Lines that place the dive: "Day 6 of 14 - Mexico Feb-Mar 2025 ->" (a link to the trip, dive 616), "2nd dive of the day (also #615 ...)" (or "First of 2 dives that day"), "deeper than 72 % of all dives", "first dive in the log" (dive 1).
+  4. Numbers, as far as the dive has them: a small "Profile" curve, "Max depth", "Avg depth", "Bottom time", "Water", "SAC", "Surface", "Air", "Thermocline", "Visibility".
+  5. "Kit and gas": a fact per tank ("Back gas", "Stage", "Deco gas", with cylinder, gas and pressures), or "Gas", "Cylinder" and "Pressure" when no tanks are stored; then "Mode", "Weights", "Suit", "Surface interval", "Safety stop", "Setup" (a link to the gear) and others. Words such as "Nitrox", "Open circuit" and "GF" are buttons that explain themselves ("GF: gradient factors, how conservative the deco is").
   6. A card of the site: type, system, "site max 31.3 m", the summary, "Dive 7 of 7 here - first 2018 - last Sept 2025" and the region.
-  7. "Dived with": a card per buddy with the first name, "380 dives together" and "since ... - last ...".
+  7. "Dived with": a card per buddy with the first name, "380 dives together" (the log filtered on that buddy) and "since ... - last ...". Under the cards "Buddy notes" when the dive has public ones (the buddy persona).
   8. "On the map": the drawn map of the site with the route in "way in", "way out" and "both ways", a line such as "1320 m swum - deepest 27 m at Deep Salt Passage", numbered pins and their notes under the map. Without a route: "No route marked". The only dive with a stored route is 654 (`mex-tortuga`). The map has the buttons of 03-3.2.
-  9. "Profile": the algorithm and computer ("ZHL-16C - GF 50/85 - Perdix #639"), the depth curve with the water temperature, "Avg depth", "Deepest at", "Descent", "Ascent", "Samples" ("274, every 10 s"), a legend and "hover or touch the chart for the computer's readout". The source line reads "From dive computer (record #639); never logged on paper".
-  10. A dive without a profile (dive 1) has no "Profile" part. It can have "Story" and "As written (NL)" as tabs, and "As ticked in the paper log".
-  11. "Photos" and scans when the dive has public ones.
-  12. "All dives at <site> ->".
+  9. "Profile": the algorithm and computer ("ZHL-16C - GF 50/85 - Perdix #639"), the depth curve with the water temperature, "Avg depth", "Deepest at", "Descent", "Ascent", "Samples" ("274, every 10 s"), a legend and "hover or touch the chart for the computer's readout". Under it the source line, "From dive computer (record #639); never logged on paper"; on a dive without a profile that line stands higher up, above the map.
+  10. A dive without a profile (dive 1) has no "Profile" part.
+  11. Tabs "Story", "As written (NL)" and "Logbook page" (the scans), each when the dive has it; then "Photos" and "Maps" when the dive has public ones.
+  12. "All dives at <site> ->", and "<- Dive log" with the previous and next dive once more.
 - **Ends:** the reader has the dive; links lead to the site, the trip, the region, a buddy and the neighbouring dives.
 - **Errors and empty states:** an unknown number, 0 or a word gives the not-found page. A draft is not found for a visitor (code only).
 - **Phone:** the profile lets one finger scroll the page up and down; touching it shows the readout.
@@ -210,7 +213,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   2. The trips by year. Each card: the dates ("12-15 Sep 2022"), "4 days", the name, the country, "6 dives", "3 sites", "max 30.3 m".
   3. Tap a card.
 - **Ends:** the trip page.
-- **Errors and empty states:** no trips: the page has only its heading (code only). The server makes trips only from dives outside the home countries of its configuration.
+- **Errors and empty states:** no trips: "No trips yet." (code only). The server makes trips only from dives outside the home countries of its configuration.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/pages/TripsPage.svelte`, `packages/kit/src/lib/routes/public.ts` (`tripsRoute`).
@@ -223,7 +226,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   1. "<- Dive trips", the name, "France - 12-15 Sep 2022 - 4 days - <region>" (the region is a link).
   2. Numbers: "Dives", "Diving days", "Sites", "Time underwater", "Deepest".
   3. A map of the sites of the trip with "Whole trip", a button per country, "Labels" and "Sites in view".
-  4. "With": the buddies with their number of dives, each a link.
+  4. The story of the trip, when it has one, and "With": the buddies with their number of dives, each a link.
   5. "Day by day": a heading per diving day ("Day 1 - Mon 12 Sept 2022 - 2 dives") and its dives as in 03-1.3. Days without a dive are left out: this trip shows days 1, 2 and 4.
   6. Tap a dive or a site.
 - **Ends:** a dive or site page.
@@ -267,10 +270,10 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 - **Starts:** `/dive/gear` ("Gear" in the bar, "Dive gear" in the footer).
 - **Steps:**
   1. "<- Dive log", the heading "What I dive with" and "Setups are the combinations I actually dive; items are the pieces. Each shows how many logged dives it has been on."
-  2. A card per setup ("Backmount, drysuit", "118 dives ->", a line of text and its pieces). "118 dives ->" opens the log filtered on that setup.
-  3. "Items": every piece by kind, with its number of dives and a note.
+  2. A card per setup ("Backmount, drysuit", "118 dives ->", a line of text and its pieces). "118 dives ->" opens the log filtered on that setup; a setup without dives says "not in the log yet".
+  3. "Items": every piece by kind, with its number of dives and a note. Retired pieces are listed under "Past gear".
 - **Ends:** the log with `?setup=`.
-- **Errors and empty states:** none seen.
+- **Errors and empty states:** no gear: "No gear catalogued yet." (code only).
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/pages/GearPage.svelte`, `packages/kit/src/lib/routes/public.ts` (`gearRoute`).
