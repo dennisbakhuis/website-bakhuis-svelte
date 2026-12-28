@@ -361,8 +361,15 @@ test(
     expect(map.edges).toHaveLength(8);
     expect(map.edges.at(-1)).toMatchObject({ from: map.nodes[3]!.id, to: map.nodes[8]!.id });
     // Drawn where it was tapped: the view stands still while stations are laid.
-    const [first, last] = [map.nodes[0]!, map.nodes[7]!];
-    expect((last.x - first.x) / (last.y - first.y)).toBeCloseTo((360 - 40) / (90 - 60), 0);
+    const metres = (map.nodes[7]!.x - map.nodes[0]!.x) / (360 - 40);
+    for (const [index, [x, y]] of LINE.entries()) {
+      const off = [
+        map.nodes[index]!.x - map.nodes[0]!.x - (x - 40) * metres,
+        map.nodes[index]!.y - map.nodes[0]!.y - (y - 60) * metres,
+      ];
+      // Points snap to whole metres.
+      expect(Math.max(...off.map(Math.abs)), `station ${index + 1}`).toBeLessThan(1.6);
+    }
   },
 );
 
