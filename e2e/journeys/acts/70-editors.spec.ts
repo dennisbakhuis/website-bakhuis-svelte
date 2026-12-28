@@ -615,6 +615,33 @@ test(
 );
 
 test(
+  'find a point on the largest map with the phone on its side',
+  { tag: ['@07-2.6', '@skip:chrome', '@skip:safari'] },
+  async ({ device, journey }) => {
+    test.setTimeout(180_000);
+    const { page, hand } = device;
+    await openMaps(device, 'mex-fenomeno');
+    await device.rotate('landscape');
+    try {
+      const editor = frameOf(page, 'Map editor');
+      const edit = page.getByRole('button', { name: /^Edit / }).first();
+      await reach(device, edit);
+      await hand.tap(edit);
+      await hand.type(editor.frame.getByLabel('Find a station'), 'breakdown');
+      const best = editor.frame.locator('.find li button').first();
+      await expect(best).toContainText('Breakdown Room');
+      await journey.look('the best match beside the field', { axe: false });
+      await hand.tap(best);
+      await expect(editor.name).toHaveValue('Breakdown Room');
+      await expect(editor.art).toBeVisible();
+      await expect(editor.status).toHaveText('Saved');
+    } finally {
+      await device.rotate('portrait');
+    }
+  },
+);
+
+test(
   'M7 keep house: first, order, delete, a commons map, and work that was not saved',
   { tag: ['@07-1.5', '@07-1.6', '@07-4.2', '@skip:chrome', '@skip:safari'] },
   async ({ device, journey }) => {
