@@ -153,9 +153,15 @@ function frameOf(page: Page, label: 'Map editor' | 'Route on the map') {
 }
 type Frame = ReturnType<typeof frameOf>;
 
-/** Points 3 and 6 of EDITORS.md: big enough, on the screen, and the page behind stands still. */
-async function comfortable(editor: Frame): Promise<void> {
-  const wrong = await editor.frame.evaluate((dialog: Element) => {
+/**
+ * Points 3 and 6 of EDITORS.md: big enough, on the screen, and the page behind stands still.
+ *
+ * `typingOnItsSide`: the phone lies on its side with the keyboard open. Safari then leaves 41 px,
+ * and Dennis accepted that height (28 December 2026) for the note being typed, for nothing else.
+ * It holds only when the screen has no 44 px left, and the field must then fill all there is.
+ */
+async function comfortable(editor: Frame, { typingOnItsSide = false } = {}): Promise<void> {
+  const wrong = await editor.frame.evaluate((dialog: Element, typingOnItsSide: boolean) => {
     const view = window.visualViewport!;
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0';
@@ -176,7 +182,13 @@ async function comfortable(editor: Frame): Promise<void> {
       if (!box.width) continue;
       const name =
         control.getAttribute('aria-label') ?? control.textContent?.trim() ?? control.tagName;
-      if (box.width < 43.5 || box.height < 43.5)
+      const noRoom =
+        typingOnItsSide &&
+        control === document.activeElement &&
+        control.matches('.note > input') &&
+        view.height < 43.5;
+      const least = noRoom ? Math.max(40.5, view.height - 1) : 43.5;
+      if (box.width < 43.5 || box.height < least)
         found.push(`${name} is ${Math.round(box.width)} x ${Math.round(box.height)}`);
       if (scrolls) continue;
       if (
@@ -188,7 +200,7 @@ async function comfortable(editor: Frame): Promise<void> {
         found.push(`${name} is off the screen`);
     }
     return found;
-  });
+  }, typingOnItsSide);
   expect(wrong).toEqual([]);
 }
 
@@ -959,7 +971,7 @@ async function drawARoute(
         await hand.tap(editor.at(120, 60));
         await hand.typeOn(NOTE);
         await journey.look(`writing a note, ${way}`, { axe: false });
-        await comfortable(editor);
+        await comfortable(editor, { typingOnItsSide: way === 'landscape' });
         if (way === 'landscape') await hand.done();
       });
       await journey.step('save', async () => {
