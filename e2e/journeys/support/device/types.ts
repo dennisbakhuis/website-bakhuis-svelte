@@ -25,6 +25,8 @@ export interface Hand {
   type(field: Locator, text: string): Promise<void>;
   /** Type in the field that already has the keyboard: one action. */
   typeOn(text: string): Promise<void>;
+  /** Put the keyboard away with its own button: one action. */
+  done(): Promise<void>;
   /** Pick from a select: two actions. */
   pick(select: Locator, value: string | { label: string } | { index: number }): Promise<void>;
 }

@@ -399,6 +399,7 @@ export async function openSafari(): Promise<Device> {
       await field.fill(text);
     },
     typeOn: unsupported,
+    done: unsupported,
     async pick(select, value) {
       countAction(2);
       await select.selectOption(value);

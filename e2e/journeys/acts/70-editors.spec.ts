@@ -415,6 +415,8 @@ for (const way of ['portrait', 'landscape'] as const)
             await comfortable(editor);
           });
           await journey.step('delete a line, then undo two steps', async () => {
+            // On its side the keyboard leaves no room for the map: a person puts it away.
+            if (way === 'landscape') await hand.done();
             await hand.tap(editor.frame.locator('.edge[data-id="n6|n7"]'));
             await hand.tap(editor.button('Delete line'));
             await expect(editor.frame.locator('.edge[data-id="n6|n7"]')).toHaveCount(0);
@@ -640,6 +642,7 @@ for (const way of ['portrait', 'landscape'] as const)
             await hand.typeOn(NOTE);
             await journey.look(`writing a note, ${way}`, { axe: false });
             await comfortable(editor);
+            if (way === 'landscape') await hand.done();
           });
           await journey.step('save', async () => {
             await hand.tap(editor.button('Save'));

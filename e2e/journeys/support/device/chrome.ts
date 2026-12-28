@@ -79,6 +79,8 @@ function mouseHand(page: Page): Hand {
       countAction();
       await page.keyboard.type(text);
     },
+    /** A laptop has no keyboard on its screen. */
+    async done() {},
     async pick(select, value) {
       countAction(2);
       await select.selectOption(value);

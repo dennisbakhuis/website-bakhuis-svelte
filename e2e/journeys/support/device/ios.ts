@@ -101,7 +101,8 @@ class Finger implements Hand {
     // On its side Safari has its bar at the top and shrinks it when the page scrolls, so where
     // the page begins is asked again for every touch.
     const sideways = await this.page.evaluate<boolean>('innerWidth > innerHeight');
-    if (!this.origin || sideways) {
+    // Not while the keyboard is open: the middle of what is left may be Safari's own bar.
+    if (!this.origin || (sideways && size.y > 150)) {
       const probe = {
         x: Math.round(size.x / 2) + (sideways ? 59 : 0),
         y: Math.round(size.y / 2) + 40,
@@ -242,6 +243,18 @@ class Finger implements Hand {
       return true;
     })()`);
     if (!typed) throw new Error('no field has the keyboard');
+  }
+
+  /** Only on its side: the check mark in the bar above the keyboard, which idb does not list. */
+  async done(): Promise<void> {
+    const at = await this.page.evaluate<Point>('({ x: innerWidth, y: visualViewport.height })');
+    if (!this.origin || at.x < 600) throw new Error('only known for a phone on its side');
+    countAction();
+    this.screen.tapPoint(this.origin.x + at.x - 39, this.origin.y + at.y + 32);
+    await this.page.waitForFunction(
+      "!document.activeElement?.matches('input, textarea') && visualViewport.height > 200",
+    );
+    await sleep(300);
   }
 
   async pick(
