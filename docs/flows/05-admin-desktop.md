@@ -6,7 +6,7 @@ Notes for the reader:
 
 - The admin lives under `/admin`. The kit (`@divelog/kit`, repo `divelog`) holds all pages; this site only mounts them. Paths below starting with `packages/` are in the `divelog` repo, paths starting with `src/` are in this repo.
 - Labels and messages are quoted as shown, but typographic characters are written in ASCII here: "..." for the ellipsis, straight quotes, "x" for the multiplication sign, "(dot)" for the round bullet in front of "Unsaved changes".
-- The test copy runs with git off. Everything about commits, push and pull is "code only".
+- The journey stack runs with git on and local bare remotes, so commits, push, pull and commons pulls are checked by the journeys. "Checked" lines that say "code only" or "git off" date from reading the flows.
 - The map editor (site, Maps tab) and the route editor (dive form, "On the map") are described in `07-editors.md`. Here only where they open and what the form around them does.
 
 ## Journeys
@@ -451,7 +451,7 @@ Not in a journey:
 ### 05-6.3 Regions
 
 - **Starts:** "Regions" on the Sites page, then "+ New region" or a name; or "+ New region" in the new-site form (a dialog).
-- **Steps:** "Name", "Id" (made from the name; fixed once created), "Country (ISO3)", "Waters (comma separated)", "Description (markdown)"; "Create" or "Save". The edit page lists "Sites in this region" and has "Delete region", which asks "Delete the region <name>?".
+- **Steps:** "Name", "Id" (left empty it is made from the name on saving; fixed once created), "Country (ISO3)", "Waters (comma separated)", "Description (markdown)"; "Create" or "Save". The edit page lists "Sites in this region" and has "Delete region", which asks "Delete the region <name>?".
 - **Ends:** toasts "<name> created", "<name> saved", "<name> deleted". Stored: a region file; commits "Add region <id>", "Update region <id>", "Delete region <id>".
 - **Errors and empty states:** "Region id already in use"; "A region keeps its id"; next to the delete button "Refused while <n> sites use it." and from the server "Still used by <n> sites". A region that exists only in the commons cannot be deleted: "commons region; it cannot be deleted here" (code only). With any value in "Country (ISO3)" the browser refuses the form with its own message ("Please match the requested format."), so nothing is saved (open question 4).
 - **Phone:** nothing.

@@ -350,7 +350,7 @@ Stored: the map, revision 2. Saving took 0.1 s.
   2. "Connect": tap two stations to add the line between them, or to remove it. The hint reads "Click the first station." and then "Now click the other end for n3."
   3. "Move": a tap selects, a tap on bare canvas clears the selection, nothing is added.
   4. "Snap": the grid step for new and moved points.
-  5. "Hide details" folds the panel away; "Show details" brings it back.
+  5. "Hide details" folds the panel away; "Show details" brings it back (not on a laptop, where the panel always shows).
   6. The panel part "Map": "North (deg)", "Origin lat", "Origin lon" and "Notes".
   7. "JSON" opens a text box with the whole map, "Apply JSON" and "Close".
   8. "?" lists the keyboard shortcuts and holds the switch "Enable single-key shortcuts".
@@ -428,7 +428,7 @@ Stored: the map, revision 2. Saving took 0.1 s.
   1. Swipe to the save row under the panel. It shows the status ("New map, not saved yet", "Unsaved changes" or "Saved", each followed by "- every save is one git commit"), a field for a note and the button "Save map".
   2. Type a note if wanted. The placeholder reads "What this map is, e.g. Shore and contours from OSM" for a new map and "What changed, e.g. Added the second sump" otherwise. Enter in the field saves.
   3. Tap "Save map". It reads "Saving..." for a moment.
-- **Ends:** toast "Map saved", the status "Saved", and the map stays open. Stored: a new map (revision 1, note "Created" when none was typed) or a new revision of the map with the note (or "Updated the drawing"). When the drawing is the same as the stored one the toast reads "Nothing changed" and nothing is stored. The server commits each save to git.
+- **Ends:** toast "Map saved", the status "Saved", and the map stays open. Stored: a new map (revision 1 with an empty change log; a typed note is only in the commit message) or a new revision of the map with the note (or "Updated the drawing"). When the drawing is the same as the stored one the toast reads "Nothing changed" and nothing is stored. The server commits each save to git.
 - **Errors and empty states:** the message of the server, or "Could not save the map". "Save map" is disabled while there is nothing to save.
 - **Phone:** the save row is at the very end of the page, under the whole panel: 600 to 1500 px below the canvas, one to three swipes. It is not sticky. The status "Unsaved changes" is there too, so it cannot be seen while drawing.
 - **Safari:** nothing in the code.
