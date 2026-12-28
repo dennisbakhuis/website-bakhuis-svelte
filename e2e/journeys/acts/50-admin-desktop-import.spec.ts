@@ -404,7 +404,7 @@ test(
           subject: 'logged a dive with you',
           since,
         });
-        return extractLink(mail, /\/sign\//);
+        return extractLink(mail, /\?sign=/);
       };
 
       await journey.step('ask the buddies to sign', async () => {
@@ -440,15 +440,18 @@ test(
         await expect(page.getByRole('checkbox', { name: 'E-mail buddies to sign' })).toBeChecked();
         await save.click();
         const link = await signLink(since);
-        const signed = await fetch(`${SITE_URL}/api/v1/sign/${link.split('/').pop()}`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            origin: SITE_URL,
-            'x-forwarded-for': `10.52.${between(0, 250)}.${between(0, 250)}`,
+        const signed = await fetch(
+          `${SITE_URL}/api/v1/sign/${new URL(link).searchParams.get('sign')}`,
+          {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              origin: SITE_URL,
+              'x-forwarded-for': `10.52.${between(0, 250)}.${between(0, 250)}`,
+            },
+            body: JSON.stringify({ comment: `Good dive ${u}`, public: true }),
           },
-          body: JSON.stringify({ comment: `Good dive ${u}`, public: true }),
-        });
+        );
         expect(signed.status).toBe(200);
       });
 
