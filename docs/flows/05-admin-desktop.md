@@ -7,7 +7,7 @@ Notes for the reader:
 - The admin lives under `/admin`. The kit (`@divelog/kit`, repo `divelog`) holds all pages; this site only mounts them. Paths below starting with `packages/` are in the `divelog` repo, paths starting with `src/` are in this repo.
 - Labels and messages are quoted as shown, but typographic characters are written in ASCII here: "..." for the ellipsis, straight quotes, "x" for the multiplication sign, "(dot)" for the round bullet in front of "Unsaved changes".
 - The journey stack runs with git on and local bare remotes, so commits, push, pull and commons pulls are checked by the journeys. "Checked" lines that say "code only" or "git off" date from reading the flows.
-- The map editor (site, Maps tab) and the route editor (dive form, "On the map") are described in `07-editors.md`. Here only where they open and what the form around them does.
+- The map editor (site, Maps tab) and the overlay editor (dive form, "On the map") are described in `07-editors.md`. Here only where they open and what the form around them does.
 
 ## Journeys
 
@@ -63,7 +63,7 @@ Not in a journey:
 - **Starts:** every admin page.
 - **Steps:**
   1. The bar shows "dive log admin", the sections "Dives", "Sites", "People", "Trips", "Gear", "Import", the button "+ New dive", the repository state (05-7.1), "view site" and "Sign out". "Regions" is reached from the Sites page.
-  2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Mark route" (only without a route), "Write diary" or "Edit diary", and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
+  2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Draw on the map" (only with a site), "Write diary" or "Edit diary", and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
   3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, a save of a map drawing "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save.", other forms "Not signed in"; the form stays as it is.
 - **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 1).
 - **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Nothing at this depth". A backend error shows "Backend error: <message>" or "Backend unreachable".
@@ -239,19 +239,19 @@ Not in a journey:
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/server/divelog_server/api/v1/admin.py`
 - **Checked:** in the running site.
 
-### 05-3.9 "On the map": where the route editor opens
+### 05-3.9 "On the map": where the overlay editor opens
 
-- **Starts:** the section "On the map" of a dive form, or "Mark route" on a public dive page (`/admin/dives/<n>#map`).
+- **Starts:** the section "On the map" of a dive form, the button "Draw on the map" beside the site in the form, or "Draw on the map" on a public dive page (`/admin/dives/<n>/map`).
 - **Steps:**
-  1. Without a site: "Pick a site first to mark the route on one of its maps."
-  2. A site without a drawn map: "No drawn map for <site> yet." with "Draw a map" (the site's Maps tab in a new tab) and "Refresh maps" with the hint "after drawing one in another tab".
-  3. A site with a drawn map: the route editor (see `07-editors.md`). Its result is one field of the form, so it is saved, guarded and restored with the rest of the dive.
-  4. When the map has a newer revision than the route was drawn on, a notice offers to re-pin the route. With no other unsaved change it saves at once, with the toast "Route re-pinned to map revision <n>".
-- **Ends:** the section head shows a tick when the dive has a route.
+  1. Without a site: "Draw on the map" is disabled, with "Pick a site first to draw the route on one of its maps."
+  2. A site without a drawn map: "No drawn map for <site> yet." with "Draw a map" (the site's Maps tab in a new tab) and "Refresh maps" with the hint "after drawing one in another tab". "Draw on the map" then opens the overlay editor on a chart of the place (07-5.4).
+  3. "Draw on the map": the overlay editor (see `07-editors.md`). On a saved dive its "Save" stores the drawing alone; a new dive keeps the drawing with the form until the dive is saved.
+  4. When the map changed and the dive needs a look, a notice says "The map has changed since this dive was drawn: have a look."
+- **Ends:** the section head shows a tick when the dive has a drawing.
 - **Errors and empty states:** "Could not refresh the maps". Choosing another site drops the route, announced as "Cleared the route on the map of the previous site".
 - **Phone:** see `07-editors.md`.
 - **Safari:** nothing in the code.
-- **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/AnnotationStale.svelte`
+- **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/AnnotationStale.svelte`, `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`
 - **Checked:** in the running site for a site without a map; the rest code only.
 
 ### 05-3.10 Write the diary of a dive

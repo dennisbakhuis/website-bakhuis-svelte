@@ -643,9 +643,9 @@ test(
         await expect(editor.frame).toBeVisible();
         await note(30, -12, 'Kept');
         await hand.tap(editor.button('Close'));
-        await expect(
-          page.getByText('Not saved yet. The drawing is kept in this browser.'),
-        ).toBeVisible();
+        await expect(page.locator('.toast-message')).toHaveText(
+          'Not saved yet. The drawing is kept in this browser.',
+        );
         await page.goto(`/admin/dives/${DIVE}`);
         await expect(page.getByText('The drawing is not saved yet.')).toBeVisible();
         await expect(button(device, 'Go on drawing')).toBeVisible();

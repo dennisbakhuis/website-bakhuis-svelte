@@ -121,8 +121,9 @@ areas:
       [
         'src/lib/components/map/frame/**',
         'src/lib/components/map/{SignPicker,NumberField}.svelte',
+        'src/lib/components/map/digits.ts',
         'src/lib/core/map/{act,gesture,hit,opening,pointing}.ts',
-        'src/lib/core/ui/steps.ts',
+        'src/lib/core/ui/{steps,editor-keys,find}.ts',
       ]
   kit-map-editor:
     root: kit
@@ -279,6 +280,7 @@ shared:
     - 'divelog_server/api/v1/{__init__,media,meta,version}.py'
     - 'divelog_server/{importers,services,tools}/__init__.py'
     - 'divelog_server/services/{markdown,storage,dives,stats,profile,cylinders,buddy_notes}.py'
+    - 'divelog_server/services/{overlays,overlay_place}.py'
     - '{pyproject.toml,requirements.lock,Dockerfile,.dockerignore}'
   divelog:
     [
@@ -2532,6 +2534,26 @@ flows:
         kit-signing,
       ]
     lanes: [chrome, webkit, ios]
+  07-2.13:
+    areas:
+      [
+        site-admin,
+        kit-admin,
+        server-admin,
+        server-public,
+        server-auth,
+        content-log,
+        kit-admin-site,
+        kit-map-editor,
+        kit-map,
+        kit-editor-frame,
+        kit-admin-dive,
+        kit-admin-lists,
+        kit-admin-reference,
+        kit-log,
+        kit-sites,
+      ]
+    lanes: [chrome, webkit]
   07-4.3:
     areas:
       [

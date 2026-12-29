@@ -59,7 +59,7 @@ Not in a journey: none.
 - **Steps:**
   1. The bar wraps to three rows: "dive log admin", "+ New dive" and "Menu"; then "Dives", "Sites", "People", "Trips", "Gear"; then "Import". It is 163 px high and stays at the top while scrolling.
   2. "Menu" opens a panel with the repository state, "pull commons", "push" and "pull" when they apply, "view site" and "Sign out". A dot on "Menu" marks a repository state that needs attention.
-  3. The owner bar on public pages ("Edit", "Mark route", "Write diary" or "Edit diary", "+ New dive", "Edit site", "Maps", "+ Log a dive here") has buttons 44 px high and is the quickest way from a public page into the admin.
+  3. The owner bar on public pages ("Edit", "Draw on the map", "Write diary" or "Edit diary", "+ New dive", "Edit site", "Maps", "+ Log a dive here") has buttons 44 px high and is the quickest way from a public page into the admin.
 - **Ends:** as 05-1.3.
 - **Errors and empty states:** as 05-1.3.
 - **Phone:** all of the above.
@@ -225,7 +225,7 @@ Not in a journey: none.
   3. Dennis asks for a link and opens it from the mail (06-1.1). That lands on `/admin`, usually in a new tab.
   4. Opening the dive restores the form from the backup, in the new tab as well as in the old one; "Save" now works.
 - **Ends:** the dive saved.
-- **Errors and empty states:** a map drawing answers with its own "You are signed out..." and a link "Sign in"; other forms with "Not signed in" in their own error place; lists and pages redirect to the login page.
+- **Errors and empty states:** a map drawing answers with its own "You are signed out..." and a link "Log in again" (the overlay editor: "Log in"); other forms with "Not signed in" in their own error place; lists and pages redirect to the login page.
 - **Phone:** switching to the mail app and back is 06-7.3 on top.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/server/handle.ts`, `packages/kit/src/lib/core/admin/client.ts`, `packages/kit/src/lib/components/admin/DiveForm.svelte`
