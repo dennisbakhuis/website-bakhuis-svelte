@@ -172,7 +172,8 @@ const measures: Record<string, unknown> = {};
 const beside = { swipes: 0, keyboard: 0 };
 
 const keyboardIsOpen = (page: Page) =>
-  page.evaluate(() => window.innerHeight - window.visualViewport!.height > 150);
+  // Not innerHeight: Safari shrinks that too once it slides the page up for the keyboard.
+  page.evaluate(() => document.documentElement.clientHeight - window.visualViewport!.height > 150);
 
 /** The keyboard's own "Done", which the driver cannot tap: counted as the one tap it is. */
 async function keyboardAway(device: Device): Promise<void> {

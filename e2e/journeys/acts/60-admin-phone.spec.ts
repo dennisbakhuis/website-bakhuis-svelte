@@ -67,7 +67,8 @@ const place = (target: Locator) =>
   });
 
 const keyboardIsOpen = (page: Page) =>
-  page.evaluate(() => window.innerHeight - window.visualViewport!.height > 150);
+  // Not innerHeight: Safari shrinks that too once it slides the page up for the keyboard.
+  page.evaluate(() => document.documentElement.clientHeight - window.visualViewport!.height > 150);
 
 async function closeKeyboard(page: Page): Promise<void> {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
