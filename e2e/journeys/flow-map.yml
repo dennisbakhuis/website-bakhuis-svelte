@@ -153,6 +153,7 @@ areas:
         'src/lib/routes/admin/AdminDive{Edit,New}Page.svelte',
         'src/lib/components/admin/{DiveForm,DiaryEditor,Attachments,BuddyNotesPanel}.svelte',
         'src/lib/core/admin/{dive-input,diary}.ts',
+        'src/lib/core/ui/focus.ts',
       ]
     routes: ['/admin/dives/*']
   kit-admin-import:
