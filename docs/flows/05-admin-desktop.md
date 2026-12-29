@@ -50,9 +50,9 @@ Not in a journey:
 ### 05-1.2 Sign out
 
 - **Starts:** the admin bar, button "Sign out" (at the right on a wide screen, under "Menu" below 1200 px).
-- **Steps:** click "Sign out". The login page opens first (`/admin/login?out`); once it is there, the session is revoked on the server and the cookie is deleted.
+- **Steps:** click "Sign out". The login page opens first (`/admin/login?out`); once it is there, the session is revoked on the server and the cookie is deleted. "Sign out everywhere" (behind the arrow "More ways to sign out" beside it, or in the "Menu") asks "Sign out everywhere?" first and then ends the sessions of all devices and the sign-in links that were not used.
 - **Ends:** the login page.
-- **Errors and empty states:** a dive form with unsaved changes first asks "Leave without saving?", a site form "Leave with unsaved changes to the site?"; "Stay" keeps you signed in. If the request fails: the toast "Could not sign out; you are still signed in."
+- **Errors and empty states:** a dive form with unsaved changes first asks "Leave without saving?", a site form "Leave with unsaved changes to the site?"; "Stay" keeps you signed in. If the request fails: the toast "Could not sign out; you are still signed in.", or "Could not sign out everywhere: ..." with the reason. A session also ends after 90 days without use, and a year after signing in at the latest.
 - **Phone:** under "Menu".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/kit/src/lib/server/handle.ts`, `packages/server/divelog_server/api/v1/auth.py`

@@ -289,7 +289,9 @@ test(
         expect((await place(bar)).top, 'the bar stays at the top').toBe(0);
         await device.hand.tap(page.getByRole('button', { name: /^Menu/ }));
         await expect(page.getByRole('link', { name: 'view site' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
+        const everywhere = page.getByRole('button', { name: 'Sign out everywhere' });
+        expect((await place(everywhere)).height, 'its height').toBeGreaterThanOrEqual(44);
         await expect(page.getByRole('button', { name: /^Repository:/ })).toBeVisible();
         await journey.look('admin menu');
         await device.hand.tap(page.getByRole('button', { name: /^Menu/ }));

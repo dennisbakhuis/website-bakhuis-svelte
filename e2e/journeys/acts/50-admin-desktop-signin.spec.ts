@@ -1,3 +1,4 @@
+import { mailedSignInLink, sessionFromLink, sessionWorks } from '../support/device/session.ts';
 import { extractLink, waitForMail, allMail } from '../support/mailpit.ts';
 import { expect, test } from '../support/journey.ts';
 import { OWNER, SITE_URL } from '../support/paths.ts';
@@ -54,8 +55,8 @@ test(
         const [cookie] = await page.context().cookies();
         expect(cookie).toMatchObject({ httpOnly: true, sameSite: 'Lax' });
         const days = (cookie!.expires - Date.now() / 1000) / 86_400;
-        expect(days).toBeGreaterThan(29);
-        expect(days).toBeLessThan(31);
+        expect(days).toBeGreaterThan(89);
+        expect(days).toBeLessThan(91);
       }
     });
 
@@ -66,7 +67,7 @@ test(
       for (const name of ['+ New dive', 'view site'])
         await expect(page.getByRole('link', { name, exact: true }).first()).toBeVisible();
       await expect(page.getByRole('button', { name: /^Repository:/ })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
       await journey.look('dives list');
     });
 
@@ -195,7 +196,7 @@ test(
 
     await journey.step('sign out', async () => {
       await page.goto('/admin');
-      await page.getByRole('button', { name: 'Sign out' }).click();
+      await page.getByRole('button', { name: 'Sign out', exact: true }).click();
       await expect(page).toHaveURL(/\/admin\/login/);
       await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
       await page.goto('/admin/sites');
@@ -289,7 +290,7 @@ test(
       await page.goto('/admin/dives/new');
       await page.locator('#dl-dive-max_depth_m').fill('12');
       await expect(page.getByText('● Unsaved changes')).toBeVisible();
-      await page.getByRole('button', { name: 'Sign out' }).click();
+      await page.getByRole('button', { name: 'Sign out', exact: true }).click();
       await expect(dialog(page, 'Leave without saving?')).toBeVisible();
       await journey.look('leave question');
     });
@@ -326,6 +327,41 @@ test(
       page.once('dialog', (warning) => void warning.accept());
       await page.goto('/admin/trips');
       await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin%2Ftrips/);
+    });
+  },
+);
+
+test(
+  'sign out everywhere ends the session of another device and an unused link',
+  { tag: ['@05-1.2', '@skip:ios', '@skip:safari'] },
+  async ({ device, journey }) => {
+    const { page } = device;
+    const phone = await sessionFromLink(await mailedSignInLink());
+    const unused = await mailedSignInLink();
+    await device.signIn();
+    const [here] = await page.context().cookies();
+    const everywhere = page.getByRole('button', { name: 'Sign out everywhere' });
+    const question = dialog(page, 'Sign out everywhere?');
+
+    await journey.step('it asks first, and nothing ends on Cancel', async () => {
+      await page.goto('/admin');
+      await page.getByRole('button', { name: 'More ways to sign out' }).click();
+      await everywhere.click();
+      await expect(question).toContainText('Every phone, tablet and computer is signed out');
+      await journey.look('sign out everywhere');
+      await question.getByRole('button', { name: 'Cancel' }).click();
+      expect(await sessionWorks(phone), 'the other device after Cancel').toBe(true);
+    });
+
+    await journey.step('all devices and unused links end', async () => {
+      await page.getByRole('button', { name: 'More ways to sign out' }).click();
+      await everywhere.click();
+      await question.getByRole('button', { name: 'Sign out everywhere' }).click();
+      await expect(page).toHaveURL(/\/admin\/login/);
+      await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+      await expect.poll(() => sessionWorks(phone), { message: 'the other device' }).toBe(false);
+      expect(await sessionWorks(here!), 'this browser').toBe(false);
+      await expect(sessionFromLink(unused)).rejects.toThrow('gave no session');
     });
   },
 );
