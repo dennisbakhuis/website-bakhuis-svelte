@@ -179,7 +179,7 @@ This replaces the dark developer portfolio (navy with one cyan accent, mono caps
 
 A white chart and its bathymetric tints: cool paper, four equal-L* blue bands, one blue ink for action and one magenta for position.
 
-The zone is set as `data-zone="surface|depth"` on `<html>` (by `hooks.server.ts` for the first paint, by the root layout on client navigation; see `src/lib/zone.ts`). `:root` equals SURFACE, so any page or embed without a zone still works. Any element may carry `data-zone` to switch a block to the other zone, because each zone defines the complete `--color-*` set. SURFACE: `/`, `/blog/**`, `/til/**`, `/contact`, `/privacy`, every error page. DEPTH: `/dive/**`, `/admin/**`.
+The zone is set as `data-zone="surface|depth"` on `<html>` (by `hooks.server.ts` for the first paint, by the root layout on client navigation; see `src/lib/zone.ts`). `:root` equals SURFACE, so any page or embed without a zone still works. Any element may carry `data-zone` to switch a block to the other zone, because each zone defines the complete `--color-*` set. SURFACE: `/`, `/blog/**`, `/til/**`, `/cv`, `/contact`, `/privacy`, every error page. DEPTH: `/dive/**`, `/admin/**`.
 
 ### Primary
 
@@ -374,6 +374,14 @@ Plain italic Archivo text at label size in `text-muted`, separated by middots; a
 ### Numbers (cartouche)
 
 Stats sit in a ruled cartouche: one 1.5px `text` border around the group, 1px `border-strong` dividers between cells, values in sounding italic (34–52px), captions at label size. Not tiles, not a hero-metric template.
+
+### Version switch (`/cv`)
+
+Two links in one box with a 1.5px `text` border on `bg-elevated`, 46px high; the version shown is `text` with a 4px `accent2` bar at the foot, the other is `link`. It sticks under the header. What was on the screen travels to its new place (0.5s ease-out), old words leave before new ones come, and with reduced motion the other version is simply there.
+
+### Time strip (`/cv`)
+
+The years on a neatline (alternating `text` segments) with a lane per strand; the lanes of the version shown are filled with `text`, the others are `surface` with a `border-control` edge. Years run across on a wide screen and down on a phone. It is a picture of the entries below it, so it is hidden from screen readers and from print.
 
 ### Inputs
 

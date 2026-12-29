@@ -29,13 +29,13 @@ Not in a journey:
   3. A gauge is fixed on the right edge. At the top it reads "0.0 m" and "surface".
   4. The visitor scrolls. The bands get darker: "20 m" with "From physics PhD to making data useful" and the skill tags, "30 m" with "The bit that isn't on LinkedIn" (a "Diving" tile with the log's numbers and "Open the log", a "Writing" tile with the three newest posts and "All writing", a "Tinkering" tile), "40 m", then the darkest band with "Selected things I've built" and "Deepest sounding 44.4 m".
   5. While scrolling, the gauge reading follows the middle of the screen: "descending" down to the deepest logged depth, "bottom" over the work cards, then "ascending", "safety stop" at 5 m and "surfaced". The header takes the colour of the band under it, and so does the browser's `theme-color`.
-  6. "See my work" jumps to the work cards (`/#work`). Each card has its links: "Source on GitHub", "The live log", "Profile on LinkedIn", "Read the series", "Thesis at the University of Twente". Under the cards is "CV on LinkedIn". Links that leave the site open in a new tab and say so to screen readers: "(opens in a new tab)".
+  6. "See my work" jumps to the work cards (`/#work`). Each card has its links: "Source on GitHub", "The live log", "Profile on LinkedIn", "Read the series", "Thesis at the University of Twente". Under the cards are "My CV" (`/cv`) and "LinkedIn". Links that leave the site open in a new tab and say so to screen readers: "(opens in a new tab)".
   7. The last band is light again: "0 m - surfaced" and a line like "142 days surface interval since the last dive, 8 Aug 2026 - Slijk-Ewijk." The date links to that dive.
 - **Ends:** the visitor has read who Dennis is and what he built, and is one click from the log, the writing, the contact page or LinkedIn. Nothing is stored except `intro-played` in the tab's session storage.
 - **Errors and empty states:**
   - If the log's server does not answer, the page still renders. The gauge scale falls back to 40 m, "Deepest sounding" shows "40.0 m", the "Diving" tile says "The dive log is taking a surface interval - try again in a moment." and the surface-interval line is left out. Code only.
   - If the newest dive in the list is not the one the summary names, the last-dive text is shown without a link. Code only.
-- **Phone:** the header keeps all three links in one row, there is no menu button. The gauge is a thin rail on the right with the reading turned sideways; the phase word is hidden. Some of the hero's depth numbers are hidden. The tiles and cards are one column. No sideways scroll.
+- **Phone:** the header keeps all four links in one row, there is no menu button. The gauge is a thin rail on the right with the reading turned sideways; the phase word is hidden. Some of the hero's depth numbers are hidden. The tiles and cards are one column. No sideways scroll.
 - **Safari:** the page changes `theme-color` while scrolling so Safari's bars follow the band; from the code.
 - **Code:** `src/routes/+page.svelte`, `src/routes/+page.server.ts`, `src/lib/components/home/Hero.svelte`, `src/lib/components/home/DepthGauge.svelte`, `src/lib/components/home/Fish.svelte`, `src/lib/components/home/Bubbles.svelte`, `src/lib/anim/descent.ts`, `src/lib/site.ts`
 - **Checked:** in the running site (laptop and phone size); the two fallbacks are code only.
@@ -60,8 +60,8 @@ Not in a journey:
 - **Starts:** any public page.
 - **Steps:**
   1. The first Tab stop is "Skip to content". It moves focus to the page content (on dive log pages past the log's own navigation).
-  2. The header has the name (home) and "Dive log", "Writing", "Contact". The link of the current section is marked as current.
-  3. The footer has the name, the tagline and the version, a "Site" list ("Dive log", "Dive gear", "Writing", "TIL", "RSS") and an "Elsewhere" list ("GitHub", "LinkedIn", "Medium"), then the year and "Privacy".
+  2. The header has the name (home) and "Dive log", "Writing", "CV", "Contact". The link of the current section is marked as current.
+  3. The footer has the name, the tagline and the version, a "Site" list ("Dive log", "Dive gear", "Writing", "TIL", "RSS", "CV") and an "Elsewhere" list ("GitHub", "LinkedIn", "Medium"), then the year and "Privacy".
   4. A visitor never sees the "owner" pill in the header or the "admin" link in the footer; both show only with an owner session.
 - **Ends:** every public section is at most two clicks away.
 - **Errors and empty states:** none.
@@ -132,7 +132,7 @@ Not in a journey:
 
 ### 01-3.2 Outbound links through `/go/`
 
-- **Starts:** "GitHub", "LinkedIn" or "Medium" in the footer, "LinkedIn" or "GitHub" on the contact page, "Projects on GitHub", "Profile on LinkedIn" or "CV on LinkedIn" on the front page, or "LinkedIn" in the "Sending failed" message.
+- **Starts:** "GitHub", "LinkedIn" or "Medium" in the footer, "LinkedIn" or "GitHub" on the contact page, "Projects on GitHub", "Profile on LinkedIn" or "LinkedIn" on the front page, "LinkedIn" on the CV, or "LinkedIn" in the "Sending failed" message.
 - **Steps:**
   1. The link is `/go/<target>?from=<place>`, with target `linkedin`, `github` or `medium`.
   2. The server counts the click (only when analytics is configured) and answers 302 to the outside address.
@@ -161,9 +161,9 @@ Not in a journey:
 - **Starts:** a machine asks for `/robots.txt`.
 - **Steps:**
   1. `/robots.txt` allows everything except `/admin` and `/api/`, and names `https://dennisbakhuis.nl/sitemap.xml`.
-  2. `/sitemap.xml` lists the front page (priority 1.0), `/blog`, `/contact`, `/dive` and every post that lives on the site (0.7), and from the log `/dive/sites`, `/dive/trips`, `/dive/gear`, every trip and every public dive (0.5). It may be cached for an hour. All addresses use the production host, whatever host answered.
+  2. `/sitemap.xml` lists the front page (priority 1.0), `/blog`, `/cv`, `/contact`, `/dive` and every post that lives on the site (0.7), and from the log `/dive/sites`, `/dive/trips`, `/dive/gear`, every trip and every public dive (0.5). It may be cached for an hour. All addresses use the production host, whatever host answered.
   3. `/health` answers `{"status":"ok"}` for the container check.
-- **Ends:** the crawler has 711 addresses in the test copy: 3 fixed pages (`/`, `/blog`, `/contact`), 5 posts, 4 log pages (`/dive`, sites, trips, gear), 25 trips and 674 dives.
+- **Ends:** the crawler has 712 addresses in the test copy: 4 fixed pages (`/`, `/blog`, `/cv`, `/contact`), 5 posts, 4 log pages (`/dive`, sites, trips, gear), 25 trips and 674 dives.
 - **Errors and empty states:** if the log's server does not answer, the sitemap leaves the trips and dives out and still answers 200. Code only.
 - **Phone:** nothing.
 - **Safari:** nothing.

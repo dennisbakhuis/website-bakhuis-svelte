@@ -205,7 +205,8 @@ test(
           'Thesis at the University of Twente',
           'https://research.utwente.nl/en/publications/multiphase-wall-bounded-turbulence/',
         ),
-        ['CV on LinkedIn', '/go/linkedin?from=home-cv', '_blank'],
+        ['My CV', '/cv', null],
+        newTab('LinkedIn', '/go/linkedin?from=home-cv'),
       ]);
       await journey.look('front page work cards', { axe: false });
     });
@@ -233,7 +234,7 @@ test(
       await page.keyboard.press('Enter');
       await expect(page.locator('main')).toBeFocused();
       const header = page.getByRole('navigation', { name: 'Site' });
-      await expect(header.getByRole('link')).toHaveText(['Dive log', 'Writing', 'Contact']);
+      await expect(header.getByRole('link')).toHaveText(['Dive log', 'Writing', 'CV', 'Contact']);
       await expect(page.getByRole('link', { name: 'Owner: open the editor' })).toHaveCount(0);
       const tops = await header
         .getByRole('link')
@@ -253,6 +254,7 @@ test(
         ['Writing', '/blog', null],
         ['TIL', '/blog?kind=til', null],
         ['RSS', '/feed.xml', null],
+        ['CV', '/cv', null],
         ['GitHub', '/go/github?from=footer', null],
         ['LinkedIn', '/go/linkedin?from=footer', null],
         ['Medium', '/go/medium?from=footer', null],
@@ -634,7 +636,8 @@ test(
       expect(new Set(paths).size).toBe(paths.length);
       const priority = new Map(entries.map(([, value], index) => [paths[index], value]));
       expect(priority.get('/')).toBe('1.0');
-      for (const path of ['/blog', '/contact', '/dive']) expect(priority.get(path)).toBe('0.7');
+      for (const path of ['/blog', '/cv', '/contact', '/dive'])
+        expect(priority.get(path)).toBe('0.7');
       for (const path of ['/dive/sites', '/dive/trips', '/dive/gear', '/dive/674', '/dive/1'])
         expect(priority.get(path)).toBe('0.5');
       expect(paths.filter((path) => /^\/blog\/./.test(path)).sort()).toEqual([

@@ -19,8 +19,16 @@ areas:
     routes: ['/contact', '/api/cap/**']
   site-pages:
     root: site
-    globs: ['src/routes/privacy/**', 'src/routes/+error.svelte']
-    routes: ['/privacy', '/nope']
+    globs:
+      [
+        'src/routes/privacy/**',
+        'src/routes/cv/**',
+        'src/lib/cv.ts',
+        'src/lib/cv-anchor.ts',
+        'src/lib/components/cv/**',
+        'src/routes/+error.svelte',
+      ]
+    routes: ['/privacy', '/cv', '/nope']
   site-go:
     root: site
     globs: ['src/routes/go/**', 'src/lib/go-targets.ts']

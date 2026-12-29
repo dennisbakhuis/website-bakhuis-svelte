@@ -70,10 +70,11 @@ src/
   lib/crosslinks.ts  `[[dive:…]]` / `[[site:…]]` resolvers for the posts
   lib/blog.ts       the posts: $content (CONTENT_DIR) globbed and handed to @blog/kit
   lib/anim/         anime.js helpers (descent, fish)
-  lib/components/   home/ (hero, gauge, fish, bubbles), contact form
+  lib/cv.ts         the CV: every job, study, skill and paper once, told for business and for academia
+  lib/components/   home/ (hero, gauge, fish, bubbles), cv/, contact form
   lib/server/       cap, e-mail, rate limiter, umami
   env.ts            every environment variable the site reads
-  routes/           /, dive/ + admin/ (kit catch-alls), blog/ + feed.xml (thin kit wrappers), til/ (redirects), contact, …
+  routes/           /, dive/ + admin/ (kit catch-alls), blog/ + feed.xml (thin kit wrappers), til/ (redirects), cv, contact, …
 content.config.js   CONTENT_DIR: where the posts are
 scripts/            sync-version.mjs (VERSION → package.json)
 docs/SPEC.md        the spec
@@ -92,6 +93,9 @@ pyproject.toml / uv.lock  uv project that installs divelog-server for the `divel
 - **TIL**: same in `posts/til/`. TIL notes show up in `/blog` as a filter (`?kind=til`); `/til` redirects there.
 - **Dives**: through `/admin` — form, photos, logbook scans, or a Subsurface
   import that creates drafts.
+
+- **CV**: `src/lib/cv.ts`. Facts (title, dates, links) stand once per entry; `tellings` says per
+  version where it stands, how much room it gets and what it says. Leaving an entry out needs a reason.
 
 ## Versioning & deploy
 
