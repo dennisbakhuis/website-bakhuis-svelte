@@ -409,11 +409,13 @@ test(
       await hand.tap(editor.button('Undo'));
       await expect(editor.station('o1')).toHaveCount(1);
       await expect(editor.station('o2')).toHaveCount(1);
+      await expect(editor.hint, 'chosen again, as before').toContainText('2 selected.');
       await journey.look('after undo of a removal', { axe: false });
     });
 
     await journey.step('E12 a row of the same object', async () => {
-      if (!phone) await hand.press('Escape');
+      if (phone) await hand.tap(editor.button('Done'));
+      else await hand.press('Escape');
       await hand.tap(await editor.on(62, 40));
       await journey.count('E12', async () => {
         if (phone) await hand.tap(editor.button('Duplicate'));
