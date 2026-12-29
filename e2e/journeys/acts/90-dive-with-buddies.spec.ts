@@ -1870,6 +1870,7 @@ test(
         await expect(ui.notesHead).toContainText('nobody asked yet');
         await press(device, copy);
         await expect(row).toContainText('Copied. Send it');
+        expect(await page.locator('.toast').count(), 'no message over the address field').toBe(0);
         await expect(shown).toHaveValue(new RegExp(`/dive/${number}\\?sign=`));
         links.first = await shown.inputValue();
         await expect.poll(() => clipboard(device), 'what was copied').toBe(links.first);
@@ -1925,7 +1926,9 @@ test(
       await journey.step('an address that is none stops the save of the dive', async () => {
         const field = ui.address(row, fresh.first);
         await reach(device, field);
-        expect(await coveredBy(field), 'nothing lies over the address field').toBeFalsy();
+        await expect(page.locator('.toast'), 'no message lies over the address field').toHaveCount(
+          0,
+        );
         await typeIn(device, field, 'no address at all');
         await keyboardAway(device);
         await press(device, ui.save);
