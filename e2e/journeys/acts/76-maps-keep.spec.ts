@@ -494,8 +494,8 @@ test(
 
     await journey.step('N4 the same view and words at another size', async () => {
       const words = async () => ({
-        stations: await nodes.evaluateAll((all: Element[]) =>
-          all.map((node) => node.getAttribute('data-id')).sort(),
+        stations: await editor.art.evaluate((art: Element) =>
+          [...art.querySelectorAll('.node')].map((node) => node.getAttribute('data-id')).sort(),
         ),
         names: (await editor.art.locator('text').allTextContents())
           .filter((text) => /Way in|Alpha|Bravo|Charlie/.test(text))

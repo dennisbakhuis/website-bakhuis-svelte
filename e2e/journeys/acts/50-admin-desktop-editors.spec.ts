@@ -201,7 +201,6 @@ test(
         const before = await now();
         await hand.tap(await editor.node('n3'));
         await key('s');
-        await button('By numbers').click();
         await editor.field('Distance').fill('10');
         await editor.field('Bearing').fill('90');
         const from = before.nodes.find((n) => n.id === 'n3')!;
