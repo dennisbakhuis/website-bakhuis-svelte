@@ -29,7 +29,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 - **Starts:** Dennis saves a dive with "E-mail buddies to sign" ticked, or presses "Resend" for one buddy. Only then is a mail sent; there are no reminders.
 - **Steps:**
   1. The buddy gets a plain-text mail with the subject "Dennis logged a dive with you".
-  2. The text: "Hi <first name>," then "Dennis logged a dive with you at <site> on <day month year>. Have a look and sign it:", the link, and "The link works for 7 days and signs once." It is signed with the site's name.
+  2. The text: "Hi <first name>," then "Dennis logged a dive with you at <site> on <day month year>. Have a look and sign it:", the link, "Draw your signature or a doodle with your finger or the mouse, write a few words about the dive, or do both.", and "The link works for 7 days and signs once." It is signed with the site's name.
   3. The link is the dive's own page with a token: `/dive/<number>?sign=<token>`.
 - **Ends:** the buddy taps the link (04-1.2).
 - **Errors and empty states:**
@@ -45,7 +45,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 - **Starts:** the link from the mail.
 - **Steps:**
   1. The dive page opens as any visitor sees it: title, number, date and times, place, facts, "Dived with", "On the map", "Profile".
-  2. Directly under the header is a box: "Hi <first name>, Dennis logged this dive with you. Sign it:" with a "Comment" field, a drawing pad, the tick box "Show my note on the dive page" (ticked) and the button "Sign the dive".
+  2. Directly under the header is a box: "Hi <first name>, Dennis logged this dive with you. Sign it:" with a "Comment" field, a drawing pad, the tick box "Show my note on the dive page" (ticked) and the button "Sign the dive". When the dive has a map, "See the map of the dive" above the field leads to it, and "Back to signing the dive" under the map leads back while the dive can still be signed.
   3. The buddy can scroll down and read the dive first. Opening the link does not use it up; it can be opened as often as wanted until it expires.
 - **Ends:** the buddy knows which dive this is and sees where to sign. Nothing is stored and no cookie is set. The page is marked "noindex, nofollow" and is never cached.
 - **Errors and empty states:** see 04-3.1.
@@ -113,7 +113,7 @@ Two tests outside the table make their own private dive and delete it: the link 
   - the token is wrong or cut short;
   - the buddy was taken off the dive, or the dive was deleted or went back to draft (code only).
   - A dive that does not exist gives the same page as a private one, so the link does not tell which it is.
-  - A right token on the wrong dive (`/dive/673?sign=<token of 674>`) shows that dive with no box and no line at all. An empty token (`?sign=`) is ignored.
+  - A right token on the wrong dive (`/dive/673?sign=<token of 674>`) leads to the token's own dive, so a link keeps working after Dennis changes the dive's number. An empty token (`?sign=`) is ignored.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** in the kit `routes/public.ts` (`signPageOf`, `diveRoute`), `routes/pages/DiveDetailPage.svelte`; in the site `src/routes/+error.svelte`; in the server `services/signing.py` (`_resolve`, `withdraw`, `follow_dive`), `api/v1/public.py`
@@ -159,7 +159,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 3. A buddy who is hidden from the public pages and leaves the box ticked is told "Your note is on the dive page." The server shows public notes only for buddies with a public name (code only), so visitors would not see it.
 4. On a phone the sign box starts below the first screen and the "Sign the dive" button lower still. Nothing at the top says "sign below". Would a short line or a jump link help?
 5. After signing there is no way for the buddy to correct a typo or withdraw the note, and the "Thank you" text does not say so.
-6. A right token on another dive's address shows that dive without any hint. Harmless, but a redirect to the right dive would be kinder.
+6. Settled on 28 December 2026: a right token on another dive's address leads to the right dive (04-3.1).
 7. The mail is plain text only, sent from the log's sender address (the owner's address when none is set), with no reply-to. A buddy who replies reaches that mailbox, which may not be one Dennis reads.
 8. The link stays readable for seven days after signing, also for a private dive. Intended?
 9. After Dennis deletes a note, asking again without "Resend" sends nothing (the old link counts as "expired"); only "Resend" mails a new link. That is the admin's flow, noted here because the buddy's message says "Ask Dennis for a new link".

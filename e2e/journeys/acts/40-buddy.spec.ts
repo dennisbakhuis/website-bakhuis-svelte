@@ -187,6 +187,7 @@ test(
       expect(mail.text).toContain(
         'Dennis logged a dive with you at Slijk-Ewijk on 8 August 2026. Have a look and sign it:',
       );
+      expect(mail.text).toContain('Draw your signature or a doodle with your finger or the mouse');
       expect(mail.text).toContain('The link works for 7 days and signs once.');
       expect(mail.text).toMatch(/\n-- \r?\n\S+/);
       expect(link.startsWith(`${SITE_URL}/dive/${number}?sign=`)).toBe(true);
@@ -435,13 +436,18 @@ test(
       await dead(link.slice(0, -6));
     });
 
-    await journey.step('a right token on another dive, and an empty one', async () => {
-      for (const url of [`/dive/673?sign=${tokenOf(link)}`, `/dive/${number}?sign=`]) {
-        await page.goto(url);
-        await expect(page.locator('article.dive')).toContainText(/Dive #\d+/);
-        await expect(ui.box).toHaveCount(0);
-        await expect(ui.expired).toHaveCount(0);
-      }
+    await journey.step('a right token on another dive leads to its own dive', async () => {
+      await page.goto(`/dive/673?sign=${tokenOf(link)}`);
+      await expect(page).toHaveURL(new RegExp(`/dive/${number}\\?sign=`));
+      await expect(page.locator('article.dive')).toContainText(`Dive #${number}`);
+      await expect(ui.box).toBeVisible();
+    });
+
+    await journey.step('an empty token is ignored', async () => {
+      await page.goto(`/dive/${number}?sign=`);
+      await expect(page.locator('article.dive')).toContainText(`Dive #${number}`);
+      await expect(ui.box).toHaveCount(0);
+      await expect(ui.expired).toHaveCount(0);
     });
 
     await journey.step('the server refuses what the form cannot send', async () => {

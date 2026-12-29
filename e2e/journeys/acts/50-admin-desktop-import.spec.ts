@@ -417,7 +417,7 @@ test(
         await save.click();
         await expect(toast(page, `Sent to ${buddy.name}`)).toBeVisible();
         await signLink(since);
-        await page.locator('summary', { hasText: 'Buddy notes' }).click();
+        // A request is out, so the panel opens by itself.
         await expect(buddyRow).toContainText(/asked on .+, expires on /);
         await expect(notes.locator('li.row').filter({ hasText: noMail })).toContainText(
           'no e-mail address',
@@ -432,13 +432,12 @@ test(
         await signLink(since);
         await buddyRow.getByRole('button', { name: /Withdraw/ }).click();
         const question = dialog(page, `Withdraw the request to ${buddy.name}?`);
-        await expect(question).toContainText('The mailed link stops working.');
+        await expect(question).toContainText('Their link stops working.');
         await question.getByRole('button', { name: 'Withdraw' }).click();
         await expect(toast(page, `Request to ${buddy.name} withdrawn`)).toBeVisible();
         await expect(buddyRow).toContainText('not asked');
         since = new Date();
-        await expect(page.getByRole('checkbox', { name: 'E-mail buddies to sign' })).toBeChecked();
-        await save.click();
+        await buddyRow.getByRole('button', { name: /^Ask/ }).click();
         const link = await signLink(since);
         const signed = await fetch(
           `${SITE_URL}/api/v1/dive/sign/${new URL(link).searchParams.get('sign')}`,

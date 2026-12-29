@@ -200,12 +200,13 @@ Not in a journey:
 
 - **Starts:** a dive that has buddies and is not a draft.
 - **Steps:**
-  1. Next to Save a checkbox "E-mail buddies to sign" appears. The choice is remembered in the browser.
-  2. With the box ticked, a save mails every buddy who was not asked before. For a buddy without an address the bar says "No e-mail address for <name>, so not asked." with a link to the person.
+  1. Next to Save a checkbox "E-mail buddies to sign" appears. The choice is remembered in the browser for new dives only; on an existing dive the box always starts off, so correcting an old dive mails nobody.
+  2. With the box ticked, a save mails every buddy who was not asked before. For a buddy without an address the bar says so and offers "Add address for <name>": a typed address is saved with the dive, and that buddy is mailed too. A malformed one stops the save ("Dive not saved: check the e-mail address for <name>.").
   3. The toast says who got a mail: "Sent to <name>", or "Nobody new to ask; <name> was already asked", "<name> signed already", "<name> has no e-mail address".
-  4. The section "Buddy notes" lists each buddy with the state: "not asked", "asked on <date>, expires on <date>", "asked on <date>, expired on <date>", "asked on <date>; the link no longer signs", "signed on <date>" or "no e-mail address" (with "Add an e-mail address").
-  5. Per buddy: "Resend" (toast "Sent to <name> again") and "Withdraw", which asks "Withdraw the request to <name>?" with "The mailed link stops working. Asking again sends a new one." (toast "Request to <name> withdrawn").
+  4. The section "Buddy notes" lists each buddy with the state: "not asked", "asked on <date>, expires on <date>", "asked on <date>, expired on <date>", "asked on <date>; the link no longer signs", "signed on <date>" or "no e-mail address" (with a field "E-mail address for <name>" and "Save address", which mails nobody). The heading says "1 of 2 signed" or "nobody asked yet", and the panel opens by itself while a request is out.
+  5. Per buddy: "Ask"; "Copy link", a new personal link to send yourself, for a buddy without an address too (the earlier link stops working, so it asks first); "Resend" (toast "Sent to <name> again") and "Withdraw", which asks "Withdraw the request to <name>?" with "Their link stops working. Asking again sends a new one." (toast "Request to <name> withdrawn"). "Send <n> buddies a new link" mails everyone who was asked and has not signed.
   6. A signed note shows the signature and comment, a checkbox "Public" (saved with the form) and "Delete", which asks "Delete <name>'s note?".
+  7. When a buddy signs, the owner gets a mail "<name> signed dive #<n>" with the remark and a link to the dive. The dives list shows "1 of 2 signed" beside the title.
 - **Ends:** the buddy gets the mail "<owner> logged a dive with you" with a link that works for a week and signs once (the buddy's side is in `04`). Stored: the requests in the server's state file, not in git; a deleted note is the commit "Delete <name>'s note on dive #<n>".
 - **Errors and empty states:** "Asking buddies to sign failed: ...", "Resending failed: ...", "Withdrawing failed: ...", "Deleting the note failed: ...". When the mail server refuses: "Mail to <names> could not be sent". On a draft the checkbox is not shown and "Resend" is off.
 - **Phone:** not tried at phone size.
