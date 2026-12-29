@@ -4,7 +4,7 @@ A goal of its own: drawing a map and drawing what was dived are a pleasure, on a
 
 - **Map editor:** draws the map of a site (`SiteMapEditor.svelte`, in the site's Maps tab).
 - **Overlay editor:** draws on it what one dive did (`DiveRouteEditor.svelte`; "route editor" in `07-editors.md`).
-- **The jobs** Dennis does with them are in `EDITOR-JOBS.md`, 113 in all. That list is the scope.
+- **The jobs** Dennis does with them are in `EDITOR-JOBS.md`, 115 in all. That list is the scope.
 
 Both live in the kit and share the map view (`SiteMapView.svelte`). Together they are one tool: the same frame, gestures, words, icons and places for undo, zoom, done and save, on both devices.
 
@@ -41,14 +41,45 @@ An overlay is a record of a dive, not a decoration of a map. So:
 
 - It can be opened, drawn and saved by itself, from the public page of the dive as well as from the form, also when the rest of the form is not complete or has unsaved changes.
 - It never needs lines on the map. Free lines, marks and notes work on every map, and on the locator map when the site has no drawn map.
-- It keeps its own shape. A later change of the map, a moved or removed station included, never breaks what visitors see. Following the new map is offered, never done silently.
+- It follows the map where the map still knows the way, and keeps its own shape where it does not: see "Smart overlays". What visitors see is never broken.
 - It can hold free parts and parts along the map's lines, and more than one part.
 - Every part of it can be corrected afterwards: bends, start, end, a piece in the middle, notes.
 - It reads well without the map: the text under it is made of whole sentences.
 
+## Smart overlays
+
+Dennis's wish: an ordinary correction of a map must not cost him anything on the dives drawn on it. Only a map that was drawn anew needs him.
+
+**What an overlay keeps.** Per point an anchor and, beside it, the place where it was drawn:
+
+- on a station or object: its id;
+- on a line: the two stations and how far along (halfway a leg is a normal place to turn);
+- loose, in open water: only the place, and the ids of the objects and lines it was tapped on.
+
+Also the whole shape as drawn and the map revision, so the dive can always be shown as it was.
+
+**How it is placed.** Worked out each time it is shown, from the anchors and the map of now. The dive file is not rewritten by a change of the map, so undoing that change undoes everything.
+
+| Change of the map                                      | The overlay                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| A station or object is moved                           | moves along                                                                     |
+| A T, jump or extra station is put in a line            | runs through it, same route; a point on the line stays at the same distance     |
+| A new line, area or object beside it                   | does not change                                                                 |
+| A station is renamed, or replaced                      | follows (`renamed_nodes`)                                                       |
+| A station in the middle is removed                     | runs between its neighbours                                                     |
+| A second way appears (a loop)                          | keeps to the way it was drawn: compare the length and the shape                 |
+| The whole map is moved, turned or scaled               | all of it goes along, loose points and notes too: fit it on the shared stations |
+| Part of the route is gone, or the ways differ too much | that part keeps the shape as drawn, the rest follows; marked for a look         |
+| The map is drawn anew, few shared stations             | keeps the shape as drawn on the old revision of the map; marked for a look      |
+
+- **Sure or not.** Follow without asking only when there is one way, about as long as the leg was (within 15 % or 5 m [DEFAULT]) and close to the shape as drawn. In doubt keep the drawn shape: a wrong route is worse than an old one.
+- **Loose points stay put** when one object nearby is corrected. They move only with the whole map, or when they were tapped on that object.
+- **On saving a map** the editor says in one line what happens: "4 dives follow, 1 needs a look", with that one as a before and after. Nothing to answer when all follow.
+- The rules are one function with its own tests, used by the kit and the server alike, with a case per row of the table and one with several changes in a row. Try it on the largest map and on a copy of every map in the test data: random edits never give a route through a part that was not dived.
+
 ## What you may change
 
-- Layout, controls, gestures and wording of both editors, what they share, and the ways into them. Start from what the measurements show, not from taste. Prefer removing steps over adding options: 113 jobs must not become 113 buttons. A tool shows only what fits the thing selected.
+- Layout, controls, gestures and wording of both editors, what they share, and the ways into them. Start from what the measurements show, not from taste. Prefer removing steps over adding options: 115 jobs must not become 115 buttons. A tool shows only what fits the thing selected.
 - On the Mac the full-screen frame of the phone may replace the editor inside the page. The JSON box and the survey fields stay reachable.
 - **The file format, for these jobs only** (approved by Dennis with this goal): new optional fields for overlays (parts, free lines on any map, kinds of legs, the shape as it was drawn, an overlay on the locator map) and for maps (turn and size of an object, place of a name). Old files read and look exactly the same, a file without the new things is written as before, `docs/FORMAT.md`, the validator, the server, the kit and the API types change together, and no file is converted. Anything else about the format waits for Dennis.
 - Not without Dennis: removing a feature, a new dependency, a full rewrite, changing files in bulk.
@@ -76,7 +107,7 @@ Actions then, phone and Mac: M1 8/11, M2 21/30, M3 16/24, M4 10/11, M5 16/18, M6
 1. **Measure.** Build the `webkit` lane. Give every job a flow in `07-editors.md` (steps, Mac and phone) and an entry in the flow map. Extend `pnpm journeys status` with a line per job and platform: works, actions, Max; a job without a counted clean pass in a lane is open. Test that extension like the rest of the selection script. Run what works today and correct "Today".
 2. **Bugs** above.
 3. **One frame for both editors on both devices**, with the keys and the finding. A design agent draws it first, for the hardest jobs on a phone and at 1440 x 900, and names what each screen leaves out.
-4. **Overlays on their own**: the format first, then drawing, correcting, following a changed map.
+4. **Overlays on their own**: the format first, then drawing, correcting, the smart part (its function and tests before any screen).
 5. **The rest of the jobs**, most used first: B, E and D before F, N and O.
 6. **Polish in rounds:** a few related changes, the jobs again, then the first-use test and the design review.
 
@@ -84,7 +115,7 @@ Actions then, phone and Mac: M1 8/11, M2 21/30, M3 16/24, M4 10/11, M5 16/18, M6
 
 "Clear" is judged by someone who doesn't know the editor. A new agent gets only the job in Dennis's words and a screenshot. It says what it would tap, click, drag or type; you do that and show the next screenshot. It never sees the code, these docs or earlier attempts.
 
-- **What:** the tasks M1 to M6 and R1 to R5 of `07-editors.md`, plus these stories: a line found in a known cave, from the middle of the old line, with an object beside it (B3, D1); tidy a crowded map (E1, E6, D6, E10); a free route on a lake, two bends corrected and one added (J1, L1, L2); a cave dive with a piece off the line and a second part (I6, I7); a dive on a site without a map (H7); a map changed after three dives were drawn on it (T2). Each on the phone and on the Mac.
+- **What:** the tasks M1 to M6 and R1 to R5 of `07-editors.md`, plus these stories: a line found in a known cave, from the middle of the old line, with an object beside it (B3, D1); tidy a crowded map (E1, E6, D6, E10); a free route on a lake, two bends corrected and one added (J1, L1, L2); a cave dive with a piece off the line and a second part (I6, I7); a dive on a site without a map (H7); a map corrected, then drawn anew, after three dives were drawn on it (T2, T7). Each on the phone and on the Mac.
 - **Pass:** finished without a hint in at most 1.5 times the actions of the shortest path, by two different agents on the same version.
 - Every hesitation or wrong tap is a finding, also in a passed test. Repeat it only for stories whose editor code changed.
 

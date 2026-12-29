@@ -172,14 +172,16 @@ An overlay stands on its own: see `EDITORS.md`, "Overlays stand on their own".
 
 ## T. Overlays over time
 
-| ID  | Job                                        | Steps                                                                                      | Max | Today |
-| --- | ------------------------------------------ | ------------------------------------------------------------------------------------------ | --- | ----- |
-| T1  | The map changes after the dive was drawn   | Nothing to do: the overlay still shows what was dived, also when its station is gone       | 0   | no    |
-| T2  | Let an overlay follow the new map          | On saving the map: "3 dives are drawn on this map", each with a before and after; "Follow" | 3   | no    |
-| T3  | See which overlays need a look             | A mark in the dive list and in the map's row                                               | 0   | no    |
-| T4  | The same route as an earlier dive          | "Copy from a dive", pick the dive (small pictures), change it                              | 3   | no    |
-| T5  | Put the overlay on another map of the site | Choose the map: what can be placed is placed, the rest is said                             | 2   | no    |
-| T6  | All dives of a site on one map             | On the site's page: "All dived lines"; tap one for its dive                                | 1   | yes   |
+| ID  | Job                                               | Steps                                                                                                          | Max | Today |
+| --- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --- | ----- |
+| T1  | The map is corrected after dives were drawn on it | Nothing to do: the overlays follow (a moved station, a new T or jump in the line, a removed station)           | 0   | no    |
+| T2  | Hear what a change of the map does to the dives   | On saving: "4 dives follow, 1 needs a look"; tap it for a before and after                                     | 1   | no    |
+| T3  | See which overlays need a look                    | A mark in the dive list and in the map's row                                                                   | 0   | no    |
+| T4  | The same route as an earlier dive                 | "Copy from a dive", pick the dive (small pictures), change it                                                  | 3   | no    |
+| T5  | Put the overlay on another map of the site        | Choose the map: what can be placed is placed, the rest is said                                                 | 2   | no    |
+| T6  | All dives of a site on one map                    | On the site's page: "All dived lines"; tap one for its dive                                                    | 1   | yes   |
+| T7  | The map is drawn anew                             | The overlay shows as it was drawn; "Place it on the new map" proposes, Dennis corrects a bend or two and saves | 4   | no    |
+| T8  | Go back on a change of the map                    | Undo or an earlier version (N6): the overlays are as before                                                    | 0   | no    |
 
 ## N. Save, leave, come back
 
