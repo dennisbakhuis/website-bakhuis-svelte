@@ -305,7 +305,7 @@ test(
         await page.waitForLoadState('networkidle');
         await key('ControlOrMeta+s');
         await overlay.saved();
-        await expectPushed(before, `Update dive #${number}`);
+        await expectPushed(before, `Draw the overlay of dive #${number}`);
         await overlay.button('Close').click();
         await expect(overlay.frame).toBeHidden();
         await expect(page.getByRole('textbox', { name: 'What happened' })).toHaveValue(
