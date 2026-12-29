@@ -152,7 +152,8 @@ async function ownerHears(name: string, number: number, since: Date, wrote?: str
   if (wrote) expect(text).toContain(`${name} wrote:\n\n${wrote}`);
   else expect(text).not.toContain('wrote:');
   expect(mail.Text, 'no address of a buddy in the mail').not.toContain(BUDDY);
-  return new URL(extractLink(mail, new RegExp(`/admin/dives/${number}$`, 'm'))).pathname;
+  const link = new URL(extractLink(mail, new RegExp(`/admin/dives/${number}#buddy-notes$`, 'm')));
+  return link.pathname + link.hash;
 }
 
 /** What the last copy put on the clipboard: the simulator's own, or Chrome's. */
@@ -269,6 +270,26 @@ async function expectInView(target: Locator, what: string): Promise<void> {
         const at = await placeOf(target);
         return at.top >= at.under && at.bottom <= at.screen ? 'in view' : JSON.stringify(at);
       },
+      { message: what, timeout: 5_000 },
+    )
+    .toBe('in view');
+}
+
+/** The whole element shows under the admin bar and above the Save bar or the keyboard. */
+async function expectClearOfBars(target: Locator, what: string): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        target.evaluate((element: Element) => {
+          const box = element.getBoundingClientRect();
+          const save = document.querySelector('.save-bar')?.getBoundingClientRect();
+          const bottom = Math.min(window.visualViewport!.height, save?.top ?? Infinity);
+          const top =
+            parseFloat(document.documentElement.style.getPropertyValue('--dl-admin-bar-h')) || 0;
+          return box.top >= top && box.bottom <= bottom
+            ? 'in view'
+            : `${Math.round(box.top)} to ${Math.round(box.bottom)}, room ${Math.round(top)} to ${Math.round(bottom)}`;
+        }),
       { message: what, timeout: 5_000 },
     )
     .toBe('in view');
@@ -703,7 +724,6 @@ test(
           .then(() => personNamed(device, fresh.first));
         Object.assign(fresh, { id: person!.id, slug: person!.slug });
         made.people.push(fresh.id);
-        await expect(page.getByRole('button', { name: `Remove ${fresh.first}` })).toBeVisible();
         await keyboardAway(device);
         await journey.look('the new dive filled in');
         number = Number(await page.getByLabel('Number').inputValue());
@@ -753,6 +773,7 @@ test(
         await press(device, ui.ask);
         await expect(ui.ask).toBeChecked();
         await expect(ui.askHint).toHaveText(`No e-mail address for ${fresh.first}, so not asked.`);
+        await expect(ui.askHint.getByRole('link'), 'one way to an address, not two').toHaveCount(0);
         await press(device, ui.save);
         await expect(
           ui.toast(`Sent to ${KNOWN.first}; ${fresh.first} has no e-mail address`),
@@ -817,6 +838,27 @@ test(
         },
       );
 
+      await journey.step('both buddies get a new link in one go', async () => {
+        const before = { known: links.known, first: links.first };
+        since = new Date();
+        await openNotes(device);
+        await press(device, ui.notes.getByRole('button', { name: 'Send 2 buddies a new link' }));
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toContainText(`Send ${KNOWN.first} and ${fresh.first} a new link?`);
+        await hand.tap(dialog.getByRole('button', { name: 'Send new links' }));
+        await expect(ui.toast(`New link sent to ${KNOWN.first} and ${fresh.first}`)).toBeVisible();
+        links.known = await mailTo(BUDDY, number, since);
+        links.first = await mailTo(fresh.mail, number, since);
+        expect(links.known).not.toBe(before.known);
+        expect(links.first).not.toBe(before.first);
+        for (const old of [before.known, before.first])
+          expect(await linkShows(old), 'an older link').toMatchObject({
+            signBox: false,
+            expired: true,
+          });
+        await settle(page);
+      });
+
       await device.signedOut();
 
       let signedAt = new Date();
@@ -860,7 +902,7 @@ test(
 
       await journey.step('Dennis gets a mail that the first buddy signed', async () => {
         links.admin = await ownerHears(KNOWN.first, number, signedAt, remark);
-        expect(links.admin).toBe(`/admin/dives/${number}`);
+        expect(links.admin).toBe(`/admin/dives/${number}#buddy-notes`);
       });
 
       await journey.step('the first doodle is stored and the page shows it', async () => {
@@ -910,7 +952,13 @@ test(
         await expect(ui.notes, 'a request is out: the notes are open').toBeVisible();
         await expect(ui.notesHead).toContainText('1 of 2 signed');
         await expect(ui.ask, 'an existing dive starts with the box off').not.toBeChecked();
-        await reach(device, ui.row(fresh.first));
+        await expect
+          .poll(async () => {
+            const at = await placeOf(ui.notesHead);
+            return at.top >= 0 && at.top < at.screen;
+          }, 'the link of the mail lands on the Buddy notes')
+          .toBe(true);
+        measures['Buddy notes after the link of the mail'] = await placeOf(ui.notesHead);
         await expect(ui.row(KNOWN.first)).toContainText(/signed on \d+ \w+/);
         await expect(ui.row(KNOWN.first)).toContainText(`“${remark}”`);
         await expect(
@@ -922,11 +970,15 @@ test(
         since = new Date();
         await press(device, ui.row(fresh.first).getByRole('button', { name: /^Resend/ }));
         await expect(ui.toast(`Sent to ${fresh.first} again`)).toBeVisible();
-        // Soft: on the phone the tap leaves the focus on the page's frame, and the steps go on.
-        await page.waitForTimeout(500);
-        expect
-          .soft(await focusOf(page), 'the focus stays on the button that was used')
+        await expect
+          .poll(() => focusOf(page), 'the focus stays on the button that was used')
           .toBe(`Resend to ${fresh.first}`);
+      });
+
+      await journey.step('the mail leads to the notes: two swipes at most, not four', () => {
+        const step = spent['6 Dennis sees who signed and asks the other again'];
+        if (device.phone) expect(step.swipes, 'swipes to the Resend button').toBeLessThanOrEqual(2);
+        return Promise.resolve();
       });
 
       await journey.step('the new link replaces the old one', async () => {
@@ -1405,7 +1457,11 @@ test(
       await expect(ui.save).toBeVisible();
 
       await journey.step('the buddy is taken off the dive: the mailed link stops', async () => {
+        // A tap before the page has come to life is lost: wait, and see the buddy go.
+        await settle(page);
         await press(device, page.getByRole('button', { name: `Remove ${KNOWN.first}` }));
+        await expect(page.getByRole('button', { name: `Remove ${KNOWN.first}` })).toHaveCount(0);
+        await expect(ui.unsaved).toBeVisible();
         await keyboardAway(device);
         await press(device, ui.save);
         await expect(page.getByText(/^Saved \d\d:\d\d/)).toBeVisible();
@@ -1438,11 +1494,20 @@ test(
           await press(device, ui.save);
           await expect(page.getByText(/^Saved \d\d:\d\d/)).toBeVisible();
           await settle(page);
-          since = new Date();
-          await press(device, ui.row(KNOWN.first).getByRole('button', { name: /^Ask/ }));
+          // Closed while nobody is asked: that says nothing about a request still to come.
+          await press(device, ui.notesHead);
+          await expect(ui.notes).toBeHidden();
+          await press(device, ui.ask);
+          await press(device, ui.save);
           await expect(ui.toast(`Sent to ${KNOWN.first}`)).toBeVisible();
+          await expect(ui.notes, 'asking opens the notes that were closed before').toBeVisible();
+          await settle(page);
+          await page.goto(`/admin/dives/${number}`);
+          await expect(ui.save).toBeVisible();
+          await settle(page);
+          await expect(ui.notes, 'closing before the request is forgotten').toBeVisible();
           await expect(ui.notesHead).toContainText('0 of 1 signed');
-          // Closed by hand it stays closed on this visit, while the request is out.
+          // Closed by hand while the request is out, they stay closed on this visit.
           await press(device, ui.notesHead);
           await expect(ui.notes).toBeHidden();
           await settle(page);
@@ -1451,6 +1516,24 @@ test(
           await settle(page);
           await expect(ui.notes, 'the notes stay closed after Dennis closed them').toBeHidden();
           await openNotes(device);
+          // Withdraw and ask again, each with the button in the notes.
+          const evelien = ui.row(KNOWN.first);
+          await press(device, evelien.getByRole('button', { name: /^Withdraw/ }));
+          await device.hand.tap(
+            page.getByRole('dialog').getByRole('button', { name: 'Withdraw', exact: true }),
+          );
+          await expect(evelien).toContainText('not asked');
+          await expect
+            .poll(() => focusOf(page), 'after Withdraw the focus is on what took its place')
+            .toBe(`Ask ${KNOWN.first} to sign`);
+          await settle(page);
+          since = new Date();
+          await press(device, evelien.getByRole('button', { name: /^Ask/ }));
+          await expect(evelien).toContainText(/asked on \d+ \w+/);
+          await expect
+            .poll(() => focusOf(page), 'after Ask the focus is on what took its place')
+            .toBe(`Resend to ${KNOWN.first}`);
+          await expect(ui.notesHead).toContainText('0 of 1 signed');
           links.second = await mailTo(BUDDY, number, since);
           expect(stateOf(await stored(device, number), KNOWN.id)).toBe('open');
           expect(await linkShows(links.first), 'the first mail stays dead').toMatchObject({
@@ -1690,6 +1773,7 @@ test(
     const { page, hand } = device;
     const made = { dives: [0], people: [] as string[], maps: [], sites: [] };
     const fresh = { first: `Link${stamp()}`, id: '', slug: '', mail: '' };
+    const other = { first: `Other${stamp()}`, id: '' };
     fresh.mail = `${fresh.first.toLowerCase()}@example.org`;
     const section = `south bank ${stamp()}`;
     const { part, spent } = workflow(journey);
@@ -1707,6 +1791,8 @@ test(
       const person = await api<Person>(device, 'POST', 'people', { first_name: fresh.first });
       Object.assign(fresh, { id: person.id, slug: person.slug });
       made.people.push(fresh.id);
+      other.id = (await api<Person>(device, 'POST', 'people', { first_name: other.first })).id;
+      made.people.push(other.id);
       number = (await api<{ number: number }>(device, 'GET', 'dives/next-number')).number;
       await api(device, 'POST', 'dives', {
         number,
@@ -1715,7 +1801,7 @@ test(
         max_depth_m: 8,
         visibility: 'public',
         site_id: SITE.id,
-        people_ids: [KNOWN.id, fresh.id],
+        people_ids: [KNOWN.id, fresh.id, other.id],
       });
       made.dives[0] = number;
       await begin(device);
@@ -1730,6 +1816,55 @@ test(
         await expect(ui.unsaved).toBeVisible();
       });
 
+      await journey.step(
+        'by the Save button: two address fields open, and an address that is none stops the save',
+        async () => {
+          const bar = ui.saveBar;
+          await press(device, ui.ask);
+          await expect(ui.askHint).toHaveText(
+            `No e-mail address for ${fresh.first} and ${other.first}, so not asked.`,
+          );
+          await expect(ui.askHint.getByRole('link')).toHaveCount(0);
+          await press(device, ui.addAddress(fresh.first));
+          await expect(ui.address(bar, fresh.first)).toBeFocused();
+          await keyboardAway(device);
+          await press(device, ui.addAddress(other.first));
+          const field = ui.address(bar, other.first);
+          await expect(field).toBeFocused();
+          await expect(ui.address(bar, fresh.first), 'the first field stays open').toBeVisible();
+          await hand.typeOn('no address at all');
+          await keyboardAway(device);
+          await press(device, ui.save);
+          const error = bar.locator('.dl-field-error');
+          await expect(error).toHaveText('This is not an e-mail address');
+          await expect(bar).toContainText(
+            `Dive not saved: check the e-mail address for ${other.first}.`,
+          );
+          await expect(field, 'the focus is at the field that is wrong').toBeFocused();
+          await page.waitForTimeout(700);
+          await expectInView(field, 'the field that is wrong shows');
+          await expectInView(error, 'its error shows');
+          const at = { error: await placeOf(error), field: await placeOf(field) };
+          measures['malformed address by the Save button'] = {
+            ...at,
+            keyboard: device.phone && (await keyboardIsOpen(page)),
+          };
+          expect(at.error.bottom, 'the error stands above the input').toBeLessThanOrEqual(
+            at.field.top,
+          );
+          await journey.look('by the Save button: an address that is none', { axe: false });
+          await settle(page);
+          expect((await stored(device, number)).section ?? null, 'not saved').toBeNull();
+          expect(await mailedSince(since)).toEqual([]);
+          await keyboardAway(device);
+          for (let field = 0; field < 2; field += 1)
+            await press(device, bar.getByRole('button', { name: 'Cancel' }).first());
+          await keyboardAway(device);
+          await press(device, ui.ask);
+          await expect(ui.ask).not.toBeChecked();
+        },
+      );
+
       await part('1 copy the sign link of the buddy without an address', async () => {
         await openNotes(device);
         await expect(ui.notesHead).toContainText('nobody asked yet');
@@ -1738,7 +1873,10 @@ test(
         await expect(shown).toHaveValue(new RegExp(`/dive/${number}\\?sign=`));
         links.first = await shown.inputValue();
         await expect.poll(() => clipboard(device), 'what was copied').toBe(links.first);
-        measures['focus after "Copy link"'] = await focusOf(page);
+        await expect
+          .poll(() => focusOf(page), 'the focus stays on the button that was used')
+          .toBe(`Copy link for ${fresh.first}`);
+        await expectClearOfBars(shown, 'the new link shows above the Save bar');
         await journey.look('a sign link to send by hand', { axe: false });
       });
 
@@ -1769,7 +1907,10 @@ test(
           .poll(() => clipboard(device), 'what was copied after the question')
           .toBe(links.second);
         await expect(row).toContainText('Copied. Send it');
-        measures['focus after "Make new link"'] = await focusOf(page);
+        await expect
+          .poll(() => focusOf(page), 'the focus is back on the button after the question')
+          .toBe(`Copy link for ${fresh.first}`);
+        await expectClearOfBars(shown, 'the new link still shows above the Save bar');
       });
 
       await journey.step('the earlier link is dead, the new one signs', async () => {
@@ -1783,10 +1924,26 @@ test(
 
       await journey.step('an address that is none stops the save of the dive', async () => {
         const field = ui.address(row, fresh.first);
+        // The message about the copied link lies over the field for some seconds: put it away.
+        await reach(device, field);
+        if (await coveredBy(field)) {
+          measures['a message lay over the address field'] = true;
+          await hand.tap(page.locator('.toast button').first());
+          await expect(page.locator('.toast')).toHaveCount(0);
+        }
         await typeIn(device, field, 'no address at all');
         await keyboardAway(device);
         await press(device, ui.save);
-        await expect(row).toContainText('This is not an e-mail address');
+        const error = row.locator('.dl-field-error');
+        await expect(error).toHaveText('This is not an e-mail address');
+        await page.waitForTimeout(700);
+        await expectClearOfBars(field, 'the field that is wrong shows');
+        await expectClearOfBars(error, 'its error shows');
+        const at = { error: await placeOf(error), field: await placeOf(field) };
+        measures['malformed address in the notes'] = at;
+        expect(at.error.bottom, 'the error stands above the input').toBeLessThanOrEqual(
+          at.field.top,
+        );
         await expect(ui.saveBar).toContainText(
           `Dive not saved: check the e-mail address for ${fresh.first}.`,
         );
@@ -1810,7 +1967,9 @@ test(
         ).toBeVisible();
         await expect(field).toHaveCount(0);
         await expect(page).toHaveURL(new RegExp(`/admin/dives/${number}$`));
-        measures['focus after "Save address" in the notes'] = await focusOf(page);
+        await expect
+          .poll(() => focusOf(page), 'the focus goes on to the next thing to do for this buddy')
+          .toBe(`Resend to ${fresh.first}`);
         await keyboardAway(device);
       });
 
