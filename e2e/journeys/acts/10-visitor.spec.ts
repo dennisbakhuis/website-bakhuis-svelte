@@ -189,7 +189,7 @@ test(
       await expect
         .poll(() => page.locator('#work').evaluate((el) => el.getBoundingClientRect().top))
         .toBeLessThan(120);
-      await expect(page.locator('#work .work-card')).toHaveCount(5);
+      await expect(page.locator('#work .work-card')).toHaveCount(4);
       const newTab = (words: string, href: string) => [
         `${words} (opens in a new tab)`,
         href,
@@ -198,7 +198,6 @@ test(
       expect(await linksIn(page, '#work')).toEqual([
         newTab('Source on GitHub', 'https://github.com/dennisbakhuis/divelog'),
         ['The live log', '/dive', null],
-        newTab('Profile on LinkedIn', '/go/linkedin?from=home-work'),
         newTab('Source on GitHub', 'https://github.com/dennisbakhuis/pigeonXT'),
         newTab('Read the series', 'https://towardsdatascience.com/tagged/python-10-minutes-a-day'),
         newTab(

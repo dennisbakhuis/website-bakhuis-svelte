@@ -68,14 +68,6 @@ export const work: WorkItem[] = [
     ],
   },
   {
-    title: 'Grid analytics at TenneT',
-    description:
-      'ML systems and data pipelines for the Dutch–German high-voltage grid: forecasting, anomaly detection and the plumbing that keeps them honest.',
-    tags: ['ML', 'Data engineering'],
-    year: '2021 – now',
-    links: [{ label: 'Profile on LinkedIn', go: 'linkedin', from: 'home-work' }],
-  },
-  {
     title: 'pigeonXT',
     description:
       'A Jupyter widget for fast, keyboard-driven labelling of text and images. Used by data teams that would rather label than build labelling tools.',
@@ -92,7 +84,7 @@ export const work: WorkItem[] = [
   {
     title: 'Python 10 Minutes a Day',
     description:
-      'A 40-part series on Towards Data Science taking readers from zero to comfortable Python, ten minutes at a time.',
+      'A 25-part series on Towards Data Science taking readers from zero to comfortable Python, ten minutes at a time.',
     tags: ['Writing', 'Teaching'],
     year: '2020',
     links: [

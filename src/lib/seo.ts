@@ -14,7 +14,7 @@ export const cvMeta: Record<CvView, PageMeta> = {
   business: {
     title: `CV for business — ${site.name}`,
     description:
-      'Lead data scientist at TenneT with a PhD in fluid dynamics. Work, skills, projects and education, with an academic version one click away.',
+      'AI and emerging technology expert at TenneT with a PhD in fluid dynamics. Work, skills, projects and education, with an academic version one click away.',
   },
   academia: {
     title: `CV for academia — ${site.name}`,
