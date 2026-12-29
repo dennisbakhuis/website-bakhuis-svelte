@@ -248,7 +248,7 @@ deploy key) is documented in the infrastructure repo.
 **Behind the proxy.** `ADDRESS_HEADER=x-forwarded-for` and `XFF_DEPTH=1` (adapter-node) must
 be set for both site containers, and the proxy must write that header: the limits of the contact
 form and of the bot check count by visitor address (an IPv6 address by its /64). The form also
-sends at most 20 mails an hour in all. With `SMTP_USERNAME` set, mail goes only over TLS unless
+sends at most 20 mails an hour in all, at most 10 tries an hour from one address. With `SMTP_USERNAME` set, mail goes only over TLS unless
 the mail server is local.
 
 **Workflows.** Actions are pinned by commit, with the release in a comment; raise a pin with

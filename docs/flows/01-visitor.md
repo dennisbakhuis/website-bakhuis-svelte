@@ -111,7 +111,7 @@ Not in a journey:
 - **Steps:** the visitor reads the message under the form and tries again later or goes to LinkedIn.
 - **Ends:** the form stays, with what was typed. Nothing is sent.
 - **Errors and empty states:**
-  - More than five sends from one address in ten minutes: "Too many messages in a row - please try again in a few minutes." Sends with a mistake in them count too, because each reaches the server; five empty sends were answered 400 and the sixth 429, with this line under "Check the highlighted fields and try again."
+  - More than five sends from one address in ten minutes: "Too many messages in a row - please try again later, or message me on LinkedIn." The same line answers the eleventh try within an hour from one address, and the twenty-first mail within an hour from anyone. Sends with a mistake in them count too, because each reaches the server; five empty sends were answered 400 and the sixth 429, with this line under "Check the highlighted fields and try again."
   - The human check token is unknown or was used before: "The human check expired. Tick it again and resend." Code only.
   - The mail could not be sent, or the request itself failed: "Sending failed. Try again in a minute, or message me on LinkedIn." with a link through `/go/linkedin?from=contact-error`. Code only.
 - **Phone:** nothing.

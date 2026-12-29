@@ -2,7 +2,12 @@ import { RateLimiter, type Rate } from 'sveltekit-rate-limiter/server';
 import type { RequestEvent } from '@sveltejs/kit';
 import { E2E_DISABLE_RATE_LIMITER } from '$app/env/private';
 
-const CONTACT_PER_CLIENT: Rate = [5, '10m'];
+// The hour's share keeps one visitor under the total, also where two of their
+// hours fall inside one hour of it: at most 9 and 10 of the 20.
+const CONTACT_PER_CLIENT: Rate[] = [
+  [5, '10m'],
+  [10, 'h'],
+];
 const CONTACT_TOTAL: Rate = [20, 'h'];
 // One visit takes one challenge and one redeem.
 const CAP_PER_CLIENT: Rate = [30, 'm'];
@@ -32,7 +37,7 @@ export function clientKey(address: string): string {
 
 export type Limiter = { isLimited: (event: RequestEvent) => Promise<boolean> };
 
-function limit(rate: Rate, key: (event: RequestEvent) => string): Limiter {
+function limit(rate: Rate | Rate[], key: (event: RequestEvent) => string): Limiter {
   const limiter = new RateLimiter({
     plugins: [{ rate, hash: async (event: RequestEvent) => key(event) }],
     maxItems: MAX_TRACKED,

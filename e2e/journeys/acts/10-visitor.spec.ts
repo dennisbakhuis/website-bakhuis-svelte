@@ -13,7 +13,7 @@ import { compose, restartService } from '../support/stack.ts';
 
 const CONTACT = 'contact@example.org';
 const DAY_MS = 86_400_000;
-const LIMITED = 'Too many messages in a row — please try again in a few minutes.';
+const LIMITED = 'Too many messages in a row — please try again later, or message me on LinkedIn.';
 const SUMMARY = 'Check the highlighted fields and try again.';
 const FAILED = 'Sending failed. Try again in a minute, or message me on LinkedIn.';
 

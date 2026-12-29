@@ -46,6 +46,36 @@ describe('contactLimiter', () => {
     await expect(contactLimiter.isLimited(from('203.0.113.8'))).resolves.toBe(false);
   });
 
+  it('never lets one address keep a second visitor out, over six hours', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    // The counters' cache holds on to `performance`, so its clock is moved by hand.
+    const start = Date.now();
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => Date.now() - start);
+    const refused: string[] = [];
+
+    // A second visitor every half hour from minute 70, at every minute of it in turn.
+    for (let phase = 0; phase < 30; phase++) {
+      const { contactLimiter, contactTotalLimiter } = await load();
+      const send = async (address: string) =>
+        !(await contactLimiter.isLimited(from(address))) &&
+        !(await contactTotalLimiter.isLimited(from(address)));
+
+      for (let minute = 0; minute < 360; minute++) {
+        // A first try that sends nothing, then all it gets, timed to the end of its hour.
+        if (minute === 0) await contactLimiter.isLimited(from('203.0.113.7'));
+        if (minute >= 40) for (let i = 0; i < 6; i++) await send('203.0.113.7');
+        if (minute >= 70 && minute % 30 === phase && !(await send(`198.51.100.${minute % 250}`))) {
+          refused.push(`phase ${phase}, minute ${minute}`);
+        }
+        await vi.advanceTimersByTimeAsync(60_000);
+      }
+    }
+
+    expect(refused).toEqual([]);
+    clock.mockRestore();
+    vi.useRealTimers();
+  }, 30_000);
+
   it('counts the addresses of one IPv6 /64 together', async () => {
     const { contactLimiter } = await load();
     let i = 0;
