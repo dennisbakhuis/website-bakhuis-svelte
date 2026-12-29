@@ -1869,7 +1869,7 @@ test(
         await openNotes(device);
         await expect(ui.notesHead).toContainText('nobody asked yet');
         await press(device, copy);
-        await expect(ui.toast(`Link for ${fresh.first} copied; no mail was sent`)).toBeVisible();
+        await expect(row).toContainText('Copied. Send it');
         await expect(shown).toHaveValue(new RegExp(`/dive/${number}\\?sign=`));
         links.first = await shown.inputValue();
         await expect.poll(() => clipboard(device), 'what was copied').toBe(links.first);
@@ -1924,13 +1924,8 @@ test(
 
       await journey.step('an address that is none stops the save of the dive', async () => {
         const field = ui.address(row, fresh.first);
-        // The message about the copied link lies over the field for some seconds: put it away.
         await reach(device, field);
-        if (await coveredBy(field)) {
-          measures['a message lay over the address field'] = true;
-          await hand.tap(page.locator('.toast button').first());
-          await expect(page.locator('.toast')).toHaveCount(0);
-        }
+        expect(await coveredBy(field), 'nothing lies over the address field').toBeFalsy();
         await typeIn(device, field, 'no address at all');
         await keyboardAway(device);
         await press(device, ui.save);

@@ -456,6 +456,10 @@ test(
 
       await journey.step('the signed note', async () => {
         await page.reload();
+        // Nobody is asked any more, so the notes stay closed under a heading that counts.
+        const heading = page.locator('summary', { hasText: 'Buddy notes' });
+        await expect(heading).toContainText('1 of 1 signed');
+        await heading.click();
         await expect(notes).toBeVisible();
         await expect(buddyRow).toContainText(/signed on /);
         await expect(buddyRow).toContainText(`Good dive ${u}`);
