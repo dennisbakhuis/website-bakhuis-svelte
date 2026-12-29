@@ -4,7 +4,7 @@ A goal of its own: drawing a map and drawing what was dived are a pleasure, on a
 
 - **Map editor:** draws the map of a site (`SiteMapEditor.svelte`, in the site's Maps tab).
 - **Overlay editor:** draws on it what one dive did (`DiveRouteEditor.svelte`; "route editor" in `07-editors.md`).
-- **The jobs** Dennis does with them are in `EDITOR-JOBS.md`, 115 in all. That list is the scope.
+- **The jobs** Dennis does with them are in `EDITOR-JOBS.md`, 120 in all. That list is the scope. The objects and marks they use are in `EDITOR-OBJECTS.md`.
 
 Both live in the kit and share the map view (`SiteMapView.svelte`). Together they are one tool: the same frame, gestures, words, icons and places for undo, zoom, done and save, on both devices.
 
@@ -79,9 +79,9 @@ Also the whole shape as drawn and the map revision, so the dive can always be sh
 
 ## What you may change
 
-- Layout, controls, gestures and wording of both editors, what they share, and the ways into them. Start from what the measurements show, not from taste. Prefer removing steps over adding options: 115 jobs must not become 115 buttons. A tool shows only what fits the thing selected.
+- Layout, controls, gestures and wording of both editors, what they share, and the ways into them. Start from what the measurements show, not from taste. Prefer removing steps over adding options: 120 jobs must not become 120 buttons. A tool shows only what fits the thing selected.
 - On the Mac the full-screen frame of the phone may replace the editor inside the page. The JSON box and the survey fields stay reachable.
-- **The file format, for these jobs only** (approved by Dennis with this goal): new optional fields for overlays (parts, free lines on any map, kinds of legs, the shape as it was drawn, an overlay on the locator map) and for maps (turn and size of an object, place of a name). Old files read and look exactly the same, a file without the new things is written as before, `docs/FORMAT.md`, the validator, the server, the kit and the API types change together, and no file is converted. Anything else about the format waits for Dennis.
+- **The file format, for these jobs only** (approved by Dennis with this goal): new optional fields for overlays (parts, free lines on any map, kinds of legs, the shape as it was drawn, an overlay on the locator map, kinds of marks) and for maps (turn and size of an object, place of a name, new kinds of objects). Old files read and look exactly the same, a file without the new things is written as before, `docs/FORMAT.md`, the validator, the server, the kit and the API types change together, and no file is converted. Anything else about the format waits for Dennis.
 - Not without Dennis: removing a feature, a new dependency, a full rewrite, changing files in bulk.
 
 ## Known on 29 December 2026
@@ -115,7 +115,7 @@ Actions then, phone and Mac: M1 8/11, M2 21/30, M3 16/24, M4 10/11, M5 16/18, M6
 
 "Clear" is judged by someone who doesn't know the editor. A new agent gets only the job in Dennis's words and a screenshot. It says what it would tap, click, drag or type; you do that and show the next screenshot. It never sees the code, these docs or earlier attempts.
 
-- **What:** the tasks M1 to M6 and R1 to R5 of `07-editors.md`, plus these stories: a line found in a known cave, from the middle of the old line, with an object beside it (B3, D1); tidy a crowded map (E1, E6, D6, E10); a free route on a lake, two bends corrected and one added (J1, L1, L2); a cave dive with a piece off the line and a second part (I6, I7); a dive on a site without a map (H7); a map corrected, then drawn anew, after three dives were drawn on it (T2, T7). Each on the phone and on the Mac.
+- **What:** the tasks M1 to M6 and R1 to R5 of `07-editors.md`, plus these stories: a line found in a known cave, from the middle of the old line, with an object beside it (B3, D1); tidy a crowded map (E1, E6, D6, E10); a free route on a lake, two bends corrected and one added (J1, L1, L2); a cave dive with a piece off the line and a second part (I6, I7); a dive on a site without a map (H7); a scooter dive with the drop and the pick-up marked (J6, K6); a map corrected, then drawn anew, after three dives were drawn on it (T2, T7). Each on the phone and on the Mac.
 - **Pass:** finished without a hint in at most 1.5 times the actions of the shortest path, by two different agents on the same version.
 - Every hesitation or wrong tap is a finding, also in a passed test. Repeat it only for stories whose editor code changed.
 

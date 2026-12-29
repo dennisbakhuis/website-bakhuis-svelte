@@ -8,17 +8,18 @@ One goal covers it all: a one-time setup (stages 1 to 4), then cycles of a test 
 
 ## Which file to read
 
-| File             | When                                                                          |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `SAFETY.md`      | first, in every stage and cycle, and by every subagent                        |
-| `SETUP.md`       | setup stages 1 to 4                                                           |
-| `CYCLE.md`       | every cycle                                                                   |
-| `FIXING.md`      | before fixing anything                                                        |
-| `EDITORS.md`     | for the two map editors: from setup stage 2 on, and when improving them       |
-| `SELECTION.md`   | when building or changing the selection script, or when its output is unclear |
-| `SUBAGENTS.md`   | before starting a subagent                                                    |
-| `EDITOR-JOBS.md` | with `EDITORS.md`: every job the two editors must do                          |
-| `GOALS.md`       | for Dennis: the /goal commands to paste                                       |
+| File                | When                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `SAFETY.md`         | first, in every stage and cycle, and by every subagent                        |
+| `SETUP.md`          | setup stages 1 to 4                                                           |
+| `CYCLE.md`          | every cycle                                                                   |
+| `FIXING.md`         | before fixing anything                                                        |
+| `EDITORS.md`        | for the two map editors: from setup stage 2 on, and when improving them       |
+| `SELECTION.md`      | when building or changing the selection script, or when its output is unclear |
+| `SUBAGENTS.md`      | before starting a subagent                                                    |
+| `EDITOR-JOBS.md`    | with `EDITORS.md`: every job the two editors must do                          |
+| `EDITOR-OBJECTS.md` | with `EDITOR-JOBS.md`: the objects and marks                                  |
+| `GOALS.md`          | for Dennis: the /goal commands to paste                                       |
 
 A cycle needs this file, `SAFETY.md`, `CYCLE.md` and, once something is broken, `FIXING.md`. Each rule is written in one file; the others point to it.
 

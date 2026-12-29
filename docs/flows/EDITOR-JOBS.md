@@ -57,15 +57,17 @@ What Dennis does with the two editors, from the smallest edit to a whole map, on
 
 ## D. Objects, names and signs
 
-| ID  | Job                                          | Steps                                                                          | Max | Today |
-| --- | -------------------------------------------- | ------------------------------------------------------------------------------ | --- | ----- |
-| D1  | Put an object beside a line and name it      | "Object", tap beside the line, type. It stands loose: the line does not change | 3   | yes   |
-| D2  | Another one of the same kind                 | Tap again, type                                                                | 2   | yes   |
-| D3  | Choose or change what it is                  | Object selected: "Kind", pick                                                  | 3   | yes   |
-| D4  | Give it a depth, a note or a colour          | Object selected: type or pick                                                  | 2   | yes   |
-| D5  | Turn it or make it larger (a wreck, a plane) | Object selected: drag its handle, or type degrees and metres                   | 2   | no    |
-| D6  | Move a name that covers something            | Tap the name, drag it                                                          | 2   | no    |
-| D7  | A name or note without an object             | "Object", kind "Text", tap, type                                               | 5   | ?     |
+| ID  | Job                                          | Steps                                                                               | Max | Today |
+| --- | -------------------------------------------- | ----------------------------------------------------------------------------------- | --- | ----- |
+| D1  | Put an object beside a line and name it      | "Object", tap beside the line, type. It stands loose: the line does not change      | 3   | yes   |
+| D2  | Another one of the same kind                 | Tap again, type                                                                     | 2   | yes   |
+| D3  | Choose or change what it is                  | Object selected: "Kind", pick                                                       | 3   | yes   |
+| D4  | Give it a depth, a note or a colour          | Object selected: type or pick                                                       | 2   | yes   |
+| D5  | Turn it or make it larger (a wreck, a plane) | Object selected: drag its handle, or type degrees and metres                        | 2   | no    |
+| D6  | Move a name that covers something            | Tap the name, drag it                                                               | 2   | no    |
+| D7  | A name or note without an object             | "Object", kind "Text", tap, type                                                    | 5   | ?     |
+| D8  | Choose an object from pictures               | "Object"; the last used come first, or "Find" and type "fiets"; tap it, tap the map | 4   | no    |
+| D9  | Turn an "Other" into a real kind             | Its name says what it is: "Make it a bicycle?", yes                                 | 2   | no    |
 
 ## E. Move, change and remove
 
@@ -147,13 +149,16 @@ An overlay stands on its own: see `EDITORS.md`, "Overlays stand on their own".
 
 ## K. Marks and notes on an overlay
 
-| ID  | Job                                                | Steps                          | Max | Today |
-| --- | -------------------------------------------------- | ------------------------------ | --- | ----- |
-| K1  | A note at a spot                                   | "Note", tap, type              | 3   | yes   |
-| K2  | Several notes in a row                             | Tap, type; tap, type           | 2   | ?     |
-| K3  | The turning point, also later, also somewhere else | "Turn", tap the spot           | 2   | yes   |
-| K4  | Change, move or remove a note                      | Tap it; type, drag or "Delete" | 2   | yes   |
-| K5  | An overlay of notes only, without a route          | As K1; save                    | 3   | ?     |
+| ID  | Job                                                     | Steps                                                          | Max | Today |
+| --- | ------------------------------------------------------- | -------------------------------------------------------------- | --- | ----- |
+| K1  | A note at a spot                                        | "Note", tap, type                                              | 3   | yes   |
+| K2  | Several notes in a row                                  | Tap, type; tap, type                                           | 2   | ?     |
+| K3  | The turning point, also later, also somewhere else      | "Turn", tap the spot                                           | 2   | yes   |
+| K4  | Change, move or remove a note                           | Tap it; type, drag or "Delete"                                 | 2   | yes   |
+| K5  | An overlay of notes only, without a route               | As K1; save                                                    | 3   | ?     |
+| K6  | Mark where I left the scooter, and where I picked it up | "Mark", "Scooter left", tap the spot; the same for the pick-up | 3   | no    |
+| K7  | Mark a cylinder left behind, a jump, a cookie, a stop   | As K6                                                          | 3   | no    |
+| K8  | Mark what I saw, or where a photo was taken             | "Mark", "Seen" or "Photo", tap the spot, choose                | 4   | no    |
 
 ## L. Correct an overlay
 
