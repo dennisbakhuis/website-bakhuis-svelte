@@ -2,12 +2,13 @@ import path from 'node:path';
 import { parse } from 'yaml';
 import type { Lane } from '../types.ts';
 import { isLane, LANES } from './browsers.ts';
+import { JOB_ID, type MappedJob } from './jobs.ts';
 import { FLOW_ID } from './journeys.ts';
 import { errorText, ROOT_NAMES, type RootName, type Trees } from './sources.ts';
 
 /**
- * `flow-map.yml`: which code each flow depends on. All keys below; `sharedRoutes` and `retired`
- * may be left out. Any mistake makes the whole map invalid, and then everything runs.
+ * `flow-map.yml`: which code each flow depends on. All keys below; `sharedRoutes`, `jobs`
+ * and `retired` may be left out. Any mistake makes the whole map invalid, and then everything runs.
  *
  * ```yaml
  * areas:                     # kebab-case name: root, globs and, if it serves requests, routes
@@ -23,6 +24,7 @@ import { errorText, ROOT_NAMES, type RootName, type Trees } from './sources.ts';
  *   divelog: [...]           # the last three are optional
  * lanes:                     # driver code per lane (paths in the site repo)
  *   chrome: [...]
+ *   webkit: [...]
  *   ios: [...]
  *   safari: [...]
  * editors:                   # areas that hold the code of the two map editors
@@ -33,6 +35,8 @@ import { errorText, ROOT_NAMES, type RootName, type Trees } from './sources.ts';
  *   - { root: site, globs: ['README.md'], reason: text for people }
  * flows:
  *   01-2.1: { areas: [site-contact], lanes: [chrome, ios], modes: { captcha: false } }
+ * jobs:                      # editor job: its flow; lanes and why only when it leaves one out
+ *   G5: { flow: 07-2.6, lanes: [chrome, webkit], why: a finger cannot point }
  * retired:
  *   01-9.9: 2026-12-28
  * ```
@@ -51,6 +55,8 @@ export interface FlowMap {
   sharedRoutes: string[];
   ignore: { root: RootName; globs: string[]; reason: string }[];
   flows: Record<string, MappedFlow>;
+  /** Editor job to the flow that proves it. */
+  jobs: Record<string, MappedJob>;
   retired: Record<string, string>;
 }
 export interface Area {
@@ -105,7 +111,7 @@ export function parseFlowMap(text: string): { map?: FlowMap; problems: string[] 
 
   only(
     data,
-    ['areas', 'shared', 'lanes', 'editors', 'sharedRoutes', 'ignore', 'flows', 'retired'],
+    ['areas', 'shared', 'lanes', 'editors', 'sharedRoutes', 'ignore', 'flows', 'jobs', 'retired'],
     'flow map',
   );
   const areas = section('areas');
@@ -178,12 +184,31 @@ export function parseFlowMap(text: string): { map?: FlowMap; problems: string[] 
     check(isTexts(flow.lanes) && flow.lanes.every(isLane), `flow ${id}: no or unknown lanes`);
     check(flow.modes === undefined || isObject(flow.modes), `flow ${id}: modes is no map`);
   }
+  const jobs: Record<string, MappedJob> = {};
+  for (const [id, job] of Object.entries(section('jobs', false))) {
+    const flow = isObject(job) ? flows[String(job.flow)] : undefined;
+    if (!isObject(job) || !isObject(flow) || !isTexts(flow.lanes)) {
+      check(false, `job ${id}: no known flow`);
+      continue;
+    }
+    only(job, ['flow', 'lanes', 'why'], `job ${id}`);
+    check(JOB_ID.test(id), `job ${id}: not a job id`);
+    const lanes = job.lanes ?? flow.lanes;
+    const own = flow.lanes;
+    const known = isTexts(lanes) && lanes.every((lane) => own.includes(lane));
+    check(known, `job ${id}: a lane its flow does not have`);
+    check(
+      job.lanes === undefined || (typeof job.why === 'string' && job.why.trim()),
+      `job ${id}: say why it leaves out a lane`,
+    );
+    jobs[id] = { flow: String(job.flow), lanes: lanes as Lane[], why: job.why as string };
+  }
   for (const [id, date] of Object.entries(section('retired', false))) {
     check(/^\d{4}-\d{2}-\d{2}$/.test(String(date)), `retired ${id}: no date`);
     check(!Object.hasOwn(flows, id), `flow ${id} is retired and mapped`);
   }
   if (problems.length) return { problems };
-  return { map: { sharedRoutes: [], retired: {}, ...data } as unknown as FlowMap, problems };
+  return { map: { sharedRoutes: [], retired: {}, ...data, jobs } as unknown as FlowMap, problems };
 }
 
 /** Match a path with a glob in which `[` and `]` are plain characters. */

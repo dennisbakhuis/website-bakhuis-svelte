@@ -19,7 +19,7 @@ record waiting <finding id> <recommendation>
 record bug <id> --flow <id> --lane <lane> --title <text> --detail <text>
 record doc-check <flow>...
 record cycle <clean> <to run> <bugs> <waiting> <fixed> <editor tasks>
-record first-use <task> --agent <name> --actions <n> [--failed] [--notes <text>]
+record first-use <task or story> --device phone|mac --agent <name> --actions <n> [--failed] [--notes <text>]
 record review --agent <name> [--major <text>]...`;
 
 export function record([what, ...args]: string[]): number {
@@ -34,6 +34,7 @@ export function record([what, ...args]: string[]): number {
       title: { type: 'string' },
       detail: { type: 'string' },
       agent: { type: 'string' },
+      device: { type: 'string' },
       actions: { type: 'string' },
       failed: { type: 'boolean' },
       notes: { type: 'string' },
@@ -82,11 +83,14 @@ export function record([what, ...args]: string[]): number {
       return 0;
     }
     case 'first-use': {
+      if (values.device !== 'phone' && values.device !== 'mac')
+        throw new Error('give --device phone or --device mac');
       const now = snapshot();
       recordFirstUse(
         file,
         {
-          task: positionals[0] as 'M1',
+          task: positionals[0]!,
+          device: values.device,
           agent: values.agent ?? '',
           passed: !values.failed,
           actions: Number(values.actions),

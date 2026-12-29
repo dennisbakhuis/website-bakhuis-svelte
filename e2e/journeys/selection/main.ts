@@ -35,8 +35,8 @@ const DEFAULTS: Context = {
 
 class UsageError extends Error {}
 
-const USAGE = `select [--all] [--flow <id>]... [--lanes chrome,ios] [--max-age <days>]
-status [--lanes chrome,ios]
+const USAGE = `select [--all] [--flow <id>]... [--lanes chrome,webkit,ios] [--max-age <days>]
+status [--lanes chrome,webkit,ios]
 coverage
 content update
 finding close <id> --reason <text>`;

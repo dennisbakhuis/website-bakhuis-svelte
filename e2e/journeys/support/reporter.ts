@@ -85,6 +85,7 @@ export default class JourneyReporter implements Reporter {
         error: failed[0]?.error?.message,
         screenshots: dataOf(last)?.screenshots ?? [],
         actions: dataOf(last)?.actions,
+        sizes: dataOf(last)?.sizes,
         requests: [
           ...new Set(test.results.flatMap((result) => dataOf(result)?.requests ?? [])),
         ].sort(),

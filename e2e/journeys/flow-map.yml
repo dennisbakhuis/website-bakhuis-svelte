@@ -198,7 +198,11 @@ areas:
     globs: ['divelog_server/services/signing.py']
   server-admin:
     root: server
-    globs: ['divelog_server/api/v1/admin.py', 'divelog_server/services/{admin_views,images}.py']
+    globs:
+      [
+        'divelog_server/api/v1/admin.py',
+        'divelog_server/services/{admin_views,images,heif_tiles}.py',
+      ]
     routes: ['/api/v1/admin/**']
   server-import:
     root: server
@@ -269,6 +273,7 @@ shared:
 
 lanes:
   chrome: ['e2e/journeys/support/device/chrome.ts']
+  webkit: ['e2e/journeys/support/device/chrome.ts']
   ios: ['e2e/journeys/support/device/{ios,iosPage}.ts', 'e2e/journeys/ios/**']
   safari: ['e2e/journeys/support/device/safari.ts']
 

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import type { Lane } from './types.ts';
+import { isLane } from './selection/browsers.ts';
 import { REPORTS_DIR } from './support/paths.ts';
 import { preflight, provesOffline } from './support/preflight.ts';
 import { buildImages, prepareRun, removeCopies, startStack, stopStack } from './support/stack.ts';
@@ -77,8 +77,8 @@ async function main([command = '', ...args]: string[]): Promise<number> {
           flow: { type: 'string', multiple: true },
         },
       });
-      const lane = values.lane as Lane;
-      if (!['chrome', 'ios', 'safari'].includes(lane)) throw new Error('give --lane <lane>');
+      const lane = values.lane;
+      if (!isLane(lane)) throw new Error('give --lane <lane>');
       const { runLane, tryLane } = await import('./support/lane-run.ts');
       if (command === 'try') return tryLane(lane, positionals);
       if (existsSync(CURRENT)) throw new Error('a stack is up already: pnpm journeys down');

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, beforeEach, describe, test } from 'node:test';
-import type { Finding, Outcome } from '../types.ts';
+import type { Finding, Lane, Outcome } from '../types.ts';
+import { allowed, readJobs, withinMax } from './jobs.ts';
 import { runSelectionCommand } from './main.ts';
 import {
   openFinding,
@@ -12,6 +13,7 @@ import {
   recordStage,
   setWaiting,
   STAGES,
+  STORIES,
   TASKS,
   type State,
 } from './state.ts';
@@ -19,12 +21,22 @@ import { workOutStatus } from './status.ts';
 import { World } from './world.ts';
 
 /** Both editor tests of the small world, with the actions of every task. */
-function recordEditors(world: World, actions = 10, outcomes: Record<string, Outcome> = {}): void {
-  const run = world.laneRun('ios', outcomes);
+function recordEditors(
+  world: World,
+  actions = 10,
+  outcomes: Record<string, Outcome> = {},
+  lane: Lane = 'ios',
+): void {
+  const run = world.laneRun(lane, outcomes);
   for (const [title, letter] of Object.entries({ draw: 'M', route: 'R' }))
     run.results.find((result) => result.title === title)!.actions = Object.fromEntries(
-      TASKS.filter((task) => task.startsWith(letter)).map((task) => [task, actions]),
+      [...TASKS, ...STORIES]
+        .filter((task) => task.startsWith(letter) || (letter === 'M' && task.startsWith('S')))
+        .map((task) => [task, actions]),
     );
+  const named = (title: string) => run.results.find((result) => result.title === title)!;
+  Object.assign(named('draw').actions!, { A1: 2 }, lane === 'ios' ? {} : { G5: 0 });
+  Object.assign(named('route'), { sizes: { B1: 3 } }).actions!.B1 = 6;
   world.record(run);
 }
 
@@ -32,11 +44,13 @@ function finish(world: World): void {
   const file = world.roots.state;
   const now = world.snap();
   STAGES.forEach((stage) => recordStage(file, stage));
-  world.record(world.laneRun('chrome'));
+  recordEditors(world, 10, {}, 'chrome');
+  recordEditors(world, 10, {}, 'webkit');
   recordEditors(world);
-  for (const task of TASKS)
-    for (const agent of ['a', 'b'])
-      recordFirstUse(file, { task, agent, passed: true, actions: 15 }, now, now);
+  for (const task of [...TASKS, ...STORIES])
+    for (const device of ['phone', 'mac'] as const)
+      for (const agent of ['a', 'b'])
+        recordFirstUse(file, { task, device, agent, passed: true, actions: 15 }, now, now);
   recordDesignReview(file, { agent: 'c', major: [] }, now, now);
 }
 
@@ -104,6 +118,21 @@ describe('MET', () => {
       (state.editors.firstUse[0]!.actions = 16),
     'a passed first-use test': (state) => (state.editors.firstUse[0]!.passed = false),
     'first-use tests on this code': (state) => (state.editors.firstUse[0]!.code = ''),
+    'a first-use pass on the Mac': (state) => {
+      state.editors.firstUse = state.editors.firstUse.filter((item) => item.device !== 'mac');
+    },
+    'a first-use pass of a story': (state) => {
+      state.editors.firstUse = state.editors.firstUse.filter((item) => item.task !== 'S3');
+    },
+    'a job in one lane': (state) => delete state.editors.counts.webkit!.A1,
+    'the counts of a lane': (state) => delete state.editors.counts.webkit,
+    'a clean pass of a job': (state) => (state.editors.counts.chrome!.A1!.outcome = 'unstable'),
+    'a job within its Max': (state) => (state.editors.counts.chrome!.A1!.runs[0]!.actions = 3),
+    'the n of a job that needs one': (state) => delete state.editors.counts.chrome!.B1!.runs[0]!.n,
+    'a job counted in the test of its flow': (state) =>
+      (state.editors.counts.ios!.A1!.flows = ['07-1.2']),
+    'a Mac at most one action above the phone': (state) =>
+      (state.editors.counts.ios!.B1!.runs[0]!.actions = 4),
     'the design review': (state) => delete state.editors.review,
     'a design review on this code': (state) => (state.editors.review!.code = ''),
     'a design review without major problems': (state) => (state.editors.review!.major = ['one']),
@@ -128,6 +157,13 @@ describe('MET', () => {
     'a mapped place for each file': () => world.write('site', { 'new.ts': '' }),
     'a retest after a fix': () => world.write('site', { 'src/contact.ts': 'fixed' }),
     'a smoke test after a new version': () => world.write('site', { VERSION: '2.0.0\n' }),
+    'the list of jobs': () => rmSync(path.join(world.roots.site, 'docs/flows/EDITOR-JOBS.md')),
+    'a readable list of jobs': () =>
+      world.edit('site', 'docs/flows/EDITOR-JOBS.md', '| 2 each |', '| some |'),
+    'a flow for each job': () =>
+      world.edit('site', 'e2e/journeys/flow-map.yml', '  A1: { flow: 07-1.1 }\n', ''),
+    'a stricter Max that still holds': () =>
+      world.edit('site', 'docs/flows/EDITOR-JOBS.md', '| tap | 2 |', '| tap | 1 |'),
     'the baselines': () => world.edit('site', 'docs/flows/07-editors.md', '10 (8 taps)', 'unknown'),
     'the browser': () => (world.versions.ios = ''),
   };
@@ -141,8 +177,12 @@ describe('MET', () => {
   test('never with an open bug, with a coverage gap, or for no lanes', () => {
     assert.equal(workOutStatus(world.snap(), readState(world.roots.state), []).verdict, 'OPEN');
     assert.equal(
-      workOutStatus(world.snap(), readState(world.roots.state), ['chrome', 'ios', 'safari'])
-        .verdict,
+      workOutStatus(world.snap(), readState(world.roots.state), [
+        'chrome',
+        'webkit',
+        'ios',
+        'safari',
+      ]).verdict,
       'OPEN',
     );
     openFinding(world.roots.state, bug());
@@ -152,15 +192,62 @@ describe('MET', () => {
   test('a change to one editor drops its own first-use passes and the review', () => {
     world.write('divelog', { 'packages/kit/src/route/Route.svelte': 'other' });
     const text = status().lines.join('\n');
-    assert.match(text, /M1: clean; .* 2 of 2 agents/);
-    assert.match(text, /R1: not clean \(editor code changed\); .* 0 of 2 agents/);
+    assert.match(text, /M1: clean;/);
+    assert.match(text, /M1: phone 2 of 2 agents .*mac 2 of 2 agents/);
+    assert.match(text, /R1: not clean \(editor code changed\);/);
+    assert.match(text, /R1: phone 0 of 2 agents .*mac 0 of 2 agents/);
+    assert.match(text, /S1: phone 0 of 2 agents/);
     assert.match(text, /design review: on older code/);
   });
 });
 
+describe('jobs', () => {
+  test('a line per job and platform, with its Max', () => {
+    const text = status().lines.join('\n');
+    assert.match(text, /^ {2}A1 webkit: works; actions 2; Max 2$/m);
+    assert.match(text, /^ {2}B1 ios: works; actions 6 for n=3; Max 2 each = 6$/m);
+    assert.match(text, /^ {2}G5 ios: not for this lane \(a finger cannot point\)$/m);
+    assert.match(text, /jobs done: 8\/8 \(3 jobs, per lane\)/);
+  });
+
+  test('a state from before the jobs keeps its results and has none of them', () => {
+    const { state } = readState(world.roots.state);
+    const old = structuredClone(state) as unknown as Record<string, Record<string, unknown>>;
+    delete old.lanes!.webkit;
+    delete old.editors!.counts;
+    writeFileSync(world.roots.state, JSON.stringify(old));
+    const read = readState(world.roots.state);
+    assert.equal(read.problem, undefined);
+    assert.equal(read.state.lanes.chrome['01-1.1']!.outcome, 'clean');
+    assert.match(status().lines.join('\n'), /A1 chrome: not tested/);
+  });
+
+  test('a rerun that no longer counts a job drops the old count', () => {
+    world.record(world.laneRun('webkit'));
+    assert.match(status().lines.join('\n'), /A1 webkit: not tested/);
+  });
+
+  test('the forms of a Max', () => {
+    assert.equal(allowed('4 each', 3), 12);
+    assert.equal(allowed('2 + n', 5), 7);
+    assert.equal(allowed('n', 5), 5);
+    assert.equal(allowed('-'), Infinity);
+    assert.equal(allowed('1 + n'), undefined);
+    assert.ok(withinMax('0', { actions: 0 }));
+    assert.ok(!withinMax('n', { actions: 1 }));
+    assert.equal(readJobs('| A1 | x | tap | lots | yes |').problems.length, 1);
+  });
+});
+
 describe('WAITING', () => {
-  const fail = (findings: Finding[]) =>
-    world.record({ ...world.laneRun('chrome', { contact: 'failed' }), findings });
+  const fail = (findings: Finding[]) => {
+    const run = world.laneRun('chrome', { contact: 'failed' });
+    world.record({
+      ...run,
+      findings,
+      results: run.results.filter(({ flows }) => !flows[0]?.startsWith('07')),
+    });
+  };
 
   test('when only Dennis can go on', () => {
     fail([bug()]);
@@ -220,11 +307,11 @@ describe('the commands', () => {
   });
 
   test('select with its options', async () => {
-    assert.match((await run('select'))[1], /\n0 to run, 10 reused$/);
+    assert.match((await run('select'))[1], /\n0 to run, 14 reused$/);
     const [code, text] = await run('select', '--flow', '01-1.1', '--lanes', 'ios');
     assert.equal(code, 0);
     assert.match(text, /^run {3}01-1\.1 +ios +forced$/m);
-    assert.match((await run('select', '--all'))[1], /\n10 to run, 0 reused$/);
+    assert.match((await run('select', '--all'))[1], /\n14 to run, 0 reused$/);
     for (const wrong of [['--flow', '09-9.9'], ['--max-age', 'x'], ['--lanes', 'moon'], ['--skip']])
       assert.equal((await run('select', ...wrong))[0], 2, wrong.join(' '));
   });

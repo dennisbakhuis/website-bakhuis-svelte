@@ -2,20 +2,25 @@ import type { Finding, Lane } from '../types.ts';
 import { checkCoverage } from './coverage.ts';
 import { describeChanges, type Snapshot } from './fingerprint.ts';
 import { type Decision, select } from './select.ts';
+import { allowed, readJobs, withinMax } from './jobs.ts';
 import {
   bothEditors,
+  codeOf,
   EDITOR_LANE,
   editorOf,
+  type Hand,
+  HAND_LANES,
   readBaselines,
   STAGES,
   type State,
+  STORIES,
   TASKS,
 } from './state.ts';
 
 export type Verdict = 'MET' | 'WAITING' | 'OPEN';
 
 /** The lanes of the goal unless `--lanes` says otherwise (docs/flows/GOALS.md). */
-export const GOAL_LANES: readonly Lane[] = ['chrome', 'ios'];
+export const GOAL_LANES: readonly Lane[] = ['chrome', 'webkit', 'ios'];
 
 const FIRST_USE_FACTOR = 1.5;
 
@@ -101,24 +106,13 @@ export function workOutStatus(
     const clean = isCurrent && record!.outcome === 'clean' && flowsClean;
     const efficient =
       isCurrent && record!.actions > 0 && baseline !== undefined && record!.actions <= baseline;
-    const tries = state.editors.firstUse.filter(
-      (test) => test.task === task && Boolean(code) && test.code === code,
-    );
-    const passed = new Set(
-      tries
-        .filter(
-          (test) => isCurrent && test.passed && test.actions <= FIRST_USE_FACTOR * record!.actions,
-        )
-        .map((test) => test.agent),
-    );
     const moved =
       record?.firstBaseline !== undefined && record.firstBaseline !== baseline
         ? `, was ${record.firstBaseline} at the first run`
         : '';
     lines.push(
       `  ${task}: ${clean ? 'clean' : record ? `not clean (${isCurrent ? record.outcome : 'editor code changed'})` : 'no result'}; ` +
-        `actions ${record?.actions ?? '-'} (baseline ${baseline ?? 'missing'}${moved}); ` +
-        `first use ${passed.size} of 2 agents passed, ${tries.length} tried`,
+        `actions ${record?.actions ?? '-'} (baseline ${baseline ?? 'missing'}${moved})`,
     );
     const isHeld =
       isCurrent &&
@@ -128,15 +122,111 @@ export function workOutStatus(
     else {
       need(clean, `editor task ${task}: no valid clean pass`);
       need(efficient, `editor task ${task}: more actions than the baseline, or not counted`);
-      need(passed.size >= 2, `editor task ${task}: first-use test not passed by two agents`);
-      if (clean && efficient && passed.size >= 2) tasksDone += 1;
+      if (clean && efficient) tasksDone += 1;
     }
   }
+  lines.push(`  tasks done: ${tasksDone}/${TASKS.length}`);
+
+  lines.push('first use:');
+  for (const task of [...TASKS, ...STORIES]) {
+    const code = codeOf(snapshot, task);
+    const results = (Object.keys(HAND_LANES) as Hand[]).map((device) => {
+      const shortest = state.editors.counts[HAND_LANES[device]]?.[task];
+      const most = shortest ? Math.max(...shortest.runs.map((run) => run.actions)) : 0;
+      const tries = state.editors.firstUse.filter(
+        (test) =>
+          test.task === task &&
+          (test.device ?? 'phone') === device &&
+          Boolean(code) &&
+          test.code === code,
+      );
+      const passed = new Set(
+        tries
+          .filter((test) => test.passed && test.actions <= FIRST_USE_FACTOR * most)
+          .map((test) => test.agent),
+      );
+      need(passed.size >= 2, `first use of ${task} on the ${device}: not passed by two agents`);
+      const counts = tries.map((test) => `${test.passed ? '' : 'failed at '}${test.actions}`);
+      return (
+        `${device} ${passed.size} of 2 agents passed` +
+        ` (shortest ${most || 'not counted'}; tried ${counts.join(', ') || 'none'})`
+      );
+    });
+    lines.push(`  ${task}: ${results.join('; ')}`);
+  }
+
+  const { jobs, problems: unreadable } = readJobs(snapshot.docs.jobs);
+  open.push(...unreadable);
+  lines.push('jobs:');
+  const byLane = new Map(
+    lanes.map((lane) => [lane, select(snapshot, loaded, { lanes: [lane] }).decisions]),
+  );
+  let [works, wanted] = [0, 0];
+  for (const job of jobs) {
+    const mapped = snapshot.map?.jobs[job.id];
+    if (!mapped) {
+      lines.push(`  ${job.id}: no flow in the flow map (${job.name})`);
+      open.push(`job ${job.id}: no flow in the flow map`);
+      continue;
+    }
+    for (const lane of lanes) {
+      if (!mapped.lanes.includes(lane)) {
+        lines.push(`  ${job.id} ${lane}: not for this lane (${mapped.why ?? 'its flow is not'})`);
+        if (!mapped.why) open.push(`job ${job.id} in lane ${lane}: left out without a reason`);
+        continue;
+      }
+      wanted += 1;
+      const record = state.editors.counts[lane]?.[job.id];
+      const clean =
+        record?.outcome === 'clean' &&
+        record.flows.includes(mapped.flow) &&
+        record.flows.every((flow) =>
+          byLane.get(lane)!.some((decision) => decision.flow === flow && !decision.own),
+        );
+      const quick =
+        Boolean(record?.runs.length) && record!.runs.every((run) => withinMax(job.max, run));
+      const phone = state.editors.counts.ios?.[job.id]?.runs ?? [];
+      const level =
+        lane === 'ios' ||
+        job.max === '-' ||
+        !record ||
+        record.runs.every((run) =>
+          phone
+            .filter((other) => other.n === run.n)
+            .every((other) => run.actions <= other.actions + 1),
+        );
+      const counts = (record?.runs ?? []).map(
+        (run) => `${run.actions}${run.n === undefined ? '' : ` for n=${run.n}`}`,
+      );
+      const limits = (record?.runs ?? [{ actions: 0 }]).map(
+        (run) => allowed(job.max, run.n) ?? '?',
+      );
+      const fine = clean && quick && level;
+      if (fine) works += 1;
+      const why = !record
+        ? 'not tested'
+        : !clean
+          ? 'no valid clean pass'
+          : !quick
+            ? 'too many actions'
+            : level
+              ? 'works'
+              : 'more than one action above the phone';
+      lines.push(
+        `  ${job.id} ${lane}: ${why}; actions ${job.max === '-' ? 'not counted' : counts.join(', ') || '-'}` +
+          `; Max ${job.max}${/n|each/.test(job.max) && record ? ` = ${limits.join(', ')}` : ''}`,
+      );
+      if (fine) continue;
+      const held = !clean && record?.flows.some((flow) => waitingFlows.has(`${flow} ${lane}`));
+      (held ? waiting : open).push(`job ${job.id} in lane ${lane}: ${why}`);
+    }
+  }
+  lines.push(`  jobs done: ${works}/${wanted} (${jobs.length} jobs, per lane)`);
+
   const { review } = state.editors;
   const reviewed = Boolean(review?.code) && review!.code === bothEditors(snapshot.editors);
   lines.push(
-    `  tasks done: ${tasksDone}/${TASKS.length}`,
-    `  design review: ${!review ? 'none' : `${reviewed ? '' : 'on older code, '}${review.major.length} major problems open`}`,
+    `design review: ${!review ? 'none' : `${reviewed ? '' : 'on older code, '}${review.major.length} major problems open`}`,
     ...(review?.major ?? []).map((problem) => `    ${problem}`),
   );
   need(reviewed, 'no design review of the current editor code');

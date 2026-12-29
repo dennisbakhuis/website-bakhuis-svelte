@@ -14,6 +14,7 @@ import type { Finding, JourneyResult, Lane, LaneRun, Outcome } from '../types.ts
 import { isLane, LANES } from './browsers.ts';
 import { describeChanges, type Input, type Inputs, type Snapshot } from './fingerprint.ts';
 import { type EditorName, requestGaps } from './flowmap.ts';
+import type { Counted } from './jobs.ts';
 import { isSmoke, testsOf } from './journeys.ts';
 import { errorText, isMissing, sha } from './sources.ts';
 
@@ -55,8 +56,22 @@ export interface TaskRecord {
   code: string;
 }
 
+/** The counted runs of one task, job or story in one lane. */
+export interface CountRecord {
+  outcome: FlowOutcome;
+  runs: Counted[];
+  flows: string[];
+  date: string;
+  runId: string;
+}
+
+export type Hand = 'phone' | 'mac';
+
 export interface FirstUse {
+  /** An editor task or a story. */
   task: string;
+  /** Results from before 29 December 2026 have none: they were done on the phone. */
+  device?: Hand;
   /** The agent that tried it: two different ones must pass. */
   agent: string;
   /** Finished the task without a hint. */
@@ -94,6 +109,8 @@ export interface State {
   docChecks: Record<string, { date: string; inputs: Record<string, string> }>;
   editors: {
     tasks: Record<string, TaskRecord>;
+    /** Per lane, everything that was counted in it. */
+    counts: Partial<Record<Lane, Record<string, CountRecord>>>;
     firstUse: Recorded<FirstUse>[];
     review?: Recorded<DesignReview>;
   };
@@ -102,6 +119,10 @@ export interface State {
 }
 
 export const TASKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'R1', 'R2', 'R3', 'R4', 'R5'] as const;
+/** The stories under "First-use test" in `EDITORS.md`, in their order. */
+export const STORIES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'] as const;
+/** The lane whose shortest path a first-use test on that device is measured against. */
+export const HAND_LANES: Record<Hand, Lane> = { phone: 'ios', mac: 'chrome' };
 export const STAGES = [1, 2, 3, 4] as const;
 /** The editors are tested by touch: only this lane counts for their tasks. */
 export const EDITOR_LANE: Lane = 'ios';
@@ -110,13 +131,13 @@ export const editorOf = (task: string): EditorName => (task.startsWith('M') ? 'm
 
 export const emptyState = (): State => ({
   version: SCHEMA_VERSION,
-  lanes: { chrome: {}, ios: {}, safari: {} },
+  lanes: { chrome: {}, webkit: {}, ios: {}, safari: {} },
   smoke: {},
   files: {},
   findings: [],
   closed: [],
   docChecks: {},
-  editors: { tasks: {}, firstUse: [] },
+  editors: { tasks: {}, counts: {}, firstUse: [] },
   cycles: [],
   stages: {},
 });
@@ -166,6 +187,17 @@ function isState(value: unknown): value is State {
         has(item, { ...RECORD, actions: 'number', code: 'string' }) &&
         Array.isArray((item as Loose).flows),
     ) &&
+    isObject(editors.counts) &&
+    all(editors.counts, (lane) =>
+      all(
+        lane,
+        (item) =>
+          has(item, RECORD) &&
+          Array.isArray((item as Loose).flows) &&
+          Array.isArray((item as Loose).runs) &&
+          ((item as Loose).runs as unknown[]).every((run) => has(run, { actions: 'number' })),
+      ),
+    ) &&
     Array.isArray(editors.firstUse) &&
     editors.firstUse.every((item) =>
       has(item, {
@@ -184,6 +216,13 @@ function isState(value: unknown): value is State {
   );
 }
 
+/** What later versions of the script added, empty in an older state: nothing was tested there. */
+function withNewParts(value: unknown): unknown {
+  if (isObject(value) && isObject(value.lanes)) value.lanes.webkit ??= {};
+  if (isObject(value) && isObject(value.editors)) value.editors.counts ??= {};
+  return value;
+}
+
 /** Read the state. With a `problem` the state is empty and nothing may be reused. */
 export function readState(file: string): { state: State; problem?: string; missing?: boolean } {
   let text: string;
@@ -197,7 +236,7 @@ export function readState(file: string): { state: State; problem?: string; missi
     const value: unknown = JSON.parse(text);
     if (isObject(value) && value.version !== SCHEMA_VERSION)
       return { state: emptyState(), problem: 'state is from another script version' };
-    if (isState(value)) return { state: value };
+    if (isState(withNewParts(value))) return { state: value as State };
   } catch {
     // Reported below, together with JSON of the wrong shape.
   }
@@ -426,6 +465,27 @@ function recordTasks(state: State, run: LaneRun, before: Snapshot, after: Snapsh
   }
 }
 
+/** Replace what was counted for the flows of this run; a count its test no longer makes goes. */
+function recordCounts(state: State, run: LaneRun): void {
+  const rerun = new Set(run.results.flatMap((result) => result.flows));
+  const counts = Object.fromEntries(
+    Object.entries(state.editors.counts[run.lane] ?? {}).filter(
+      ([, record]) => !record.flows.some((flow) => rerun.has(flow)),
+    ),
+  );
+  for (const id of new Set(run.results.flatMap((result) => Object.keys(result.actions ?? {})))) {
+    const results = run.results.filter((result) => result.actions?.[id] !== undefined);
+    counts[id] = {
+      outcome: worst(results.map((result) => result.outcome)),
+      runs: results.map((result) => ({ actions: result.actions![id]!, n: result.sizes?.[id] })),
+      flows: [...new Set(results.flatMap((result) => result.flows))],
+      date: run.finishedAt,
+      runId: run.runId,
+    };
+  }
+  state.editors.counts[run.lane] = counts;
+}
+
 /**
  * Record a finished lane, once. `before` is a snapshot from before the stack was built, `after`
  * one from after the last test. A result whose code changed in between is recorded, not reused.
@@ -457,6 +517,7 @@ export function recordLane(file: string, run: LaneRun, before: Snapshot, after: 
         versions: { ...after.versions, browser },
       };
     }
+    recordCounts(state, run);
     if (run.lane === EDITOR_LANE) recordTasks(state, run, before, after);
     replaceFindings(state, run);
   });
@@ -511,6 +572,10 @@ export function recordStage(file: string, stage: (typeof STAGES)[number]): void 
   });
 }
 
+/** Fingerprint of the editor a task needs; a story may use both. */
+export const codeOf = (snapshot: Snapshot, task: string): string =>
+  task.startsWith('S') ? bothEditors(snapshot.editors) : (snapshot.editors[editorOf(task)] ?? '');
+
 /** Record a first-use test, with snapshots from before and after it. */
 export function recordFirstUse(
   file: string,
@@ -518,13 +583,14 @@ export function recordFirstUse(
   before: Snapshot,
   after: Snapshot,
 ): void {
-  if (!(TASKS as readonly string[]).includes(test.task)) throw new Error(`no task ${test.task}`);
+  if (![...TASKS, ...STORIES].some((task) => task === test.task))
+    throw new Error(`no task ${test.task}`);
   if (!test.agent.trim()) throw new Error('a first-use test needs the name of its agent');
   if (!Number.isInteger(test.actions) || test.actions < 1)
     throw new Error('a first-use test needs its number of actions');
   updateState(file, (state) => {
-    const code = sameCode(before, after, editorOf(test.task));
-    state.editors.firstUse.push({ ...test, date: now(), code });
+    const [first, code] = [codeOf(before, test.task), codeOf(after, test.task)];
+    state.editors.firstUse.push({ ...test, date: now(), code: first === code ? code : '' });
   });
 }
 

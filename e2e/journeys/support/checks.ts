@@ -7,6 +7,8 @@ import { SITE_URL } from './paths.ts';
 /**
  * The checks on every page. What each lane can see:
  *
+ * WebKit sees what Chrome sees.
+ *
  * | Check                                | chrome | ios                                       | safari  |
  * | ------------------------------------ | ------ | ----------------------------------------- | ------- |
  * | console errors, uncaught exceptions  | all    | all while the inspector is attached       | in-page |
@@ -87,7 +89,7 @@ export function watch(page: Page, lane: Lane, allowed: RegExp[]): { found: RawFi
     if (/^https?:/.test(url) && new URL(url).origin !== SITE_URL)
       add('A request to another site', url);
   };
-  if (lane === 'chrome') page.on('request', (request) => away(request.url()));
+  if (lane === 'chrome' || lane === 'webkit') page.on('request', (request) => away(request.url()));
   else page.on('response', (response) => away(response.url()));
   return { found };
 }

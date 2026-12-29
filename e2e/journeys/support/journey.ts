@@ -4,7 +4,7 @@ import { test as base, type BrowserContextOptions } from '@playwright/test';
 import type { Lane } from '../types.ts';
 import { actionsSoFar } from './actions.ts';
 import { accessibility, overflow, watch, type RawFinding } from './checks.ts';
-import { openChrome } from './device/chrome.ts';
+import { openDesktop } from './device/chrome.ts';
 import type { Device } from './device/types.ts';
 import { requestsBetween } from './requests.ts';
 
@@ -19,7 +19,7 @@ import { requestsBetween } from './requests.ts';
  *     });
  *   });
  *
- * `device` is the browser of the lane: desktop Chrome, or Safari on the iPhone (one per run, so
+ * `device` is the browser of the lane: desktop Chrome or WebKit, or Safari on the iPhone (one per run, so
  * start with `signIn` or `signedOut`). `journey.look` runs the page checks and takes the
  * screenshot. A finding of severity bug fails the test at its end, so later steps still run.
  */
@@ -30,6 +30,7 @@ export interface JourneyData {
   findings: (RawFinding & { step: string; screenshot?: string })[];
   screenshots: string[];
   actions: Record<string, number>;
+  sizes: Record<string, number>;
   requests: string[];
   browser: string;
   failedStep?: string;
@@ -46,8 +47,11 @@ export interface Journey {
   expectErrors(...patterns: RegExp[]): void;
   /** Something seen that is not an assertion: polish, or a bug that need not stop the journey. */
   note(finding: RawFinding): void;
-  /** Count the hand's actions of one editor task. */
-  count<T>(task: string, run: () => Promise<T>): Promise<T>;
+  /**
+   * Count the hand's actions of one editor task (`M1`), job (`B3`) or story (`S1`). `n` is the n of
+   * a Max such as `1 + n`: how many points, stations or parts were drawn.
+   */
+  count<T>(task: string, run: () => Promise<T>, n?: number): Promise<T>;
 }
 
 interface Worker {
@@ -81,7 +85,11 @@ export const test = base.extend<
       await worker.phone.offline(false);
       return;
     }
-    const device = await openChrome(browser, chromeOptions);
+    const device = await openDesktop(
+      lane === 'webkit' ? 'webkit' : 'chrome',
+      browser,
+      chromeOptions,
+    );
     await use(device);
     await device.close();
   },
@@ -93,6 +101,7 @@ export const test = base.extend<
       findings: [],
       screenshots: [],
       actions: {},
+      sizes: {},
       requests: [],
       browser: device.description,
     };
@@ -139,10 +148,11 @@ export const test = base.extend<
       },
       expectErrors: (...patterns) => void allowed.push(...patterns),
       note: (finding) => add(finding, data.screenshots.at(-1)),
-      async count(task, run) {
+      async count(task, run, n) {
         const before = actionsSoFar();
         const result = await run();
         data.actions[task] = actionsSoFar() - before;
+        if (n !== undefined) data.sizes[task] = n;
         return result;
       },
     };

@@ -20,7 +20,7 @@ const both = (flow: string, reason: string) => ({
   [`${flow} chrome`]: reason,
   [`${flow} ios`]: reason,
 });
-const ALL = 10;
+const ALL = 12;
 
 const changeState = (change: (state: ReturnType<typeof readState>['state']) => void): void => {
   const { state } = readState(world.roots.state);

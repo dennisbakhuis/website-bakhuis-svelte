@@ -5,7 +5,13 @@ import { SITE_URL } from '../paths.ts';
 import { clearStorage, ownerSession } from './session.ts';
 import type { Device, Hand, Point, Target } from './types.ts';
 
-/** Desktop Chrome. Requests that would leave this Mac are refused before they are sent. */
+/**
+ * A desktop browser with mouse, wheel and keyboard: Chrome, or the WebKit of Playwright, which is
+ * close to Safari but not the same (docs/flows/EDITORS.md, "Platforms"). Requests that would leave this Mac are
+ * refused before they are sent.
+ */
+
+export type DesktopLane = 'chrome' | 'webkit';
 
 export async function pointOf(target: Target): Promise<Point> {
   if ('x' in target) return target;
@@ -18,7 +24,7 @@ export async function pointOf(target: Target): Promise<Point> {
     : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-function mouseHand(page: Page): Hand {
+function mouseHand(page: Page, lane: DesktopLane): Hand {
   return {
     async tap(target) {
       countAction();
@@ -50,6 +56,7 @@ function mouseHand(page: Page): Hand {
       await sleep(200);
     },
     async pinch(at, scale) {
+      if (lane !== 'chrome') throw new Error('only Chrome can be sent a real pinch');
       countAction();
       const { x, y } = await pointOf(at);
       const session = await page.context().newCDPSession(page);
@@ -88,7 +95,8 @@ function mouseHand(page: Page): Hand {
   };
 }
 
-export async function openChrome(
+export async function openDesktop(
+  lane: DesktopLane,
   browser: Browser,
   options: BrowserContextOptions = {},
 ): Promise<Device> {
@@ -105,13 +113,13 @@ export async function openChrome(
   );
   const page = await context.newPage();
   return {
-    lane: 'chrome',
+    lane,
     page,
-    hand: mouseHand(page),
+    hand: mouseHand(page, lane),
     phone: Boolean(options.hasTouch),
-    description: `Chrome ${browser.version()}`,
+    description: `${lane === 'chrome' ? 'Chrome' : 'WebKit'} ${browser.version()}`,
     async signIn() {
-      const session = await ownerSession('chrome');
+      const session = await ownerSession(lane);
       await context.addCookies([{ ...session, url: SITE_URL, httpOnly: true, sameSite: 'Lax' }]);
     },
     async signedOut() {

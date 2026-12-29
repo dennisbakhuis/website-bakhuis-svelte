@@ -2,9 +2,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { takeSnapshot } from '../selection/fingerprint.ts';
 import { DEFAULT_ROOTS } from '../selection/main.ts';
+import { LANES } from '../selection/browsers.ts';
 import { select } from '../selection/select.ts';
 import { readState } from '../selection/state.ts';
-import type { Finding, Lane, LaneRun } from '../types.ts';
+import type { Finding, LaneRun } from '../types.ts';
 import { REPORTS_DIR } from './paths.ts';
 
 /** `report.md`, `findings.jsonl` and `gallery.html` of one run. */
@@ -14,9 +15,7 @@ const escape = (text: string) =>
 
 export function writeReport(runId: string): string {
   const folder = path.join(REPORTS_DIR, runId);
-  const lanes = (['chrome', 'ios', 'safari'] as Lane[]).filter((lane) =>
-    existsSync(path.join(folder, lane, 'lane.json')),
-  );
+  const lanes = LANES.filter((lane) => existsSync(path.join(folder, lane, 'lane.json')));
   const runs = lanes.map(
     (lane) => JSON.parse(readFileSync(path.join(folder, lane, 'lane.json'), 'utf8')) as LaneRun,
   );

@@ -58,6 +58,8 @@ const SITE: Record<string, string> = {
   'docs/flows/07-editors.md': `# 07\n\n## Tasks\n\n| Task | Record | Before |\n| --- | --- | --- |\n${tasks
     .map((task) => `| ${task} | x | 10 (8 taps) |`)
     .join('\n')}\n\n### 07-1.1 Draw a map\n\ntext\n\n### 07-1.2 Draw a route\n\ntext\n`,
+  'docs/flows/EDITOR-JOBS.md':
+    '# Jobs\n\n| ID | Job | Steps | Max | Today |\n| --- | --- | --- | --- | --- |\n| A1 | Open | tap | 2 | yes |\n| B1 | Go on | tap | 2 each | no |\n| G5 | Point | point | 0 | no |\n',
   'e2e/journeys/support/helper.ts': 'helper',
   'e2e/journeys/support/chrome.ts': 'chrome driver',
   'e2e/journeys/support/ios.ts': 'ios driver',
@@ -69,8 +71,8 @@ test('blog', { tag: '@01-1.2' }, async () => {});
   'e2e/journeys/acts/30-diver.spec.ts': `test('map', { tag: ['@03-1.1'] }, async () => {});
 test('dive', { tag: ['@03-1.2'] }, async () => {});
 `,
-  'e2e/journeys/acts/70-editors.spec.ts': `test('draw', { tag: ['@07-1.1', '@skip:chrome'] }, async () => {});
-test('route', { tag: ['@07-1.2', '@skip:chrome'] }, async () => {});
+  'e2e/journeys/acts/70-editors.spec.ts': `test('draw', { tag: ['@07-1.1'] }, async () => {});
+test('route', { tag: ['@07-1.2'] }, async () => {});
 `,
   'e2e/journeys/flow-map.yml': `areas:
   site-contact: { root: site, globs: ['src/contact.ts'], routes: ['/contact'] }
@@ -89,6 +91,7 @@ shared:
   commons: ['sites/**']
 lanes:
   chrome: ['e2e/journeys/support/chrome.ts']
+  webkit: ['e2e/journeys/support/chrome.ts']
   ios: ['e2e/journeys/support/ios.ts']
   safari: ['e2e/journeys/support/safari.ts']
 editors: { map: [kit-editor], route: [kit-route] }
@@ -96,13 +99,17 @@ ignore:
   - { root: site, globs: ['README.md', 'docs/**'], reason: text }
   - { root: site, globs: ['e2e/journeys/flow-map.yml', 'e2e/journeys/content.lock', 'e2e/journeys/acts/00-smoke.spec.ts'], reason: own rules }
   - { root: divelog, globs: ['README.md'], reason: text }
+jobs:
+  A1: { flow: 07-1.1 }
+  B1: { flow: 07-1.2 }
+  G5: { flow: 07-1.1, lanes: [chrome, webkit], why: a finger cannot point }
 flows:
   01-1.1: { areas: [site-contact], lanes: [chrome, ios] }
   01-1.2: { areas: [site-blog, content-posts], lanes: [chrome, ios] }
   03-1.1: { areas: [kit-map, content-log], lanes: [chrome, ios] }
   03-1.2: { areas: [server-dives, content-log], lanes: [chrome, ios] }
-  07-1.1: { areas: [kit-editor], lanes: [ios] }
-  07-1.2: { areas: [kit-route], lanes: [ios] }
+  07-1.1: { areas: [kit-editor], lanes: [chrome, webkit, ios] }
+  07-1.2: { areas: [kit-route], lanes: [chrome, webkit, ios] }
 `,
 };
 const DIVELOG: Record<string, string> = {
@@ -134,6 +141,7 @@ export class World {
   readonly roots: Roots;
   readonly versions: Record<Lane, string> = {
     chrome: 'Chrome 1',
+    webkit: 'WebKit 1 (1)',
     ios: 'iOS-1, iPhone, Xcode 1',
     safari: 'Safari 1, macOS 1',
   };
@@ -216,6 +224,7 @@ export class World {
   get browsers(): BrowserVersions {
     return {
       chrome: () => this.versions.chrome,
+      webkit: () => this.versions.webkit,
       ios: () => this.versions.ios,
       safari: () => this.versions.safari,
     };

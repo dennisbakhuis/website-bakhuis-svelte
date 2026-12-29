@@ -1,6 +1,6 @@
 /** What the parts of the harness hand to each other. */
 
-export type Lane = 'chrome' | 'safari' | 'ios';
+export type Lane = 'chrome' | 'webkit' | 'safari' | 'ios';
 
 /** `unstable`: failed first and passed when repeated. Only `clean` is ever reused. */
 export type Outcome = 'clean' | 'unstable' | 'failed' | 'skipped' | 'blocked' | 'not-testable';
@@ -32,8 +32,10 @@ export interface JourneyResult {
   outcome: Outcome;
   error?: string;
   screenshots: string[];
-  /** Actions counted per editor task, for example `{ M1: 12 }`. */
+  /** Actions counted per editor task, job or story, for example `{ M1: 12, B3: 4 }`. */
   actions?: Record<string, number>;
+  /** For a job whose Max depends on how much is drawn (`1 + n`): that n. */
+  sizes?: Record<string, number>;
   /** Paths requested during the test: site routes and `/api` paths, without query strings. */
   requests: string[];
 }

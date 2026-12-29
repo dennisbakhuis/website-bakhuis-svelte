@@ -15,10 +15,15 @@ export default defineConfig({
   fullyParallel: false,
   retries: Number(process.env.JOURNEY_RETRIES ?? 1),
   forbidOnly: true,
-  timeout: lane === 'chrome' ? 180_000 : 420_000,
+  timeout: ['chrome', 'webkit'].includes(lane) ? 180_000 : 420_000,
   expect: { timeout: 10_000 },
   grep: wanted ? new RegExp(`@(${wanted})(?=\\s|$)`) : undefined,
   grepInvert: new RegExp(`@skip:${lane}(?=\\s|$)`),
   reporter: [['./support/reporter.ts']],
-  use: { browserName: 'chromium', channel: 'chrome', headless: process.env.JOURNEY_HEADED !== '1' },
+  use: {
+    ...(lane === 'webkit'
+      ? { browserName: 'webkit' as const }
+      : { browserName: 'chromium' as const, channel: 'chrome' }),
+    headless: process.env.JOURNEY_HEADED !== '1',
+  },
 });

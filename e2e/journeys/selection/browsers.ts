@@ -1,7 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import type { Lane } from '../types.ts';
 
-export const LANES: readonly Lane[] = ['chrome', 'ios', 'safari'];
+export const LANES: readonly Lane[] = ['chrome', 'webkit', 'ios', 'safari'];
 export const DEVICE_NAME = 'Divelog test iPhone';
 
 export const isLane = (value: unknown): value is Lane => LANES.includes(value as Lane);
@@ -39,9 +42,29 @@ export function deviceVersion(listing: string): string {
   return found[0]!.join(', ');
 }
 
+/** The desktop WebKit that comes with this version of Playwright. */
+export function bundledWebkit(listing: string): string {
+  const { browsers } = JSON.parse(listing) as {
+    browsers: { name: string; revision: string; browserVersion?: string }[];
+  };
+  const found = browsers.find((browser) => browser.name === 'webkit');
+  if (!found) throw new Error('Playwright lists no WebKit');
+  return `WebKit ${found.browserVersion ?? '?'} (${found.revision})`;
+}
+
+const playwrightBrowsers = (): string =>
+  readFileSync(
+    path.join(
+      path.dirname(createRequire(import.meta.url).resolve('playwright-core/package.json')),
+      'browsers.json',
+    ),
+    'utf8',
+  );
+
 /** The browsers of this Mac. Reads only; starts no browser and no simulator. */
 export const installedBrowsers: BrowserVersions = {
   chrome: () => `Chrome ${Number.parseInt(appVersion('Google Chrome'), 10)}`,
+  webkit: () => bundledWebkit(playwrightBrowsers()),
   safari: () => `Safari ${appVersion('Safari')}, macOS ${read('sw_vers', '-productVersion')}`,
   ios: () =>
     [

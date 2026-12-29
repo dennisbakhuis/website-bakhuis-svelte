@@ -50,7 +50,7 @@ export interface Snapshot {
   product: string;
   /** Fingerprint of the code of each map editor; missing when it cannot be worked out. */
   editors: Partial<Record<EditorName, string>>;
-  docs: { exceptions: string; editors: string };
+  docs: { exceptions: string; editors: string; jobs: string };
   /** The files of one area. Throws when it matches none. */
   areaInput(name: string): Input;
   /** Inputs of a flow in a lane. `problem` says why they cannot be trusted. */
@@ -219,6 +219,7 @@ export function takeSnapshot(
     docs: {
       exceptions: readDoc('coverage-exceptions.md'),
       editors: readDoc('07-editors.md'),
+      jobs: readDoc('EDITOR-JOBS.md'),
     },
     problems,
     map,
