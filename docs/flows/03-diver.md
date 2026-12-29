@@ -255,15 +255,14 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 
 - **Starts:** `/dive/people/<slug>`.
 - **Steps:**
-  1. The first name and the numbers together.
-  2. "Where we dived" (a world map with dots), "Sites we dived together", "Countries together", "Trips together", "By year".
-  3. "380 dives with <first name>": the dives as in 03-1.3.
-- **Ends:** a dive, site or trip page.
+  1. The first name (or alias), never a last name.
+  2. "380 dives with <first name>": the dives as in 03-1.3. Nothing else: the numbers, the map, the sites, countries, trips and years together are only for Dennis, signed in.
+- **Ends:** a dive page.
 - **Errors and empty states:** an unknown slug gives the not-found page. A visitor never gets the part "Only you see this" (family name, e-mail, notes): the public data carries no private part.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/pages/PersonPage.svelte`, `packages/kit/src/lib/routes/public.ts` (`personRoute`).
-- **Checked:** in the running site (the headings, and that the public data has no private part).
+- **Checked:** in the running site (that the dives are the only heading, and that the public data has no private part, trips, years, countries or map).
 
 ### 03-6.3 The gear
 

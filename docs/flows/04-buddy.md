@@ -16,7 +16,7 @@ The admin's side (the tick box "E-mail buddies to sign" in the dive form, "Resen
 
 Not in a journey:
 
-- A link that is older than seven days (04-3.1): the stack cannot move the clock. Covered by the server's own tests.
+- A link that is older than 30 days (04-3.1): the stack cannot move the clock. Covered by the server's own tests.
 - "Too many tries" (04-3.2): it would block signing for every lane for ten minutes. Covered by the server's own tests.
 - A link whose dive went back to draft (04-3.1).
 
@@ -45,7 +45,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 - **Starts:** the link from the mail.
 - **Steps:**
   1. The dive page opens as any visitor sees it: title, number, date and times, place, facts, "Dived with", "On the map", "Profile".
-  2. Directly under the header is a box: "Hi <first name>, Dennis logged this dive with you. Sign it:" with a "Comment" field, a drawing pad, the tick box "Show my note on the dive page" (ticked) and the button "Sign the dive". When the dive has a map, "See the map of the dive" above the field leads to it, and "Back to signing the dive" under the map leads back while the dive can still be signed.
+  2. Directly under the header is a box: "Hi <first name>, Dennis logged this dive with you. Sign it:" with a "Comment" field, a drawing pad, the tick box "Show my note on the dive page" (ticked), the line "Visitors only see “<first name or alias>”, never your last name. That name has a page with links to your dives with Dennis. Want to change or hide something later? Ask Dennis." and the button "Sign the dive". When the dive has a map, "See the map of the dive" above the field leads to it, and "Back to signing the dive" under the map leads back while the dive can still be signed.
   3. The buddy can scroll down and read the dive first. Opening the link does not use it up; it can be opened as often as wanted until it expires.
 - **Ends:** the buddy knows which dive this is and sees where to sign. Nothing is stored and no cookie is set. The page is marked "noindex, nofollow" and is never cached.
 - **Errors and empty states:** see 04-3.1.
@@ -89,7 +89,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 
 ### 04-2.3 Open the link again after signing
 
-- **Starts:** the same link, later, within its seven days.
+- **Starts:** the same link, later, within its 30 days.
 - **Steps:** the dive opens as before. In place of the form the box says "You signed this dive on <day month>." For a note kept from the public page it adds "Your note is kept for Dennis; visitors of the dive page do not see it."
 - **Ends:** the buddy sees the own note under "Buddy notes". There is no way to change or take back a note; that goes through Dennis.
 - **Errors and empty states:** if Dennis deleted the note in the meantime: "This sign link was already used." and "The note is no longer on the dive. Ask Dennis for a new link if you want to sign again."
@@ -107,7 +107,7 @@ Two tests outside the table make their own private dive and delete it: the link 
   3. The buddy asks Dennis; "Resend" in the admin mails a new link.
 - **Ends:** the buddy cannot sign, and can read the dive only when it is public.
 - **Errors and empty states:** the same line shows for each of these, the page does not say which:
-  - the link is older than seven days (code only);
+  - the link is older than 30 days (code only);
   - Dennis pressed "Resend": the new mail's link works, the old one does not;
   - Dennis pressed "Withdraw";
   - the token is wrong or cut short;
@@ -158,8 +158,8 @@ Two tests outside the table make their own private dive and delete it: the link 
 2. Settled on 28 December 2026: a dead link to a private dive says that it expired, as on a public dive (04-3.1).
 3. A buddy who is hidden from the public pages and leaves the box ticked is told "Your note is on the dive page." The server shows public notes only for buddies with a public name (code only), so visitors would not see it.
 4. On a phone the sign box starts below the first screen and the "Sign the dive" button lower still. Nothing at the top says "sign below". Would a short line or a jump link help?
-5. After signing there is no way for the buddy to correct a typo or withdraw the note, and the "Thank you" text does not say so.
+5. Settled on 29 December 2026: a buddy cannot change or withdraw a note; the sign box says so before signing ("Want to change or hide something later? Ask Dennis.").
 6. Settled on 28 December 2026: a right token on another dive's address leads to the right dive (04-3.1).
 7. The mail is plain text only, sent from the log's sender address (the owner's address when none is set), with no reply-to. A buddy who replies reaches that mailbox, which may not be one Dennis reads.
-8. The link stays readable for seven days after signing, also for a private dive. Intended?
+8. The link stays readable until its 30 days are over, also after signing and for a private dive.
 9. After Dennis deletes a note, asking again without "Resend" sends nothing (the old link counts as "expired"); only "Resend" mails a new link. That is the admin's flow, noted here because the buddy's message says "Ask Dennis for a new link".

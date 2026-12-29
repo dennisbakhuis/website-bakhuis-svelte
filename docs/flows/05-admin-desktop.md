@@ -36,7 +36,7 @@ Not in a journey:
   2. Submit. The button reads "Sending..." and then the page says "If that address is the owner's, a sign-in link is on its way. It is valid for 2 minutes." The answer is the same for every address.
   3. The mail has the subject and greeting from the server settings and the line "Click to sign in (valid 2 minutes):" with a link to `/api/v1/auth/verify?token=...`.
   4. Opening the link in a browser signs in at once and redirects to `/admin`. Anything else that fetches the link (a mail scanner, a preview) gets a small page "Sign in to <site>?" with a "Sign in" button, so the token is not spent.
-- **Ends:** the dives list. The session cookie is HttpOnly, SameSite=Lax, valid 30 days; the server extends it when it is past halfway.
+- **Ends:** the dives list. The session cookie is HttpOnly, SameSite=Lax, valid 90 days; the server extends it when it is past halfway, up to a year after signing in.
 - **Errors and empty states:**
   - A used, unknown or expired link: back on the login page with "That link has expired or was already used. Request a new one."
   - More than 5 requests in 10 minutes from one address: "Too many requests, try again later".

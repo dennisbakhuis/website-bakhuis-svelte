@@ -256,7 +256,7 @@ primary use case. The pages are described in
 
 - **Login**: magic-link e-mail via the existing SMTP setup to the configured
   owner address only (`/admin/login`). Session cookie `HttpOnly; SameSite=Lax`
-  (`Secure` in prod), 30 days, extended on use past halfway. Link requests are
+  (`Secure` in prod), 90 days, extended on use past halfway, a year at most. Link requests are
   rate-limited.
 - **Dive editor**: one form; _Same as previous dive_ fills site, buddies,
   tanks and trip; explicit _Save_; drafts from an import are published from

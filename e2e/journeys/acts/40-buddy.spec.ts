@@ -188,7 +188,7 @@ test(
         'Dennis logged a dive with you at Slijk-Ewijk on 8 August 2026. Have a look and sign it:',
       );
       expect(mail.text).toContain('Draw your signature or a doodle with your finger or the mouse');
-      expect(mail.text).toContain('The link works for 7 days and signs once.');
+      expect(mail.text).toContain('The link works for 30 days and signs once.');
       expect(mail.text).toMatch(/\n-- \r?\n\S+/);
       expect(link.startsWith(`${SITE_URL}/dive/${number}?sign=`)).toBe(true);
     });
@@ -230,6 +230,7 @@ test(
       await expect(ui.comment).toHaveAttribute('maxlength', '200');
       await expect(ui.box).toContainText('Optional; 200 of 200 characters left.');
       await expect(ui.shown).toBeChecked();
+      await expect(ui.box).toContainText(/Visitors only see “[^”]+”, never your last name\./);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex, nofollow',

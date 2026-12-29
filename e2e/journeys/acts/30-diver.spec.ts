@@ -830,18 +830,20 @@ test(
       await press(device, page.locator('a.person').first());
       await expect(page).toHaveURL(new RegExp(`/dive/people/${first.slug}$`));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(first.name);
-      for (const name of [
-        'Where we dived',
-        'Sites we dived together',
-        'Countries together',
-        'Trips together',
-        'By year',
+      await expect(page.locator('main h2')).toHaveText([
         `${first.stats.dives} dives with ${first.name}`,
-      ])
-        await expect(heading(device, name)).toBeAttached();
-      const detail = await publicApi<{ person: { private?: unknown } }>(`/people/${first.slug}`);
+      ]);
+      await expect(page.getByText('Dives together')).toHaveCount(0);
+      const detail = await publicApi<{
+        person: { private?: unknown; bio_md: string };
+        trips: unknown[];
+        years: unknown[];
+        countries: unknown[];
+        map_sites: unknown[];
+      }>(`/people/${first.slug}`);
       expect(detail.person.private ?? null).toBeNull();
-      await expect(heading(device, 'Only you see this')).toHaveCount(0);
+      expect(detail).toMatchObject({ trips: [], years: [], countries: [], map_sites: [] });
+      expect(detail.person.bio_md).toBe('');
       const html = await (await fetch(`${SITE_URL}/dive/people/${first.slug}`)).text();
       expect(html).not.toContain('@example.org');
       await expect(rowsOf(device).first()).toBeAttached();

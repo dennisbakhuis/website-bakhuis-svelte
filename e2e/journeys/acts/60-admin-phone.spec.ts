@@ -450,6 +450,9 @@ test(
         await expect(page.getByText('phone-photo.jpg: upload failed').first()).toBeVisible();
         await mendFetch(page);
         expect((await storedDive(number)).attachments).toHaveLength(2);
+        // the page reloads its data after a failed upload: leave before the dive is removed
+        await page.goto('/admin');
+        await expect(page.locator('header.bar')).toBeVisible();
       });
     } finally {
       await removeDives(...made);

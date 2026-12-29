@@ -218,7 +218,7 @@ Not in a journey: none.
 
 ### 06-7.4 The session ends
 
-- **Starts:** an open form; the 30-day session has ended or was signed out elsewhere.
+- **Starts:** an open form; the session has ended or was signed out elsewhere.
 - **Steps:**
   1. "Save" answers "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the button. The form and the backup stay. There is no link to sign in from there; in the drawing of the route the same message has a link "Sign in" that opens a new tab.
   2. A reload or a link redirects to the login page, `/admin/login?next=<page>`.
