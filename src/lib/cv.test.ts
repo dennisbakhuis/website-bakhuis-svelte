@@ -56,6 +56,7 @@ describe('one CV, two tellings', () => {
 
   it('has years that can be true', () => {
     for (const { id, from, to } of cvEntries) {
+      if (from === undefined || to === undefined) continue;
       expect(from, id).toBeGreaterThan(2000);
       if (to !== null) expect(to, id).toBeGreaterThanOrEqual(from);
     }
@@ -84,10 +85,16 @@ describe('one CV, two tellings', () => {
     ]);
   });
 
-  it('draws every job and study on the time strip, the PhD once', () => {
+  it('draws every dated job and study on the time strip, the PhD once', () => {
     const drawn = cvLanes.flatMap((lane) => lane.entries).sort();
     const lived = cvEntries.filter((entry) => entry.kind !== 'project').map((entry) => entry.id);
-    expect(drawn).toEqual(lived.filter((id) => id !== 'phd').sort());
+    expect(drawn).toEqual(lived.filter((id) => id !== 'phd' && id !== 'bed').sort());
+  });
+
+  it('shows the teaching degree without years', () => {
+    const bed = cvEntries.find((entry) => entry.id === 'bed');
+    expect(bed).toBeDefined();
+    expect(yearsOf(bed!)).toBe('');
   });
 
   it('uses every skill', () => {

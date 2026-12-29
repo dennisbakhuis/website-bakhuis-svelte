@@ -73,11 +73,12 @@ export function personLD(): Record<string, unknown> {
   };
 }
 
-/** The person record of the CV: the same, with work, studies and languages. */
+/** The person record of the CV: with work, studies and languages, and without the town. */
 export function cvPersonLD(): Record<string, unknown> {
   const schools = cvEntries.filter((entry) => entry.kind === 'study').map((entry) => entry.org);
   return {
     ...personLD(),
+    address: { '@type': 'PostalAddress', addressCountry: 'NL' },
     mainEntityOfPage: canonicalUrl('/cv'),
     worksFor: { '@type': 'Organization', name: 'TenneT' },
     alumniOf: [...new Set(schools)].map((name) => ({ '@type': 'CollegeOrUniversity', name })),

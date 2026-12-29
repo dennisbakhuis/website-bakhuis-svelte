@@ -43,9 +43,10 @@ export type CvEntry = {
   title: string;
   org?: string;
   place?: string;
-  from: number;
+  /** Without years the entry stands on the page undated, and not on the time strip. */
+  from?: number;
   /** `null` is still going on; the same year as `from` is a stay within one year. */
-  to: number | null;
+  to?: number | null;
   details?: CvDetail[];
   links?: CvLink[];
   tellings: Record<CvView, Telling>;
@@ -67,13 +68,11 @@ export const cvEntries: CvEntry[] = [
         weight: 'full',
         section: 'work',
         order: 1,
-        text: 'I set up the pipeline that validates documents of many types. It reads them with OCR, analyses the metadata, checks that they are complete and consistent, handles the exceptions and uses feedback to keep improving.',
+        text: 'My work is about AI, from trying something new to people using it. At the moment I work on the innovation process, with technology scouting together with the distribution system operators (DSOs), and on the large agentic AI initiative.',
         points: [
-          'Trained and fine-tuned models for document analysis, DONUT among them. Everything runs on Azure, with MLflow for the MLOps.',
-          'Gave generative AI within TenneT a fixed structure, with one central AI Gateway.',
-          'Delivered RAG chatbots, document data analysis and knowledge graphs.',
-          'Worked on optimising the grid topology and on finding cable breaks in vibration spectra.',
-          'Used Databricks and PySpark for data and model pipelines that have to scale.',
+          'Pushed generative AI within TenneT, with one central AI Gateway and a chat interface.',
+          'Set up automated document processing, in which fine-tuned models read documents and check them.',
+          'Built RAG chatbots and knowledge graphs on top of documents.',
           'Contributed to AI governance and to meeting the EU AI Act, AI literacy included.',
         ],
       },
@@ -81,7 +80,7 @@ export const cvEntries: CvEntry[] = [
         weight: 'short',
         section: 'work',
         order: 1,
-        text: 'Document analysis with fine-tuned language models, OCR and knowledge graphs. Also optimisation of the grid topology, and signal analysis to find cable breaks in vibration spectra.',
+        text: 'Generative and agentic AI, automated document processing with fine-tuned models, and technology scouting together with the distribution system operators (DSOs).',
       },
     },
   },
@@ -294,8 +293,6 @@ export const cvEntries: CvEntry[] = [
     kind: 'study',
     title: 'BEd, primary school teacher',
     org: 'Pabo Edith Stein',
-    from: 2002,
-    to: 2010,
     tellings: {
       business: { weight: 'short', section: 'education', order: 4 },
       academia: {
@@ -452,11 +449,11 @@ export const cvSections: Record<CvView, { id: SectionId; title: string; intro?: 
 export const cvProfile: Record<CvView, string[]> = {
   business: [
     'I am a data scientist with a PhD in fluid dynamics and more than 15 years of scientific Python. I build the model and also the pipeline, the checks and the monitoring around it.',
-    'At TenneT I designed the pipeline that validates documents. Before that I led a team of six at Ecare. I like to improve a process and make sure it stays improved, with clear reports and by passing on what I know.',
+    'At TenneT I work on generative and agentic AI. Before that I led a team of six at Ecare. I like to improve a process and make sure it stays improved, with clear reports and by passing on what I know.',
   ],
   academia: [
     'I am an experimental physicist who moved into data science. My research was about turbulence with more in it than water: bubbles, rigid spheres and fibres, emulsions and rough walls, mostly in Taylor-Couette flow.',
-    'I have also worked on the numerical side, with highly parallel simulations of turbulent convection and a finite-volume solver for nonlinear partial differential equations. I now lead data science work at TenneT.',
+    'I have also worked on the numerical side, with highly parallel simulations of turbulent convection and a finite-volume solver for nonlinear partial differential equations. I now work on AI at TenneT.',
   ],
 };
 
@@ -464,7 +461,7 @@ type SkillGroups = { id: string; title: string }[];
 
 export const cvSkillGroups = {
   business: [
-    { id: 'documents', title: 'Reading text and documents' },
+    { id: 'documents', title: 'AI and language' },
     { id: 'predicting', title: 'Predicting and optimising' },
     { id: 'pipelines', title: 'Running it in production' },
     { id: 'languages', title: 'Programming' },
@@ -488,6 +485,7 @@ export type CvSkill = {
 
 export const cvSkills: CvSkill[] = [
   { name: 'Large language models and fine-tuning', business: 'documents', academia: 'learning' },
+  { name: 'Generative and agentic AI', business: 'documents', academia: 'learning' },
   { name: 'RAG', business: 'documents', academia: 'learning' },
   { name: 'Entity recognition and linking', business: 'documents', academia: 'learning' },
   { name: 'De-identification', business: 'documents' },
@@ -545,6 +543,7 @@ export const cvSkills: CvSkill[] = [
   { name: 'Stakeholder management', business: 'people' },
   { name: 'Project management', business: 'people' },
   { name: 'Agile delivery', business: 'people' },
+  { name: 'Technology scouting', business: 'people' },
   { name: 'Data storytelling', business: 'people' },
   { name: 'AI governance and the EU AI Act', business: 'people' },
   { name: 'Model validation and reproducibility', business: 'predicting', academia: 'analysis' },
@@ -796,7 +795,6 @@ export const cvLanes: { id: string; title: string; view: CvView; entries: string
   },
   { id: 'research', title: 'Research', view: 'academia', entries: ['phd-research', 'postdoc'] },
   { id: 'physics', title: 'Physics', view: 'academia', entries: ['bsc', 'msc'] },
-  { id: 'teaching', title: 'Teaching', view: 'academia', entries: ['bed'] },
 ];
 
 /** The version asked for in the address; anything unknown is the default. */
@@ -837,6 +835,7 @@ export function skillsIn(view: CvView): { title: string; names: string[] }[] {
 }
 
 export function yearsOf({ from, to }: Pick<CvEntry, 'from' | 'to'>): string {
+  if (from === undefined || to === undefined) return '';
   if (to === null) return `${from}–now`;
   return from === to ? `${from}` : `${from}–${to}`;
 }

@@ -6,7 +6,7 @@
 
 <li class={['entry', entry.weight]} data-anchor={entry.id} data-travels="cv-{entry.id}">
   <h3>{entry.title}</h3>
-  <p class="years num">{yearsOf(entry)}</p>
+  {#if yearsOf(entry)}<p class="years num">{yearsOf(entry)}</p>{/if}
   <div class="body">
     {#if entry.org}
       <p class="org">{entry.org}{entry.place ? `, ${entry.place}` : ''}</p>

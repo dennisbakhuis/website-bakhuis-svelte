@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cvEntries, cvLanes, type CvView } from '#lib/cv.js';
+  import { cvEntries, cvLanes, type CvEntry, type CvView } from '#lib/cv.js';
 
   /**
    * All the years on one scale, drawn like the border of a chart: a lane for each strand, inked
@@ -7,7 +7,9 @@
    */
   let { view }: { view: CvView } = $props();
 
-  const START = Math.min(...cvEntries.map((entry) => entry.from));
+  type Dated = CvEntry & { from: number; to: number | null };
+  const dated = cvEntries.filter((entry): entry is Dated => entry.from !== undefined);
+  const START = Math.min(...dated.map((entry) => entry.from));
   const END = new Date().getFullYear() + 1;
   const SHORTEST = 0.6;
 
@@ -21,12 +23,11 @@
     postdoc: { name: 'Postdoc', at: 'after' },
     bsc: { name: 'BSc' },
     msc: { name: 'MSc' },
-    bed: { name: 'BEd' },
   };
 
   const lanes = cvLanes.map((lane) => ({
     ...lane,
-    bars: cvEntries
+    bars: dated
       .filter((entry) => lane.entries.includes(entry.id))
       .map((entry) => ({
         id: entry.id,

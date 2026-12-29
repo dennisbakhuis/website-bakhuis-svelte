@@ -53,6 +53,7 @@ describe('seo', () => {
 
   it('adds work, studies and languages on the CV, and no contact details', () => {
     const person = cvPersonLD();
+    expect(JSON.stringify(person)).not.toContain('Enschede');
     expect(person).toMatchObject({ '@type': 'Person', mainEntityOfPage: `${SITE_URL}/cv` });
     expect(person.alumniOf).toHaveLength(3);
     expect(person).not.toHaveProperty('email');
