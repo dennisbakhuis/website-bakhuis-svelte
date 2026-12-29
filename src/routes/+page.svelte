@@ -1,6 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { skills, work, likes, tinkering, cvLink, type WorkLink } from '#lib/site.js';
+  import {
+    skills,
+    work,
+    likes,
+    tinkering,
+    cvLink,
+    linkedInLink,
+    type WorkLink,
+  } from '#lib/site.js';
   import { goHref } from '#lib/go-targets.js';
   import { startDescent, type DescentState } from '#lib/anim/descent.js';
   import { ZONE_THEME_COLOR } from '#lib/zone.js';
@@ -256,14 +264,17 @@
         {/each}
       </div>
       <p class="cv">
+        <a class="btn btn-solid" href={linkHref(cvLink)}>{cvLink.label}</a>
         <a
           class="btn btn-ghost"
-          href={linkHref(cvLink)}
+          href={linkHref(linkedInLink)}
           target="_blank"
           rel="noopener"
           data-sveltekit-reload
         >
-          {cvLink.label}{@render arrow()}
+          {linkedInLink.label}{@render arrow()}<span class="visually-hidden">
+            (opens in a new tab)
+          </span>
         </a>
       </p>
     </div>
@@ -570,6 +581,9 @@
     stroke-width: 1.5;
   }
   .cv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     margin: 28px 0 0;
   }
 

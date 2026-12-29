@@ -46,8 +46,9 @@ export type WorkItem = {
   featured?: boolean;
 };
 
-/** The CV is LinkedIn until there is a PDF. */
-export const cvLink: WorkLink = { label: 'CV on LinkedIn', go: 'linkedin', from: 'home-cv' };
+/** Under the work cards: the CV on this site, and LinkedIn next to it. */
+export const cvLink: WorkLink = { label: 'My CV', href: '/cv' };
+export const linkedInLink: WorkLink = { label: 'LinkedIn', go: 'linkedin', from: 'home-cv' };
 
 export const work: WorkItem[] = [
   {
