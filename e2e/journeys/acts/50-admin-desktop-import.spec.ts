@@ -292,6 +292,7 @@ test(
 
       await journey.step('site, buddies, gear setup and derived fields', async () => {
         await expect(page.getByText('Pick a site first to mark the route')).toHaveCount(1);
+        await page.waitForLoadState('networkidle');
         await choose(page, 'Site', siteName, new RegExp(siteName));
         await page.locator('summary', { hasText: 'On the map' }).click();
         await expect(page.getByText(`No drawn map for ${siteName} yet.`)).toBeVisible();
