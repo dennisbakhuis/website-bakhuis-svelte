@@ -588,7 +588,9 @@ test(
         page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Dive log' }),
       ).toHaveAttribute('aria-current', 'page');
       // Safari calls a script that a reload cuts off an error, so the globe has to be there first.
-      await expect(page.locator('.map canvas').first()).toBeAttached({ timeout: 30_000 });
+      await expect(page.locator('canvas.maplibregl-canvas').first()).toBeAttached({
+        timeout: 30_000,
+      });
       await page.reload();
       // Before its script runs the link goes to the start of the page, not past the log's own menu.
       await page.waitForLoadState('networkidle');
