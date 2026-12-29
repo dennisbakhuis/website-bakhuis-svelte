@@ -453,6 +453,8 @@ test(
     });
     const overlay = await openOverlay(device, FAR);
     await expect(overlay.frame.getByText('This map was drawn anew')).toBeVisible();
+    const said = await overlay.frame.getByText('This map was drawn anew').boundingBox();
+    expect(said!.width, 'the message is not squeezed by its buttons').toBeGreaterThan(200);
     await journey.look('the map was drawn anew');
     await journey.step('T7 put it on the new map, correct it and save', async () => {
       await journey.count('T7', async () => {
