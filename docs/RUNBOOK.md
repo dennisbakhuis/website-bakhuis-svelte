@@ -121,7 +121,7 @@ are for working on the kits; `../divelog` also serves the dev backend and the `d
 `"@divelog/kit": "github:dennisbakhuis/divelog#v<version>&path:packages/kit"` in `package.json`.
 pnpm fetches that subdirectory and runs the kit's `prepare` script (`svelte-kit sync &&
 svelte-package`), which builds `dist/`; `pnpm-workspace.yaml` allows that script under
-`onlyBuiltDependencies`. The lockfile pins the tag's commit, so `--frozen-lockfile` installs
+`allowBuilds`, for exactly the commit of the release. The lockfile pins the tag's commit, so `--frozen-lockfile` installs
 the same code everywhere. The site sets everything personal in `src/lib/divelog-config.ts`
 (names, URL, title suffix, page copy, the home tile's text); the kit's defaults are neutral.
 
@@ -132,8 +132,9 @@ and `vite.config.ts` passes the `[[dive:…]]` / `[[site:…]]` resolvers (`src/
 The `blog/`, `feed.xml` and `til/` routes are a few lines each around the kit's helpers.
 
 **Updating the kits**: tag a release in the kit's repository, bump the tag in `package.json`
-(`#v0.4.0` → `#v0.5.0`), run `pnpm install` and commit `package.json` with the changed
-`pnpm-lock.yaml`. Builds need network access to GitHub for the install, and git in the image
+(`#v0.4.0` → `#v0.5.0`), run `pnpm install`, which stops and names the new commit, put that key
+under `allowBuilds` in `pnpm-workspace.yaml`, run it again and commit the three files. pnpm
+refuses a package version that is less than a day old: hacked releases are mostly found by then. Builds need network access to GitHub for the install, and git in the image
 that installs (the Dockerfile's builder stage has it).
 
 **The posts** are compiled into the frontend at build time from `CONTENT_DIR` (default
