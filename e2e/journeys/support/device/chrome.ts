@@ -110,7 +110,8 @@ function mouseHand(page: Page, lane: DesktopLane): Hand {
       countAction(2);
       await field.click();
       await page.keyboard.press('ControlOrMeta+a');
-      await page.keyboard.type(text);
+      if (text) await page.keyboard.type(text);
+      else await page.keyboard.press('Delete');
     },
     async typeOn(text) {
       countAction();
@@ -125,6 +126,22 @@ function mouseHand(page: Page, lane: DesktopLane): Hand {
   };
 }
 
+/** WebKit knows no permission to write the clipboard: a tap on "Copy" is enough there. */
+const known = (permissions: string[]) => permissions.filter((name) => name !== 'clipboard-write');
+
+/**
+ * WebKit writes an error for every script that is still loading when the test goes on to another
+ * page, and nobody opens a page to leave it within a tenth of a second.
+ */
+function waitForScripts(page: Page): void {
+  const goto = page.goto.bind(page);
+  page.goto = async (url, options) => {
+    const response = await goto(url, options);
+    await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+    return response;
+  };
+}
+
 export async function openDesktop(
   lane: DesktopLane,
   browser: Browser,
@@ -136,12 +153,16 @@ export async function openDesktop(
     locale: 'en-GB',
     timezoneId: 'Europe/Amsterdam',
     ...options,
+    ...(lane === 'webkit' && options.permissions
+      ? { permissions: known(options.permissions) }
+      : {}),
   });
   await context.route(
     (url) => /^https?:$/.test(url.protocol) && url.origin !== SITE_URL,
     (route) => route.abort('blockedbyclient'),
   );
   const page = await context.newPage();
+  if (lane === 'webkit') waitForScripts(page);
   return {
     lane,
     page,

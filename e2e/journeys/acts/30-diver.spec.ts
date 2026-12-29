@@ -631,7 +631,7 @@ test(
       for (const text of ['way in', 'way out', 'both ways'])
         await expect(dive.locator('.way-key')).toContainText(text);
       await expect(dive.locator('.map-summary').first()).toContainText(
-        /\d+ m swum · deepest [\d.]+ m at \S+/i,
+        /\d+ m swum\..*deepest point on the route is [\d.]+ m (?:at|near) \S+/i,
       );
     });
   },
