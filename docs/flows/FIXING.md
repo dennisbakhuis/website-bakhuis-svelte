@@ -18,7 +18,7 @@ Build these with tests, as early as the harness allows. They are part of the goa
 Record it with your recommendation, mark the finding `waiting`, and go on with the rest:
 
 - a change to what a feature does, to its text or to its design beyond the bug itself; removing a feature. The layout, controls, gestures and wording of the two map editors are excepted: see `EDITORS.md`;
-- the log's file format, or anything that converts or deletes data;
+- the log's file format, except the optional fields `EDITORS.md` names, or anything that converts or deletes data;
 - sign-in, permissions, security headers, captcha and rate limits, except the geolocation header named in `SETUP.md`;
 - a new or upgraded dependency in the site, kit or server;
 - a bug you failed to fix in three different attempts, or one where the right behaviour is unclear.
