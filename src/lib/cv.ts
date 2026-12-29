@@ -2,16 +2,34 @@
  * The CV, once. Every job, study, project, skill and paper is written down here a single time,
  * with its own telling for each of the two versions of /cv: where it stands, how much room it
  * gets and what it says. Facts (titles, dates, links) belong to the entry and cannot differ
- * between the versions; an entry that a version leaves out has to say why.
+ * between the versions; an entry that a version leaves out has to say why. The page shows one
+ * version, or both side by side along one line of years.
  */
 
 export const CV_VIEWS = ['business', 'academia'] as const;
 export type CvView = (typeof CV_VIEWS)[number];
-export const DEFAULT_CV_VIEW: CvView = 'business';
 
-export const cvViewLabel: Record<CvView, string> = { business: 'Business', academia: 'Academia' };
+/** What the page shows: one version, or the two next to each other. */
+export const CV_MODES = ['business', 'both', 'academia'] as const;
+export type CvMode = (typeof CV_MODES)[number];
+export const DEFAULT_CV_MODE: CvMode = 'business';
+
+export const cvModeLabel: Record<CvMode, string> = {
+  business: 'Business',
+  both: 'Both',
+  academia: 'Academia',
+};
+export const cvReaderLabel: Record<CvView, string> = {
+  business: 'For business',
+  academia: 'For academia',
+};
+
+export function viewsOf(mode: CvMode): CvView[] {
+  return mode === 'both' ? [...CV_VIEWS] : [mode];
+}
 
 export type SectionId =
+  | 'years'
   | 'work'
   | 'research'
   | 'education'
@@ -29,7 +47,12 @@ export type Telling =
       /** Place within the section, lowest first. */
       order: number;
       text?: string;
+      /** A few questions set apart, with the sentence that leads to them. */
+      questions?: { lead: string; items: string[] };
+      /** Named parts of the work, each with a sentence or two. */
+      strands?: { title: string; text: string }[];
       points?: string[];
+      closing?: string;
     }
   | { weight: 'out'; why: string };
 
@@ -68,15 +91,30 @@ export const cvEntries: CvEntry[] = [
         weight: 'full',
         section: 'work',
         order: 1,
-        text: 'I came to TenneT in 2022 to teach computers to read documents, when ChatGPT did not exist yet. Now I work on where AI should go in a company that runs a high-voltage grid. Most of my time goes to agentic AI, systems that work out the steps of a task by themselves.',
-        points: [
-          'Help set the direction for agentic AI. Our team built a few prototypes, and building them turned out to be the quick part. Now I work on what an agent may change by itself, who is responsible, and whether you can undo it.',
-          'Started the AI Gateway, one central and controlled way for applications to use language models, with a chat interface on top of it. I pitched the idea and pushed it until it was there.',
-          'Work with the regional grid operators on one shared way to scout new technology, and helped set up a technology radar for it.',
-          'Help shape the innovation process, the route from a first idea to something people use.',
-          'Built the pipeline that reads and checks documents, with models I trained and fine-tuned.',
-          'Contribute to AI governance, the EU AI Act and AI literacy.',
+        text: 'I came to TenneT in 2022 to teach computers to read documents, when ChatGPT did not exist yet. Now I work on where AI should go in a company that runs a high-voltage grid.',
+        questions: {
+          lead: 'I help set the direction for agentic AI, systems that work out the steps of a task by themselves. Most of my time goes there. Our team built a few prototypes, and building them turned out to be the quick part. The slow part is three questions.',
+          items: ['What may an agent change by itself?', 'Who is responsible?', 'Can you undo it?'],
+        },
+        strands: [
+          {
+            title: 'AI Gateway',
+            text: 'One central and controlled way for applications to use language models, with a chat interface on top of it. I pitched the idea and pushed it until it was there.',
+          },
+          {
+            title: 'Technology scouting',
+            text: 'With the regional grid operators I work on one shared way to scout new technology. I helped set up a technology radar for it.',
+          },
+          {
+            title: 'Innovation process',
+            text: 'I help shape the route from a first idea to something people use.',
+          },
+          {
+            title: 'Document AI',
+            text: 'Where I started. I built the pipeline that reads and checks documents, with models I trained and fine-tuned.',
+          },
         ],
+        closing: 'I also contribute to AI governance, the EU AI Act and AI literacy.',
       },
       academia: {
         weight: 'short',
@@ -448,6 +486,22 @@ export const cvSections: Record<CvView, { id: SectionId; title: string; intro?: 
   ],
 };
 
+/** The sections of the two versions side by side: one line of years, then what has no years. */
+export const cvBothSections: { id: SectionId; title: string }[] = [
+  { id: 'years', title: 'Work and education' },
+  { id: 'projects', title: 'Side projects' },
+  { id: 'skills', title: 'Skills and methods' },
+  { id: 'publications', title: 'Publications' },
+  { id: 'languages', title: 'Languages' },
+  { id: 'interests', title: 'Outside work' },
+];
+
+/** The line under the name. */
+export const cvRole: Record<CvView, string> = {
+  business: 'AI & Emerging Technology Expert at TenneT',
+  academia: 'Experimental physicist, now working on AI',
+};
+
 export const cvProfile: Record<CvView, string[]> = {
   business: [
     'I work on AI and new technology at TenneT, the grid operator. I like to find out early what a technology can really do, by building something with it, and then do the slow work of getting it used.',
@@ -463,11 +517,9 @@ type SkillGroups = { id: string; title: string }[];
 
 export const cvSkillGroups = {
   business: [
-    { id: 'documents', title: 'AI and language' },
-    { id: 'predicting', title: 'Predicting and optimising' },
-    { id: 'pipelines', title: 'Running it in production' },
-    { id: 'languages', title: 'Programming' },
-    { id: 'people', title: 'Working with people' },
+    { id: 'ai', title: 'AI and language' },
+    { id: 'innovation', title: 'Innovation and people' },
+    { id: 'building', title: 'Building and running it' },
   ],
   academia: [
     { id: 'experiment', title: 'Experiments' },
@@ -486,28 +538,37 @@ export type CvSkill = {
 };
 
 export const cvSkills: CvSkill[] = [
-  { name: 'Large language models and fine-tuning', business: 'documents', academia: 'learning' },
-  { name: 'Generative and agentic AI', business: 'documents', academia: 'learning' },
-  { name: 'RAG', business: 'documents', academia: 'learning' },
-  { name: 'Entity recognition and linking', business: 'documents', academia: 'learning' },
-  { name: 'De-identification', business: 'documents' },
-  { name: 'OCR and document AI', business: 'documents', academia: 'learning' },
-  { name: 'Transformers', business: 'documents', academia: 'learning' },
+  { name: 'Generative and agentic AI', business: 'ai', academia: 'learning' },
+  { name: 'Large language models and fine-tuning', business: 'ai', academia: 'learning' },
+  { name: 'RAG', business: 'ai', academia: 'learning' },
+  { name: 'OCR and document AI', business: 'ai', academia: 'learning' },
+  { name: 'Entity recognition and linking', business: 'ai', academia: 'learning' },
+  { name: 'De-identification', business: 'ai' },
+  { name: 'Transformers', academia: 'learning' },
 
-  { name: 'Python', business: 'languages', academia: 'analysis' },
-  { name: 'NumPy', business: 'languages', academia: 'analysis' },
-  { name: 'SciPy', business: 'languages', academia: 'analysis' },
-  { name: 'Pandas', business: 'languages', academia: 'analysis' },
-  { name: 'Matplotlib', business: 'languages', academia: 'analysis' },
-  { name: 'SQL', business: 'languages' },
-  { name: 'Rust', business: 'languages' },
-  { name: 'JavaScript', business: 'languages' },
-  { name: 'HTML and CSS', business: 'languages' },
-  { name: 'C++', business: 'languages', academia: 'simulation' },
-  { name: 'Fortran', academia: 'simulation' },
+  { name: 'Technology scouting', business: 'innovation' },
+  { name: 'AI governance and the EU AI Act', business: 'innovation' },
+  { name: 'Leadership and mentoring', business: 'innovation' },
+  { name: 'Stakeholder management', business: 'innovation' },
+  { name: 'Data storytelling', business: 'innovation' },
+
+  { name: 'Python', business: 'building', academia: 'analysis' },
+  { name: 'Azure (Azure ML, Functions, Event Hubs)', business: 'building' },
+  { name: 'Kubernetes', business: 'building' },
+  { name: 'Model validation and reproducibility', business: 'building', academia: 'analysis' },
+
+  { name: 'NumPy', academia: 'analysis' },
+  { name: 'SciPy', academia: 'analysis' },
+  { name: 'Pandas', academia: 'analysis' },
+  { name: 'Matplotlib', academia: 'analysis' },
   { name: 'HDF5', academia: 'analysis' },
   { name: 'Matlab', academia: 'analysis' },
   { name: 'LaTeX', academia: 'analysis' },
+  { name: 'Forecasting', academia: 'analysis' },
+  { name: 'Optimisation', academia: 'analysis' },
+  { name: 'Signal analysis', academia: 'analysis' },
+  { name: 'Graph analysis', academia: 'analysis' },
+  { name: 'Git', academia: 'analysis' },
 
   { name: 'High-speed imaging', academia: 'experiment' },
   { name: 'Dynamic torque measurements', academia: 'experiment' },
@@ -515,40 +576,17 @@ export const cvSkills: CvSkill[] = [
   { name: 'Droplet sizing', academia: 'experiment' },
   { name: 'Design of experiments', academia: 'experiment' },
 
+  { name: 'C++', academia: 'simulation' },
+  { name: 'Fortran', academia: 'simulation' },
   { name: 'Direct numerical simulation', academia: 'simulation' },
   { name: 'Finite-volume methods', academia: 'simulation' },
   { name: 'Parallel computing', academia: 'simulation' },
+  { name: 'Linux', academia: 'simulation' },
 
-  { name: 'Forecasting', business: 'predicting', academia: 'analysis' },
-  { name: 'Optimisation', business: 'predicting', academia: 'analysis' },
-  { name: 'Signal analysis', business: 'predicting', academia: 'analysis' },
-  { name: 'Graph analysis', business: 'predicting', academia: 'analysis' },
-  { name: 'scikit-learn', business: 'predicting', academia: 'learning' },
-  { name: 'PyTorch', business: 'predicting', academia: 'learning' },
-  { name: 'TensorFlow', business: 'predicting', academia: 'learning' },
-  { name: 'Keras', business: 'predicting', academia: 'learning' },
-
-  { name: 'Azure (Azure ML, Functions, Event Hubs)', business: 'pipelines' },
-  { name: 'Databricks', business: 'pipelines' },
-  { name: 'PySpark', business: 'pipelines' },
-  { name: 'Apache Airflow', business: 'pipelines' },
-  { name: 'Apache Kafka', business: 'pipelines' },
-  { name: 'Kubernetes', business: 'pipelines' },
-  { name: 'MLflow', business: 'pipelines' },
-  { name: 'FastAPI', business: 'pipelines' },
-  { name: 'Teradata', business: 'pipelines' },
-  { name: 'SAS', business: 'pipelines' },
-  { name: 'Linux', business: 'pipelines', academia: 'simulation' },
-
-  { name: 'Git', business: 'pipelines', academia: 'analysis' },
-  { name: 'Leadership and mentoring', business: 'people' },
-  { name: 'Stakeholder management', business: 'people' },
-  { name: 'Project management', business: 'people' },
-  { name: 'Agile delivery', business: 'people' },
-  { name: 'Technology scouting', business: 'people' },
-  { name: 'Data storytelling', business: 'people' },
-  { name: 'AI governance and the EU AI Act', business: 'people' },
-  { name: 'Model validation and reproducibility', business: 'predicting', academia: 'analysis' },
+  { name: 'scikit-learn', academia: 'learning' },
+  { name: 'PyTorch', academia: 'learning' },
+  { name: 'TensorFlow', academia: 'learning' },
+  { name: 'Keras', academia: 'learning' },
 ];
 
 export const cvLanguages: { name: string; level: string }[] = [
@@ -787,46 +825,77 @@ export function isFirstAuthor(paper: CvPaper): boolean {
   return paper.authors[0] === CV_AUTHOR;
 }
 
-/** The strands of the time strip: which entries run in which lane, and which view they carry. */
-export const cvLanes: { id: string; title: string; view: CvView; entries: string[] }[] = [
-  {
-    id: 'work',
-    title: 'Work',
-    view: 'business',
-    entries: ['micronit', 'belastingdienst', 'ecare', 'tennet'],
-  },
-  { id: 'research', title: 'Research', view: 'academia', entries: ['phd-research', 'postdoc'] },
-  { id: 'physics', title: 'Physics', view: 'academia', entries: ['bsc', 'msc'] },
-];
-
 /** The version asked for in the address; anything unknown is the default. */
-export function cvViewFrom(params: URLSearchParams): CvView {
+export function cvModeFrom(params: URLSearchParams): CvMode {
   const asked = params.get('view');
-  return CV_VIEWS.find((view) => view === asked) ?? DEFAULT_CV_VIEW;
+  return CV_MODES.find((mode) => mode === asked) ?? DEFAULT_CV_MODE;
 }
 
-export function cvHref(view: CvView): string {
-  return view === DEFAULT_CV_VIEW ? '/cv' : `/cv?view=${view}`;
+export function cvHref(mode: CvMode): string {
+  return mode === DEFAULT_CV_MODE ? '/cv' : `/cv?view=${mode}`;
 }
 
-export type PlacedEntry = Omit<CvEntry, 'tellings'> & {
-  weight: 'full' | 'short';
-  text?: string;
-  points?: string[];
-};
+export type Told = Exclude<Telling, { weight: 'out' }> & { details: CvDetail[] };
 
-/** The entries of one section, in the order and the words of the view. */
-export function entriesIn(view: CvView, section: SectionId): PlacedEntry[] {
+/** What one version says about an entry, with the details that version shows. */
+export function toldIn(entry: CvEntry, view: CvView): Told | null {
+  const telling = entry.tellings[view];
+  if (telling.weight === 'out') return null;
+  const details = (entry.details ?? []).filter(({ only }) => !only || only === view);
+  return { ...telling, details };
+}
+
+/** Whether a version has anything to add to the title, the employer and the years. */
+export function saysMore(told: Told): boolean {
+  return Boolean(
+    told.details.length ||
+    told.text ||
+    told.questions ||
+    told.strands?.length ||
+    told.points?.length ||
+    told.closing,
+  );
+}
+
+/** The entries of one section, in the order of the view. */
+export function entriesIn(view: CvView, section: SectionId): CvEntry[] {
   return cvEntries
-    .flatMap(({ tellings, ...entry }) => {
-      const telling = tellings[view];
+    .flatMap((entry) => {
+      const telling = entry.tellings[view];
       if (telling.weight === 'out' || telling.section !== section) return [];
-      const { weight, text, points, order } = telling;
-      const details = entry.details?.filter(({ only }) => !only || only === view);
-      return [{ order, entry: { ...entry, details, weight, text, points } }];
+      return [{ order: telling.order, entry }];
     })
     .sort((a, b) => a.order - b.order)
     .map(({ entry }) => entry);
+}
+
+/** Every job and study on one line of years, the newest first and the undated last. */
+export function yearsLine(): CvEntry[] {
+  const end = ({ from, to }: CvEntry) => (from === undefined ? -Infinity : (to ?? Infinity));
+  return cvEntries
+    .filter((entry) => entry.kind !== 'project')
+    .map((entry, index) => ({ entry, index }))
+    .sort(
+      (a, b) =>
+        end(b.entry) - end(a.entry) ||
+        (b.entry.from ?? 0) - (a.entry.from ?? 0) ||
+        a.index - b.index,
+    )
+    .map(({ entry }) => entry);
+}
+
+export type CvSection = { id: SectionId; title: string; intro?: string; entries: CvEntry[] };
+
+/** The page from top to bottom: the sections of the mode, each with its entries. */
+export function sectionsOf(mode: CvMode): CvSection[] {
+  if (mode !== 'both')
+    return cvSections[mode].map((section) => ({
+      ...section,
+      entries: entriesIn(mode, section.id),
+    }));
+  const projects = cvEntries.filter((entry) => entry.kind === 'project');
+  const entries: Partial<Record<SectionId, CvEntry[]>> = { years: yearsLine(), projects };
+  return cvBothSections.map((section) => ({ ...section, entries: entries[section.id] ?? [] }));
 }
 
 export function skillsIn(view: CvView): { title: string; names: string[] }[] {

@@ -13,9 +13,14 @@ function sectionOf(element: HTMLElement): string {
   return element.closest<HTMLElement>('[data-section]')?.dataset.section ?? '';
 }
 
-/** The entry at `line` px from the top of the window, or null above the first one. */
-export function anchorAt(root: HTMLElement, line: number): CvAnchor | null {
-  const passed = anchors(root).filter((element) => element.getBoundingClientRect().top <= line);
+/**
+ * The entry at `line` px from the top of the window, or null above the first one. An entry that
+ * begins within `reach` px under the line is the place too: its title is the first thing read.
+ */
+export function anchorAt(root: HTMLElement, line: number, reach = 0): CvAnchor | null {
+  const passed = anchors(root).filter(
+    (element) => element.getBoundingClientRect().top <= line + reach,
+  );
   const element = passed.at(-1);
   if (!element?.dataset.anchor) return null;
   return {

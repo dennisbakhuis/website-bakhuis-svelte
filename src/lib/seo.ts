@@ -3,18 +3,23 @@ import { diveMetaFor, diveOgImageFor, type PageMeta } from '@divelog/kit/server'
 import { blogPageMeta, jsonLdScript } from '@blog/kit/core';
 import { urls } from '#lib/divelog-config.js';
 import { blogConfig, blogUrls } from '#lib/blog-config.js';
-import { DEFAULT_CV_VIEW, cvEntries, cvLanguages, type CvView } from '#lib/cv.js';
+import { DEFAULT_CV_MODE, cvEntries, cvLanguages, type CvMode } from '#lib/cv.js';
 
 export { SITE_URL };
 
 export { diveMetaFor, diveOgImageFor, jsonLdScript, type PageMeta };
 
-/** Both versions of the CV share one canonical address; the title tells them apart. */
-export const cvMeta: Record<CvView, PageMeta> = {
+/** Every version of the CV shares one canonical address; the title tells them apart. */
+export const cvMeta: Record<CvMode, PageMeta> = {
   business: {
     title: `CV for business — ${site.name}`,
     description:
       'AI and emerging technology expert at TenneT with a PhD in fluid dynamics. Work, skills, projects and education, with an academic version one click away.',
+  },
+  both: {
+    title: `CV for business and academia — ${site.name}`,
+    description:
+      'The same years told twice, for a business reader and for a researcher, side by side. AI at TenneT, turbulence research at the University of Twente and 13 journal papers.',
   },
   academia: {
     title: `CV for academia — ${site.name}`,
@@ -30,7 +35,7 @@ export const pageMeta: Record<string, PageMeta> = {
   },
   ...diveMetaFor(urls, site.name),
   [blogUrls.base]: blogPageMeta(blogConfig),
-  '/cv': cvMeta[DEFAULT_CV_VIEW],
+  '/cv': cvMeta[DEFAULT_CV_MODE],
   '/contact': {
     title: `Contact — ${site.name}`,
     description: 'Get in touch about projects, talks, or diving.',

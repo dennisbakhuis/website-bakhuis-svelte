@@ -1,6 +1,9 @@
 <script lang="ts">
   import { CV_AUTHOR, cvPapers, isFirstAuthor } from '#lib/cv.js';
 
+  /** `hang`: the years stand in the column left of the text, as those of the entries do. */
+  let { hang = false }: { hang?: boolean } = $props();
+
   const first = cvPapers.filter(isFirstAuthor).length;
   /** Initials stay on the line of their surname. */
   const unbroken = (name: string) => name.replaceAll(' ', '\u00a0');
@@ -12,7 +15,7 @@
 </script>
 
 <!-- The filter is a plain radio group that CSS reads, so it works before and without scripts. -->
-<div class="papers">
+<div class={['papers', { hang }]}>
   <fieldset>
     <legend>Show papers</legend>
     {#each filters as filter (filter.id)}
@@ -95,9 +98,10 @@
     list-style: none;
   }
   li {
+    position: relative;
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
-    column-gap: 24px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 16px;
     padding: 16px 0 18px;
     border-top: var(--rule-hair) solid var(--color-border-strong);
   }
@@ -108,6 +112,13 @@
     font-size: 16px;
     font-weight: 500;
     line-height: 1.6;
+  }
+  .hang li {
+    display: block;
+  }
+  .hang .year {
+    position: absolute;
+    left: calc(-1 * var(--cv-years));
   }
   .title {
     max-width: 62ch;
@@ -145,7 +156,7 @@
     }
   }
 
-  @media screen and (max-width: 720px) {
+  @media screen and (max-width: 860px) {
     fieldset {
       gap: 0 18px;
     }
@@ -156,6 +167,9 @@
     li {
       display: block;
     }
+    .hang .year {
+      position: static;
+    }
     .where a {
       min-height: 44px;
     }
@@ -165,7 +179,9 @@
     fieldset {
       display: none;
     }
-    li {
+    li,
+    .hang li {
+      display: grid;
       grid-template-columns: 21mm minmax(0, 1fr);
       column-gap: 4mm;
       padding: 1.1mm 0 1.2mm;
@@ -176,6 +192,9 @@
     .title {
       font-size: 9pt;
       line-height: 1.35;
+    }
+    .hang .year {
+      position: static;
     }
     .title {
       max-width: none;

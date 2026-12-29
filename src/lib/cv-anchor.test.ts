@@ -25,6 +25,12 @@ describe('the reading place', () => {
     expect(anchorAt(before, 180)).toEqual({ id: 'ecare', section: 'work', top: 120 });
   });
 
+  it('is an entry that begins just under the line, when the line reaches that far', () => {
+    const rows = page({ work: { tennet: -400, ecare: 320, tax: 900 } });
+    expect(anchorAt(rows, 180)?.id).toBe('tennet');
+    expect(anchorAt(rows, 180, 200)?.id).toBe('ecare');
+  });
+
   it('is nothing at the top of the page', () => {
     expect(anchorAt(page({ work: { tennet: 700 } }), 180)).toBeNull();
   });

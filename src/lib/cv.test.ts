@@ -1,19 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
   CV_AUTHOR,
+  CV_MODES,
   CV_VIEWS,
+  cvBothSections,
   cvEntries,
   cvHref,
   cvInterests,
-  cvLanes,
+  cvModeFrom,
   cvPapers,
   cvProfile,
+  cvRole,
   cvSections,
   cvSkills,
-  cvViewFrom,
   entriesIn,
   isFirstAuthor,
+  saysMore,
+  sectionsOf,
   skillsIn,
+  toldIn,
+  viewsOf,
+  yearsLine,
   yearsOf,
   type CvView,
 } from './cv';
@@ -85,16 +92,58 @@ describe('one CV, two tellings', () => {
     ]);
   });
 
-  it('draws every dated job and study on the time strip, the PhD once', () => {
-    const drawn = cvLanes.flatMap((lane) => lane.entries).sort();
-    const lived = cvEntries.filter((entry) => entry.kind !== 'project').map((entry) => entry.id);
-    expect(drawn).toEqual(lived.filter((id) => id !== 'phd' && id !== 'bed').sort());
+  it('names the title that stands under the name', () => {
+    const tennet = cvEntries.find((entry) => entry.id === 'tennet')!;
+    expect(cvRole.business).toBe(`${tennet.title} at TenneT`);
+    expect(cvRole.academia).toBe('Experimental physicist, now working on AI');
+  });
+
+  it('tells TenneT as three questions and four named parts of the work', () => {
+    const told = toldIn(
+      cvEntries.find((entry) => entry.id === 'tennet')!,
+      'business',
+    )!;
+    expect(told.questions?.lead).toContain('I help set the direction for agentic AI');
+    expect(told.questions?.items).toHaveLength(3);
+    for (const question of told.questions!.items) expect(question).toMatch(/\?$/);
+    expect(told.strands?.map((strand) => strand.title)).toEqual([
+      'AI Gateway',
+      'Technology scouting',
+      'Innovation process',
+      'Document AI',
+    ]);
+  });
+
+  it('shows a detail only in the version it is meant for', () => {
+    const msc = cvEntries.find((entry) => entry.id === 'msc')!;
+    expect(toldIn(msc, 'academia')!.details.map((detail) => detail.label)).toEqual([
+      'Thesis',
+      'Supervisors',
+    ]);
+    expect(toldIn(msc, 'business')!.details).toEqual([]);
+    expect(saysMore(toldIn(msc, 'business')!)).toBe(false);
+    expect(saysMore(toldIn(msc, 'academia')!)).toBe(true);
   });
 
   it('shows the teaching degree without years', () => {
     const bed = cvEntries.find((entry) => entry.id === 'bed');
     expect(bed).toBeDefined();
     expect(yearsOf(bed!)).toBe('');
+  });
+
+  it('keeps the business skills to a short list in three groups', () => {
+    const groups = skillsIn('business');
+    expect(groups.map((group) => group.title)).toEqual([
+      'AI and language',
+      'Innovation and people',
+      'Building and running it',
+    ]);
+    const names = groups.flatMap((group) => group.names);
+    expect(names.length).toBeGreaterThanOrEqual(12);
+    expect(names.length).toBeLessThanOrEqual(16);
+    expect(names).toEqual(
+      expect.arrayContaining(['Generative and agentic AI', 'Technology scouting']),
+    );
   });
 
   it('uses every skill', () => {
@@ -108,6 +157,51 @@ describe('one CV, two tellings', () => {
     expect(yearsOf({ from: 2015, to: 2019 })).toBe('2015–2019');
     expect(yearsOf({ from: 2019, to: 2019 })).toBe('2019');
     expect(yearsOf({ from: 2022, to: null })).toBe('2022–now');
+  });
+});
+
+describe('both versions side by side', () => {
+  it('shows one version, or the two next to each other', () => {
+    expect(viewsOf('business')).toEqual(['business']);
+    expect(viewsOf('academia')).toEqual(['academia']);
+    expect(viewsOf('both')).toEqual(['business', 'academia']);
+  });
+
+  it('puts every job and study on one line of years, the newest first', () => {
+    expect(yearsLine().map((entry) => entry.id)).toEqual([
+      'tennet',
+      'ecare',
+      'belastingdienst',
+      'postdoc',
+      'phd-research',
+      'phd',
+      'micronit',
+      'msc',
+      'bsc',
+      'bed',
+    ]);
+  });
+
+  it('keeps the side projects in a section of their own, and shows every entry once', () => {
+    const sections = sectionsOf('both');
+    expect(sections.map((section) => section.id)).toEqual(cvBothSections.map(({ id }) => id));
+    expect(sections[0].entries).toEqual(yearsLine());
+    expect(sections[1].entries.map((entry) => entry.id)).toEqual([
+      'ovenbird',
+      'divelog',
+      'pigeonxt',
+      'python-series',
+    ]);
+    const ids = sections.flatMap((section) => section.entries.map((entry) => entry.id));
+    expect(ids.sort()).toEqual(cvEntries.map((entry) => entry.id).sort());
+  });
+
+  it('gives a single version its own sections and order', () => {
+    for (const view of CV_VIEWS) {
+      const sections = sectionsOf(view);
+      expect(sections.map((section) => section.id)).toEqual(cvSections[view].map(({ id }) => id));
+      for (const section of sections) expect(section.entries).toEqual(entriesIn(view, section.id));
+    }
   });
 });
 
@@ -129,16 +223,26 @@ describe('the papers', () => {
 
 describe('the address', () => {
   it('names the version, business by default', () => {
-    expect(cvViewFrom(new URLSearchParams())).toBe('business');
-    expect(cvViewFrom(new URLSearchParams('view=academia'))).toBe('academia');
-    expect(cvViewFrom(new URLSearchParams('view=toString'))).toBe('business');
-    for (const view of CV_VIEWS)
-      expect(cvViewFrom(new URL(cvHref(view), 'https://x.test').searchParams)).toBe(view);
+    expect(cvModeFrom(new URLSearchParams())).toBe('business');
+    expect(cvModeFrom(new URLSearchParams('view=academia'))).toBe('academia');
+    expect(cvModeFrom(new URLSearchParams('view=both'))).toBe('both');
+    expect(cvModeFrom(new URLSearchParams('view=toString'))).toBe('business');
+    expect(cvHref('business')).toBe('/cv');
+    for (const mode of CV_MODES)
+      expect(cvModeFrom(new URL(cvHref(mode), 'https://x.test').searchParams)).toBe(mode);
   });
 });
 
 describe('what stays off the page', () => {
-  const all = JSON.stringify([cvEntries, cvProfile, cvSections, cvInterests, cvSkills]);
+  const all = JSON.stringify([
+    cvEntries,
+    cvProfile,
+    cvRole,
+    cvSections,
+    cvBothSections,
+    cvInterests,
+    cvSkills,
+  ]);
 
   it('has no e-mail address, phone number or postcode', () => {
     expect(all).not.toMatch(/[\w.]+@[\w.]+/);
