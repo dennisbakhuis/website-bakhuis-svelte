@@ -41,6 +41,28 @@ describe('sendContactEmail', () => {
     expect(mail.text).toContain('Hi <there>\nsecond line');
   });
 
+  it.each([
+    ['mail.example.org', 'user', true],
+    ['mail.example.org', '', false],
+    ['127.0.0.1.example.org', 'user', true],
+    ['localhost', 'user', false],
+    ['127.0.0.1', 'user', false],
+    ['::1', 'user', false],
+  ])('for %s with login "%s" requires TLS: %s', async (host, user, required) => {
+    const saved = privateEnv.SMTP_HOST;
+    privateEnv.SMTP_HOST = host;
+    privateEnv.SMTP_USERNAME = user;
+    try {
+      await sendContactEmail({ name: 'A', email: 'a@b.co', message: 'm', capToken: 'x' } as never);
+      expect(createTransport).toHaveBeenCalledWith(
+        expect.objectContaining({ requireTLS: required }),
+      );
+    } finally {
+      privateEnv.SMTP_HOST = saved;
+      delete privateEnv.SMTP_USERNAME;
+    }
+  });
+
   it('reuses the transport', async () => {
     const data = { name: 'A', email: 'a@b.co', message: 'm', capToken: 'x' } as never;
     await sendContactEmail(data);

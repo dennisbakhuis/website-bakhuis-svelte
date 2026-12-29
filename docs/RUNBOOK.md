@@ -245,6 +245,16 @@ of magic links) and the git committer identity of its commits are set the same w
 (compose file, environment templates, data checkouts, the content repository's read-write
 deploy key) is documented in the infrastructure repo.
 
+**Behind the proxy.** `ADDRESS_HEADER=x-forwarded-for` and `XFF_DEPTH=1` (adapter-node) must
+be set for both site containers, and the proxy must write that header: the limits of the contact
+form and of the bot check count by visitor address (an IPv6 address by its /64). The form also
+sends at most 20 mails an hour in all, at most 10 tries an hour from one address. With `SMTP_USERNAME` set, mail goes only over TLS unless
+the mail server is local.
+
+**Workflows.** Actions are pinned by commit, with the release in a comment; raise a pin with
+`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`. The NetBird release the deploy job
+installs is pinned by version and SHA-256 in `docker-publish.yml`.
+
 **Environment variables.** `src/env.ts` declares every variable the site reads; SvelteKit
 reads them when the server starts, so one image serves both environments. A new variable needs
 an entry there before the code can import it. `ORIGIN` belongs to adapter-node, not to the
