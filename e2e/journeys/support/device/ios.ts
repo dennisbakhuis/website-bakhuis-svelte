@@ -196,6 +196,33 @@ class Finger implements Hand {
     await sleep(120);
   }
 
+  async stroke(points: Point[]): Promise<void> {
+    const way: [number, number][] = [];
+    for (const point of points) {
+      const { x, y } = way.length ? this.shifted(point) : await this.toScreen(point);
+      way.push([Math.round(x), Math.round(y)]);
+    }
+    countAction();
+    this.screen.stroke(way);
+    await sleep(200);
+  }
+
+  private shifted(point: Point): Point {
+    return { x: this.origin!.x + point.x, y: this.origin!.y + point.y };
+  }
+
+  async press(key: string): Promise<void> {
+    throw new Error(`an iPhone has no key ${key}`);
+  }
+
+  async hover(): Promise<void> {
+    throw new Error('a finger cannot point without touching');
+  }
+
+  async wheel(): Promise<void> {
+    throw new Error('an iPhone has no wheel');
+  }
+
   async drag(from: Target, to: Target): Promise<void> {
     const start = await this.touch(from);
     const end = await this.touch(to);

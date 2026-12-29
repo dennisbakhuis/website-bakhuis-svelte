@@ -1,5 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync, realpathSync } from 'node:fs';
+import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { companionSocket } from './companion.ts';
+
+const IDB = '/opt/homebrew/bin/idb';
 
 /**
  * The simulator's native UI through idb: the home screen, SpringBoard alerts
@@ -43,6 +48,21 @@ export class HomeScreen {
   screenSize(): { width: number; height: number } {
     const root = this.describeAll().find((node) => node.type === 'Application' && node.frame);
     return { width: root?.frame?.width ?? 402, height: root?.frame?.height ?? 874 };
+  }
+
+  /** One finger along all points; the command line of idb draws straight swipes only. */
+  stroke(points: [number, number][]): void {
+    const python = readFileSync(realpathSync(IDB), 'utf8').split('\n')[0]!.slice(2);
+    const done = spawnSync(
+      python,
+      [
+        path.join(import.meta.dirname, 'stroke.py'),
+        companionSocket(this.udid),
+        JSON.stringify(points),
+      ],
+      { encoding: 'utf8', timeout: 30_000 },
+    );
+    if (done.status !== 0) throw new Error(`the stroke failed: ${done.stderr.trim()}`);
   }
 
   tapPoint(x: number, y: number): void {

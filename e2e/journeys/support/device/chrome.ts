@@ -26,12 +26,40 @@ export async function pointOf(target: Target): Promise<Point> {
 
 function mouseHand(page: Page, lane: DesktopLane): Hand {
   return {
-    async tap(target) {
+    async tap(target, { shift = false } = {}) {
       countAction();
       if ('x' in target || 'in' in target) {
         const { x, y } = await pointOf(target);
+        if (shift) await page.keyboard.down('Shift');
         await page.mouse.click(x, y);
-      } else await target.click();
+        if (shift) await page.keyboard.up('Shift');
+      } else await target.click(shift ? { modifiers: ['Shift'] } : {});
+    },
+    async stroke(points) {
+      countAction();
+      const [first, ...rest] = points;
+      await page.mouse.move(first!.x, first!.y);
+      await page.mouse.down();
+      for (const { x, y } of rest) await page.mouse.move(x, y, { steps: 2 });
+      await page.mouse.up();
+    },
+    async press(key) {
+      countAction();
+      await page.keyboard.press(key);
+    },
+    async hover(target) {
+      const { x, y } = await pointOf(target);
+      await page.mouse.move(x - 3, y - 3);
+      await page.mouse.move(x, y, { steps: 3 });
+    },
+    async wheel(at, { dx = 0, dy = 0, zoom = false }) {
+      countAction();
+      const { x, y } = await pointOf(at);
+      await page.mouse.move(x, y);
+      if (zoom) await page.keyboard.down('Control');
+      for (let step = 0; step < 5; step += 1) await page.mouse.wheel(dx / 5, dy / 5);
+      if (zoom) await page.keyboard.up('Control');
+      await sleep(200);
     },
     async hold(target, ms = 700) {
       countAction();
@@ -80,7 +108,9 @@ function mouseHand(page: Page, lane: DesktopLane): Hand {
     },
     async type(field, text) {
       countAction(2);
-      await field.fill(text);
+      await field.click();
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type(text);
     },
     async typeOn(text) {
       countAction();

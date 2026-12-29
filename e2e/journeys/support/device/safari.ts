@@ -389,6 +389,10 @@ export async function openSafari(): Promise<Device> {
     },
     hold: unsupported,
     drag: unsupported,
+    stroke: unsupported,
+    press: unsupported,
+    hover: unsupported,
+    wheel: unsupported,
     pinch: unsupported,
     async scroll(dy) {
       countAction();
