@@ -82,6 +82,20 @@ export const work: WorkItem[] = [
     ],
   },
   {
+    title: 'ovenbird',
+    description:
+      'An open-source controller for heat pumps. Once a minute it decides which water temperature the pump should run on, and it tells you why in plain language.',
+    tags: ['Open source'],
+    year: '2026',
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/dennisbakhuis/ovenbird',
+        external: true,
+      },
+    ],
+  },
+  {
     title: 'Python 10 Minutes a Day',
     description:
       'A 25-part series on Towards Data Science taking readers from zero to comfortable Python, ten minutes at a time.',
@@ -96,11 +110,11 @@ export const work: WorkItem[] = [
     ],
   },
   {
-    title: 'PhD — turbulence',
+    title: 'PhD in turbulence',
     description:
       'Experimental fluid dynamics at the University of Twente: bubbles, boundary layers and a lot of laser light. Where the data habit started.',
     tags: ['Physics', 'Research'],
-    year: '2011 – 2016',
+    year: '2015 – 2019',
     links: [
       {
         label: 'Thesis at the University of Twente',
