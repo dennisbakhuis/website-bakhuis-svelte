@@ -309,7 +309,7 @@ test(
         await journey.look('back on the first choice', { axe: false });
         expect
           .soft(
-            await editor.frame.getByText(/points are placed/).count(),
+            await editor.frame.getByText(/points are placed|not on this map/).count(),
             'back on the first choice nothing says that points are left out',
           )
           .toBe(0);

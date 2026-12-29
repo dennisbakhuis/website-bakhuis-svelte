@@ -869,7 +869,7 @@ const S5: Story = {
     if (j.that(points.length >= 3, 'the route does not go north and then east')) {
       const [from, to] = [points[0]!, points.at(-1)!];
       const corner = points.reduce((best, point) =>
-        point.y - point.x < best.y - best.x ? point : best,
+        point.x + point.y < best.x + best.y ? point : best,
       );
       const up = from.y - corner.y;
       const right = to.x - corner.x;
