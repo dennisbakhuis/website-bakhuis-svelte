@@ -73,7 +73,7 @@ Not in a journey: none.
 - **Steps:**
   1. Every table becomes a list of cards; nothing scrolls sideways.
   2. Dives: a tap anywhere on a card opens the dive. The search box, the four status chips and the sort heads are 44 px high. 100 dives make a page about 11 500 px long; "Show 100 more" is at the very end, so the search box is the way to find an older dive.
-  3. Drafts keep their checkbox, and "Publish selected drafts" sits above the list.
+  3. Drafts keep their checkbox, and "Publish selected drafts" sits above the list. "Needs a look" on a card is a button of its own (05-2.1).
   4. Sites, People and Regions: only the name is a link to the record, and it is 19 px high. "view" (44 px) next to it opens the public page instead. The Sites list has all 210 sites on one page (about 27 500 px); the search box and the two filters are at the top.
 - **Ends:** as 05-2.1.
 - **Errors and empty states:** as 05-2.1 and 05-2.2.
@@ -88,7 +88,7 @@ Not in a journey: none.
 - **Steps:**
   1. The shortest way: tap "Same as previous dive" (site, buddies, tanks, kit and trip of the dive before), set "Time in" and "Time out" (the duration follows), type "Max depth (m)", tap "Save". Four fields.
   2. The fields are one column. Date and time use the phone's own pickers. "Number" and "Duration (min)" ask for the number pad, the depths and temperatures for the decimal pad. Text in fields is 16 px, so the page does not zoom on focus.
-  3. The Save bar stays at the bottom. With "Save", "Save & new", the state and "View" and "Delete" it wraps to two or three rows (114 px on a draft, about 170 px on a saved dive with buddies). Between the admin bar and the Save bar 575 of the 852 px are left for the form on a draft, before the keyboard opens.
+  3. The Save bar stays at the bottom. With "Save", "Save & new", the state and "View" and "Delete" it wraps to two or three rows (114 px on a draft, about 170 px on a saved dive with buddies). Between the admin bar and the Save bar 575 of the 852 px are left for the form on a draft, before the keyboard opens. While an e-mail address for a buddy is typed in the bar, the bar does not stick to the bottom.
   4. "Site" and "Buddies" open their list under the field; "+ New site" opens a full-screen dialog that scrolls (06-6.1).
   5. Sections that are opened or closed stay that way on the next visit.
   6. With the kind "photo", "Take a photo" opens the camera and "Choose files" the library (06-4.1).
@@ -121,9 +121,9 @@ Not in a journey: none.
   2. On a saved dive and on a site there are the same two buttons, and each file uploads at once.
   3. Caption, kind, "public", the cover and the order are changed in the row; each change saves by itself.
 - **Ends:** as 05-3.5.
-- **Errors and empty states:** as 05-3.5. Without a connection each file gives the toast "<file name>: upload failed" and has to be chosen again. A phone photo of a few MB on a poor connection shows only "Uploading <n>..." with no progress.
+- **Errors and empty states:** as 05-3.5. Without a connection each file gives the toast "<file name>: upload failed" and has to be chosen again. A file over 20 MB or a photo too large for the server is refused with that reason (05-3.5). A phone photo of a few MB on a poor connection shows only "Uploading <n>..." with no progress.
 - **Phone:** the queue of a new dive is lost when the page reloads (06-7.2); a note of what was chosen is not kept.
-- **Safari:** Photos from an iPhone arrive as JPEG or HEIC depending on the picker; the server takes both and stores a HEIC photo as JPEG (code only).
+- **Safari:** the photo fields ask for JPEG, PNG or WebP, so an iPhone sends a HEIC photo as JPEG (code only).
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/Attachments.svelte`
 - **Checked:** uploads in the running site at laptop size; the field attributes at phone size; the pickers code only.
 
@@ -220,7 +220,7 @@ Not in a journey: none.
 
 - **Starts:** an open form; the session has ended or was signed out elsewhere.
 - **Steps:**
-  1. "Save" answers "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the button. The form and the backup stay. There is no link to sign in from there; in the drawing of the route the same message has a link "Sign in" that opens a new tab.
+  1. "Save" answers "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the button. The form and the backup stay. There is no link to sign in from there.
   2. A reload or a link redirects to the login page, `/admin/login?next=<page>`.
   3. Dennis asks for a link and opens it from the mail (06-1.1). That lands on `/admin`, usually in a new tab.
   4. Opening the dive restores the form from the backup, in the new tab as well as in the old one; "Save" now works.

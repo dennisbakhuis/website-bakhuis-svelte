@@ -81,14 +81,14 @@ With the keyboard open the zoom buttons, the hint, the buttons and the tools are
 What holds in both:
 
 - The view stands still: what is tapped stays where it was tapped.
-- A tap picks what is near the finger, also zoomed out. A second tap on the same spot takes what lies under it.
+- A tap picks what is near the finger, also zoomed out. A second tap on the same spot takes what lies under it; after "Undo" the next tap takes the thing itself again.
 - One finger moves only what was selected before, and only with the tool "Select"; a mouse drags at once. The exception is a picture being placed (07-3.1). Any other drag pans, so panning never changes the drawing.
 - What is selected has a ring around it.
 - Every change is one step for "Undo" and "Redo", up to 100. Typing in one field is one step.
 - Deleting asks nothing; "Undo" brings it back.
 - Escape, or the back step on the keys, lets go one level at a time and never closes the editor.
 - Errors and questions appear as a message over the drawing, and nothing is lost by them.
-- Number fields have a keyboard with Return on the iPhone, and a comma becomes a point.
+- A click or tap in a number field of the strip or a panel selects the old number, so typing replaces it. Number fields have a keyboard with Return on the iPhone, and a comma becomes a point.
 
 ## Flows
 
@@ -209,7 +209,7 @@ What holds in both:
 - **Starts:** a map open in the editor, the tool "Station" or "Point".
 - **Steps:**
   1. A cave: tap the next spot. The station is joined to the ringed one. Type its depth. The depth field opens by itself when the last depth was typed; on the Mac digits go to the depth.
-  2. A new line from a station: with no station ringed, tap the station, then tap the new points.
+  2. A new line from a station: with no station ringed, tap the station, then tap the new points. After two or more stations of a run, "End line" lets go of the ringed one, so the next tap starts another line.
   3. Open water: tap, type the depth. Points stand alone. A second entry: tap, then choose "Entry / exit" under "Kind".
 - **Ends:** stations with their depths and lines; points without lines. "Save" stores them.
 - **Errors and empty states:** text that is no number is not taken over.
@@ -233,7 +233,7 @@ What holds in both:
   6. Remove: tap the thing, "Delete" (or the Delete key). A station with two lines joins its neighbours. Nothing is asked.
 - **Ends:** the map changed, "Not saved yet" until "Save". When every change is undone it reads "Saved" again.
 - **Errors and empty states:** none.
-- **Phone:** all buttons are at least 44 by 44. While the tool "Station" or "Point" is on, "Kind" and the widths are under "Details".
+- **Phone:** all buttons are at least 44 by 44. On a cave, while the tool "Station" is on, "Kind" and the widths are under "Details".
 - **Mac:** the keys are those of the list under "?" (07-2.13).
 - **Safari:** the keyboard opens only when a field gets the focus while the tap is being handled; the editor does so where it matters.
 - **Code:** `packages/kit/src/lib/components/map/editor/tools/select.ts`, `packages/kit/src/lib/components/map/editor/tools/move.ts`, `packages/kit/src/lib/components/map/editor/state.svelte.ts`, `packages/kit/src/lib/components/map/editor/Details.svelte`, `packages/kit/src/lib/components/map/editor/Strip.svelte`
@@ -280,7 +280,7 @@ What holds in both:
 
 - **Starts:** a map open in the editor with at least one change.
 - **Steps:** tap "Undo" or "Redo" in the top bar. On the Mac also Cmd+Z and Shift+Cmd+Z.
-- **Ends:** the map one step back or forward, up to 100 steps, points of an unfinished shape included. A removed station comes back with its lines.
+- **Ends:** the map one step back or forward, up to 100 steps, points of an unfinished shape included. A removed station comes back with its lines. The next tap takes the thing itself, not what lies under it.
 - **Errors and empty states:** the buttons are dimmed when there is nothing to undo or redo.
 - **Phone:** both stay in view with the keyboard open, except on a phone on its side with next to no height left.
 - **Mac:** the keys work with the drawing or a button in focus.
@@ -326,13 +326,13 @@ What holds in both:
 - **Starts:** a cave map, the tool "Station" with no station ringed, or "Select".
 - **Steps:**
   1. A branch from the middle of a line: tap the line, then tap the new points.
-  2. A loop: while drawing, tap an old station. The hint says "Joined to ...". "Branch here" goes on from that station as a new line.
+  2. A loop: while drawing, tap an old station. The hint says "Joined to ...". "Branch here" goes on from that station as a new line. A tap on a station of this same run offers "Close the loop" instead.
   3. Join two old stations: tap one, "Connect", tap the other. The same again takes the line away.
   4. A jump: join them, then tap "Jump".
   5. An extra station: tap the line with the tool "Station", or select the line and tap "Station here". Its depth shows as a grey guess and is not stored.
 - **Ends:** the lines split or joined.
 - **Errors and empty states:** two chosen objects are not offered "Connect".
-- **Phone:** to have no station ringed: "Select", tap an empty spot, "Station".
+- **Phone:** to have no station ringed: "End line", or "Select", tap an empty spot, "Station".
 - **Mac:** the key C is "Connect".
 - **Safari:** nothing extra.
 - **Code:** `packages/kit/src/lib/components/map/editor/tools/station.ts`, `packages/kit/src/lib/components/map/editor/tools/select.ts`, `packages/kit/src/lib/core/dive/map-edit.ts`
@@ -469,7 +469,7 @@ What holds in both:
 
 - **Starts:** a map open in the editor with a change, or a new map.
 - **Steps:** tap "Save" in the top bar (Mac: also Cmd+S). Below the drawing, outside the editor, "Save map" does the same, with the note "What changed".
-- **Ends:** the status "Saved"; the editor stays open and drawing goes on. Stored: a new map (revision 1) or a new revision, with the note that was typed or "Updated the drawing". The server commits each save to git. What is drawn while the save is running stays "Not saved yet". A map closed before the answer came gets the toast "The map you closed was saved". With dives on the map: 07-8.1.
+- **Ends:** the status "Saved"; the editor stays open and drawing goes on. Stored: a new map (revision 1) or a new revision, with the note that was typed, else "Created" for a new map and "Updated the drawing" for a new revision. The server commits each save to git. What is drawn while the save is running stays "Not saved yet". A map closed before the answer came gets the toast "The map you closed was saved". With dives on the map the open editor says how they follow (07-8.1).
 - **Errors and empty states:** no connection, or no answer within 30 seconds: "No connection. Your drawing is kept in this browser. Try again later." and the status "No connection, kept on this phone" (or "Mac"). Signed out: "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save." with "Log in again" (a new tab), and the status "Log in again to save". A browser that cannot keep the drawing: "This browser cannot keep your drawing: do not close this page." A map that was closed before the failure: "The map you closed was not saved: <reason>". Else the message of the server. "Save" is off while there is nothing to save.
 - **Phone:** as above.
 - **Mac:** the same.
@@ -503,7 +503,7 @@ What holds in both:
 - **Starts:** the same map or overlay on a second device, or a saved map with earlier versions.
 - **Steps:**
   1. A map opened on the other device has the same stations, names, tools and status; only the size differs.
-  2. A map changed on both: "Save" says "This map was changed on another device. Neither is lost: which one goes on?" with "Save mine on top" and "Take the other". The editor closes to show this on the page. After "Save mine on top" the other one is kept. After "Take the other" mine is under "More", "Earlier versions", "Yours, not saved".
+  2. A map changed on both: "Save" says "This map was changed on another device. Neither is lost: which one goes on?" with "Save mine on top" and "Take the other". This stands in the open editor. After "Save mine on top" the other one is kept. After "Take the other" mine is under "More", "Earlier versions", "Yours, not saved".
   3. An overlay changed on both: "The drawing of this dive was changed elsewhere." with "Save mine on top", "Take the other" and "Download the other". After "Take the other" the editor says "This is the other drawing. Undo brings yours back."
   4. An earlier version of a map: "More", a picture under "Earlier versions", "Bring back". The editor says "The earlier version is back. Save keeps it, Undo takes it away again."
 - **Ends:** nothing is lost. A version brought back is a change; "Save" stores it.
@@ -537,10 +537,10 @@ What holds in both:
 - **Starts:** the overlay editor of a dive whose site has two or more maps.
 - **Steps:**
   1. With nothing drawn, "Which map did you dive?" shows a picture of each map. Tap one.
-  2. To change: tap "Other map" in the corner of the drawing. With two maps it changes at once; with more it opens "More", "Maps of this site".
+  2. To change: tap "Other map" in the corner of the drawing. The title of the map in use stands beside it, and messages stand under both. With two maps it changes at once; with more it opens "More", "Maps of this site".
   3. The same again to go back. "Remove route" in the dive form takes the overlay away.
 - **Ends:** the chosen map. What was drawn on a map is still there when you come back to it, as long as the editor stays open.
-- **Errors and empty states:** when not every point can be placed on the other map: "<n> of <n> points are placed. The rest is left out; choose the other map again to have it back."
+- **Errors and empty states:** when not every point can be placed on the other map: "<n> of <n> points are placed. The rest is left out; choose the other map again to have it back." When none can: "What you drew is not on this map. Go back to the other map to have it again."
 - **Phone:** the same.
 - **Mac:** the same.
 - **Safari:** nothing extra.
@@ -586,7 +586,7 @@ What holds in both:
 - **Steps:**
   1. A cave: tap how far you went. The way from the entrance is drawn.
   2. Tap "Turned here", or tap on along the way, in the order swum. After "Turned here" the hint reads "94 m in, deepest 16 m, and back. Tap on if you swam on."
-  3. A certain way through a loop: tap a station on that way, then the end. Several passages: tap the end of the first, then the end of the next; the way back to the junction is drawn.
+  3. A certain way through a loop: tap a station on that way, then the end. Several passages: tap the end of the first, then the end of the next; the way back to the junction is drawn. On a cave, a tap on a point the route has passed swims back to it: the hint reads "You swam back to there. Tap on, or did the dive end there?" and "End here instead" ends the route at that point.
   4. Going on from the end of a saved route: in "Select", with nothing selected, tap the next station.
   5. Open water: tap along the way you swam. Tap an object to pass it.
 - **Ends:** the route on the map, "Not saved yet". The hint counts the metres.
@@ -624,7 +624,7 @@ What holds in both:
   1. Shorten: tap a point of the route, or a stretch of it, then "End here" or "Start here".
   2. Begin again: tap "Clear". It is in the strip of "Route", and of "Select" while nothing is selected.
   3. One step back or forward: "Undo", "Redo". On the Mac also Cmd+Z and Shift+Cmd+Z.
-- **Ends:** the route shorter or gone. After "Clear" and "Save" the status is "Saved" and the dive has no overlay.
+- **Ends:** the route shorter or gone. After "Clear" and "Save" the status is "Saved"; without marks or a note the dive has no overlay.
 - **Errors and empty states:** on a cave a station in the middle of a route that follows the line selects the stretch, not the point; "End here" then cuts that stretch there.
 - **Phone:** the same.
 - **Mac:** Escape lets go of what is selected. Delete removes what may be removed. Cmd+S saves.
@@ -655,11 +655,11 @@ What holds in both:
   1. Turn halfway a line: tap the line at that spot, "Turned here".
   2. Start somewhere else than the entrance: tap the start, "Start here", tap on.
   3. Off the line: "Free line", tap the points, tap a station to go on along the line ("Along the line" switches back).
-  4. A second part: "New part", tap its first station, tap on.
+  4. A second part: "New part" (the hint reads "Tap where the new part starts."), tap its first station, tap on.
   5. A new line for the map: the free piece is a part of its own ("New part", its station, "Free line", the points). Then "Select", tap the piece, "Add to the map". "Save" stores the map first, then the dive.
   6. Another way through a loop: tap a stretch of the old way, drag the dot to the other passage.
 - **Ends:** stored as drawn. A spot halfway a line is kept as the line and how far along. "Add to the map" gives the map new stations and lines, and the route lies on them.
-- **Errors and empty states:** after "Add to the map": "Added to the map. Save stores the map first, then the dive." When the map cannot be saved: "The map could not be saved, so the part stays free."
+- **Errors and empty states:** a new dive has no "Add to the map". After "Add to the map": "Added to the map. Save stores the map first, then the dive." When the map cannot be saved: "The map could not be saved, so the part stays free."
 - **Phone:** the same.
 - **Mac:** also the keys F (free line), P (new part) and T (turned here).
 - **Safari:** nothing extra.
@@ -675,8 +675,8 @@ What holds in both:
   1. By hand. Mac: hold the button and draw. Phone: tap "By hand" and draw with one finger (or press and hold, then draw).
   2. Along a guide line or contour: tap the line where you joined it, then where you left it. "It follows the ..." stands below. "Straight instead" takes it back.
   3. A round: tap the start again. "Back at the start: <n> m."
-  4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went".
-  5. A second part: tap "New part", then tap on.
+  4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went". The hint of a chosen stretch gives its metres, then "Drag a small dot to bend the route, or say how you went."; once it is by scooter or at the surface, "Drag an end for its length, a small dot to bend the route."
+  5. A second part: tap "New part" ("Tap where the new part starts."), then tap on.
 - **Ends:** every part shows its start and end with a dot and a ring, and arrows for the direction. The text under the public map says the metres, the parts and the metres by scooter.
 - **Errors and empty states:** none.
 - **Phone:** the choices stand in a strip that scrolls sideways.
@@ -692,7 +692,7 @@ What holds in both:
 - **Starts:** the overlay editor.
 - **Steps:**
   1. Tap "Mark", then the kind in the strip: "Scooter", "Cylinder", "Jump", "Cookie", "Stop", "Seen", "Photo". "All" shows every mark.
-  2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up".
+  2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up". With a mark selected its text and depth come first in the strip, before the animals or pictures.
   3. "Seen": choose the animal. "Photo": choose a picture of the dive.
   4. "Details" of a selected mark: "Minute", "Tank" for a cylinder, and another kind of mark.
 - **Ends:** a sign on the map. The public page says how many marks are on the map, and the numbered list under it names each one.
@@ -707,7 +707,7 @@ What holds in both:
 
 ### 07-6.8 Correct the shape of a route
 
-- **Starts:** the overlay editor on a saved overlay. It opens in "Select".
+- **Starts:** the overlay editor on a saved overlay. It opens in "Select": "Tap the route or a mark to change it. Tap a point to end there."
 - **Steps:**
   1. Move a bend: phone: tap the route, drag the point. Mac: drag the point at once.
   2. Add a bend: tap the route, drag the dot between two points.
@@ -715,7 +715,7 @@ What holds in both:
   4. Go on from the start: tap the start, tap on.
   5. Move a whole free part: tap it, drag it.
 - **Ends:** only what was taken hold of changed. Every step can be undone.
-- **Errors and empty states:** a part that follows the line cannot be moved as a whole; the hint says "This follows the line. Drag the dot to take another way." In "Select" with nothing selected, a tap beside the route adds a point to the end, so a tap meant to let go of nothing draws.
+- **Errors and empty states:** a part that follows the line cannot be moved as a whole; the hint says "This follows the line. Drag the dot to take another way." In "Select" with nothing selected, a tap away from the route goes on from its end (open water: anywhere; a cave: on a station or line the route does not use), so a tap meant to let go of nothing draws.
 - **Phone:** the same. Except the move of a bend.
 - **Mac:** Escape lets go, Delete removes the point, the arrows move a single chosen point.
 - **Safari:** nothing extra.
@@ -757,8 +757,8 @@ What holds in both:
 - **Starts:** the map editor, on a map with dives drawn on it.
 - **Steps:**
   1. Move a station, put a station in a line, or remove one. "Save".
-  2. The editor says "Saved. 3 dives follow." When a dive needs a look it says "Saved. 3 dives follow, 1 needs a look." with "Show it", on the page behind the editor.
-  3. "Show it" opens "1 dive needs a look": the dive before and after, a line that says what happened, "Open the dive" and "Looks right". "Looks right" stores the dive as "After" shows it.
+  2. The editor says "Saved. 3 dives follow." When a dive needs a look it says "Saved. 3 dives follow, 1 needs a look." (when none follows: "Saved. 1 dive needs a look.") with "Show it". The message stands in the open editor.
+  3. "Show it" opens "1 dive needs a look": the dive before and after, a line that says what happened, "Open the dive" and "Looks right". "Open the dive" goes to the "On the map" section of the dive. "Looks right" stores the dive as "After" shows it.
   4. Later: the row of the map has the button "1 dive needs a look", and the list of dives has "Needs a look" on the dive.
   5. To go back: "More", a picture under "Earlier versions", "Bring back", "Save".
 - **Ends:** the routes follow the stations by themselves. A dive that lost a piece keeps the shape it drew. In the overlay editor of that dive: "The map has changed here. This part keeps the shape you drew." with "Looks right".
@@ -810,7 +810,7 @@ What holds in both:
 ### 07-8.4 Print a map, or save it as a picture
 
 - **Starts:** the editor, or the site or dive page.
-- **Steps:** in the editor "More", then "Save as picture" or "Print". On the site and dive page the same two buttons are under the map. "More" closes after a choice.
+- **Steps:** in the map editor "More", then "Save as picture" or "Print". On the site and dive page the same two buttons are under the map. "More" closes after a choice.
 - **Ends:** a picture on light paper (a download on the Mac, the share sheet on the phone), or the print dialog with the sheet alone: title, drawing, north, a scale bar and a legend.
 - **Errors and empty states:** "Could not make the picture." or "Could not make the sheet."
 - **Phone:** the same.

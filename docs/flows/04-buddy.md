@@ -26,10 +26,10 @@ Two tests outside the table make their own private dive and delete it: the link 
 
 ### 04-1.1 The mail
 
-- **Starts:** Dennis saves a dive with "E-mail buddies to sign" ticked, or presses "Resend" for one buddy. Only then is a mail sent; there are no reminders.
+- **Starts:** Dennis saves a dive with "E-mail buddies to sign" ticked, or presses "Ask" or "Resend" for one buddy, or "Send <n> buddies a new link". Only then is a mail sent; there are no reminders. "Copy link" makes a link that Dennis passes on himself, without a mail.
 - **Steps:**
   1. The buddy gets a plain-text mail with the subject "Dennis logged a dive with you".
-  2. The text: "Hi <first name>," then "Dennis logged a dive with you at <site> on <day month year>. Have a look and sign it:", the link, "Draw your signature or a doodle with your finger or the mouse, write a few words about the dive, or do both.", and "The link works for 7 days and signs once." It is signed with the site's name.
+  2. The text: "Hi <first name>," then "Dennis logged a dive with you at <site> on <day month year>. Have a look and sign it:", the link, "Draw your signature or a doodle with your finger or the mouse, write a few words about the dive, or do both.", and "The link works for 30 days and signs once." It is signed with the site's name.
   3. The link is the dive's own page with a token: `/dive/<number>?sign=<token>`.
 - **Ends:** the buddy taps the link (04-1.2).
 - **Errors and empty states:**
@@ -45,7 +45,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 - **Starts:** the link from the mail.
 - **Steps:**
   1. The dive page opens as any visitor sees it: title, number, date and times, place, facts, "Dived with", "On the map", "Profile".
-  2. Directly under the header is a box: "Hi <first name>, Dennis logged this dive with you. Sign it:" with a "Comment" field, a drawing pad, the tick box "Show my note on the dive page" (ticked), the line "Visitors only see “<first name or alias>”, never your last name. That name has a page with links to your dives with Dennis. Want to change or hide something later? Ask Dennis." and the button "Sign the dive". When the dive has a map, "See the map of the dive" above the field leads to it, and "Back to signing the dive" under the map leads back while the dive can still be signed.
+  2. Directly under the header is a box: "Hi <first name>, Dennis logged this dive with you. Sign it:" with a "Comment" field, a drawing pad, the tick box "Show my note on the dive page" (ticked), the line "Visitors only see “<first name or alias>”, never your last name. That name has a page with links to your dives with Dennis. Want to change or hide something later? Ask Dennis." (for a buddy who is hidden from the public pages: "Visitors do not see your name, nor your note. Want to change that? Ask Dennis.") and the button "Sign the dive". When the dive has a map, "See the map of the dive" above the field leads to it, and "Back to signing the dive" right under the drawing leads back while the dive can still be signed.
   3. The buddy can scroll down and read the dive first. Opening the link does not use it up; it can be opened as often as wanted until it expires.
 - **Ends:** the buddy knows which dive this is and sees where to sign. Nothing is stored and no cookie is set. The page is marked "noindex, nofollow" and is never cached.
 - **Errors and empty states:** see 04-3.1.
@@ -63,7 +63,7 @@ Two tests outside the table make their own private dive and delete it: the link 
   3. "Undo" takes the last stroke away, "Clear" all of them. Both are off while the pad is empty.
   4. Leave "Show my note on the dive page" ticked.
   5. Press "Sign the dive". The button reads "Signing..." and the fields are off while it runs.
-- **Ends:** the box becomes "Thank you, <first name>" and "Your note is on the dive page." Further down, under "Buddy notes", the note shows at once: the drawing, the remark in quotes, the first name (linked to the buddy's public page) and "signed <day month>". Stored: one note on the dive with the remark, the strokes, the time and "public"; the link is marked used. The log makes one commit, "Add <first name>'s note to dive #<number>".
+- **Ends:** the box becomes "Thank you, <first name>" and "Your note is on the dive page." Further down, under "Buddy notes", the note shows at once: the drawing, the remark in quotes, the first name (linked to the buddy's public page) and "signed <day month>". Stored: one note on the dive with the remark, the strokes, the time and "public"; the link is marked used. The log makes one commit, "Add <first name>'s note to dive #<number>". Dennis gets a mail "<first name> signed dive #<number>" with the remark and a link to the dive in the admin.
 - **Errors and empty states:**
   - Nothing typed and nothing drawn: "Write a comment or draw a signature first." Focus goes to the comment. No request is made.
   - The pad is full (60 strokes or 4000 points): "The pad is full; undo or clear to draw more." Code only.
@@ -111,7 +111,8 @@ Two tests outside the table make their own private dive and delete it: the link 
   - Dennis pressed "Resend": the new mail's link works, the old one does not;
   - Dennis pressed "Withdraw";
   - the token is wrong or cut short;
-  - the buddy was taken off the dive, or the dive was deleted or went back to draft (code only).
+  - the buddy was taken off the dive, or the dive was deleted or went back to draft (code only);
+  - the link was mailed and the buddy's e-mail address has since changed or gone (code only).
   - A dive that does not exist gives the same page as a private one, so the link does not tell which it is.
   - A right token on the wrong dive (`/dive/673?sign=<token of 674>`) leads to the token's own dive, so a link keeps working after Dennis changes the dive's number. An empty token (`?sign=`) is ignored.
 - **Phone:** nothing.
@@ -140,7 +141,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 
 - **Starts:** any page opened through the link.
 - **Steps:** the buddy looks around.
-  1. Can see: the dive exactly as a visitor sees it, the other buddies by their public name, public notes of other buddies, and the own note even when it is kept from the public page.
+  1. Can see: the dive as a visitor sees it, the other buddies by their public name, public notes of other buddies, and the own note even when it is kept from the public page. While the dive can still be signed, "Print" and "Save as picture" under the map are left out.
   2. Can see through the link only: a dive that Dennis marked private. The link shows it as a visitor would see a public one, with "private" after the date.
   3. Cannot see: Dennis's private notes on the dive, e-mail addresses, any draft, the "Edit" and "+ New dive" controls, the "owner" pill, or anything under `/admin`.
   4. The page opened through the link has no "previous dive" and "next dive" links and no links to other dives of that day.
@@ -156,7 +157,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 
 1. Every dead link says "expired", also a withdrawn or mistyped one, and the page answers 200. That hides the reason on purpose, I think; but a buddy with a cut-off link is told it "expired" one minute after the mail came.
 2. Settled on 28 December 2026: a dead link to a private dive says that it expired, as on a public dive (04-3.1).
-3. A buddy who is hidden from the public pages and leaves the box ticked is told "Your note is on the dive page." The server shows public notes only for buddies with a public name (code only), so visitors would not see it.
+3. Settled: a buddy who is hidden from the public pages reads before and after signing that visitors do not see the note.
 4. On a phone the sign box starts below the first screen and the "Sign the dive" button lower still. Nothing at the top says "sign below". Would a short line or a jump link help?
 5. Settled on 29 December 2026: a buddy cannot change or withdraw a note; the sign box says so before signing ("Want to change or hide something later? Ask Dennis.").
 6. Settled on 28 December 2026: a right token on another dive's address leads to the right dive (04-3.1).

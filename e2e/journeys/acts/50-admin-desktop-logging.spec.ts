@@ -289,7 +289,7 @@ test(
         const published = page.getByLabel('Published as');
         await expect(published).toHaveValue('public');
         await published.selectOption('private');
-        await expect(page.getByText('Counted in the statistics, but not shown')).toBeVisible();
+        await expect(page.getByText('Counted in your own statistics only')).toBeVisible();
         const before = pushedHead();
         await page.getByRole('button', { name: 'Save as draft' }).click();
         await expect(page.getByText(/^Saved \d\d:\d\d$/)).toBeVisible();

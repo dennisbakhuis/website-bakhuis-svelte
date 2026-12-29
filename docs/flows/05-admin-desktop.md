@@ -40,6 +40,7 @@ Not in a journey:
 - **Errors and empty states:**
   - A used, unknown or expired link: back on the login page with "That link has expired or was already used. Request a new one."
   - More than 5 requests in 10 minutes from one address: "Too many requests, try again later".
+  - At most ten sign-in mails go out at once, then one every two minutes; the page reads the same (code only).
   - No answer from the server: "Could not send the link".
   - An address that is not the owner's: same success text, no mail.
 - **Phone:** see 06-1.1.
@@ -64,7 +65,7 @@ Not in a journey:
 - **Steps:**
   1. The bar shows "dive log admin", the sections "Dives", "Sites", "People", "Trips", "Gear", "Import", the button "+ New dive", the repository state (05-7.1), "view site" and "Sign out". "Regions" is reached from the Sites page.
   2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Draw on the map" (only with a site), "Write diary" or "Edit diary", and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
-  3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, a save of a map drawing "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save.", other forms "Not signed in"; the form stays as it is.
+  3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, a save in the map editor "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save.", the overlay editor "You are signed out. Your drawing is kept on this Mac." with "Log in", other forms "Not signed in"; the form stays as it is.
 - **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 1).
 - **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Nothing at this depth". A backend error shows "Backend error: <message>" or "Backend unreachable".
 - **Phone:** see 06-1.2.
@@ -83,6 +84,7 @@ Not in a journey:
   5. Search, status and sort are in the address (`?q=&status=&sort=&asc=1`), so a filtered list can be bookmarked.
   6. The list loads 100 rows; "Show 100 more" adds the next page. The line above says "Showing 100 of 674 dives".
   7. A click anywhere on a row opens the dive; "View" opens the public page in a new tab. The site and trip under a title are links of their own.
+  8. A dive whose drawing needs a look has the button "Needs a look". It opens "1 dive needs a look": the drawing before and after, what happened, "Open the dive" (its "On the map" section) and, while it still needs a look, "Looks right".
 - **Ends:** the dive form (05-3.2).
 - **Errors and empty states:** "No dives match these filters." with "Clear the filters"; with an empty log "No dives logged yet." with "Log your first dive". A failed "Show more" gives the toast "Could not load more dives".
 - **Phone:** see 06-2.1.
@@ -116,16 +118,16 @@ Not in a journey:
   3. "Site" is a search box with the groups "Recent" and "All sites". Below the options: "+ New site" (opens 05-5.1 in a dialog with "Create & use") and "From the commons" (05-5.2). Choosing another site clears the section and the route when they belong to the old site.
   4. "Buddies" takes several people, with the groups "Frequent" and "Everyone". Typing an unknown name offers "Add person "<name>"", which creates the person at once.
   5. "Trip" offers "+ New trip": a dialog with "Name", "Start", "End" and "Create trip".
-  6. "Gas & kit" (open): "Gear setup" with "Use gear setup", the tanks ("+ Tank", "+ Deco gas", per tank "Role", "Cylinder", "Volume (L)", "Standard gas", "Gas", "O2 %", "He %", "Measured O2 %", "In (bar)", "Out (bar)", "Remove tank"), "Mode", "Suit", "Weights (kg)", "Surface interval" (derived from the previous dive's time out), "Safety stop (min)".
-  7. Closed sections: "Conditions" (temperatures, "Visibility (m)", "Difficulty", "Rating (1-5)", "Conditions", the tags cave, cavern, mine, wreck, night, drift, deco, dpv, boat, training, stage), "On the map" (05-3.9), "Story" ("Title", "Course / purpose", "Diary" with its helpers (05-3.10) and "Preview", and inside it "Transcription"), "Private" ("Guide", "Operator / centre", "Buddy as written", "Buddy role", "Sketch on the page", "Computer records"; "Guide" is public all the same: visitors see it in the dive facts), "Publishing" ("Published as": public, private or draft, and "Save as draft").
-  8. "Photos & files" queues files: "Upload as" (photo, scan, map, video, export), "public" (off for a scan, which stays private, and for a map), "Choose files" and, for the kind "photo", "Take a photo". "Files chosen now are uploaded right after the first save."
+  6. "Gas & kit" (open): "Gear setup" with "Use gear setup", the tanks ("+ Tank", "+ Deco gas", per tank "Role", "Cylinder", "Volume (L)", "Standard gas", "Gas", "O2 %", "He %", "Measured O2 %", "In (bar)", "Out (bar)", "Remove tank"), "Mode", "Suit", "Weights (kg)", "Surface interval" (derived from the previous dive's time out), "Safety stop (min)", "Computer records".
+  7. Closed sections: "Conditions" (temperatures, "Visibility (m)", "Difficulty", "Rating (1-5)", "Conditions", the tags cave, cavern, mine, wreck, night, drift, deco, dpv, boat, training, stage), "On the map" (05-3.9), "Story" ("Title", "Guide", which visitors see in the dive facts, "Course / purpose", "Diary" with its helpers (05-3.10) and "Preview", and inside it "Transcription"), "Private" ("Operator / centre", "Buddy as written", "Buddy role", "Sketch on the page"), "Publishing" ("Published as": public, private or draft, and "Save as draft").
+  8. "Photos & files" queues files: "Upload as" (photo, scan, map, video, export), "public" (on for a photo only; a scan stays private), "Choose files" and, for the kind "photo", "Take a photo". "Files chosen now are uploaded right after the first save."
   9. The bar at the bottom has "Save" (also Ctrl+S or Cmd+S), "Save & new" and the state: "(dot) Unsaved changes" or "Saved 10:05". Enter in a field never saves.
 - **Ends:** "Save" stores the dive and opens `/admin/dives/<n>`. "Save & new" opens a fresh form for the same date. Stored: `dives/<number, five digits>.md` in the log; commit "Add dive #<n>". Each queued file is one more commit "Attach <kind> to dive #<n>". An added person is "Add person <id>", a new trip "Add trip <slug>".
 - **Errors and empty states:**
   - Before sending: "Give the dive a number of 1 or more", "Pick the date of the dive", "Enter how long the dive took", "A dive takes at least a minute", "Enter the maximum depth", "Depth cannot be negative", "Time out is before time in", "Cylinder required". The first field with an error gets the focus and its section opens.
   - From the server: "Dive #<n> already exists" next to Save; for field errors "The server did not accept some fields." with the message under each field, for example "Input should be less than or equal to 400".
   - No connection, or no answer within 30 seconds: "No connection. Your changes are kept in this browser; try again later." A second save of a new dive that had arrived after all: "Dive #<n> already exists. Your earlier save probably did arrive: look in the log before you change the number." Session ended: "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save."
-  - A file that fails: a toast "<file name>: Empty file", "<file name>: Could not read image", "<file name>: File too large" (limit 50 MB) or "<file name>: upload failed". The dive itself is saved.
+  - A file that fails: a toast "<file name>: Empty file", "<file name>: Could not read image", "<file name>: This file is over 20 MB, the most the log takes.", "<file name>: This photo is too large for the server: save it as JPEG, or make it smaller." or "<file name>: upload failed". The dive itself is saved.
   - New trip: "Trip slug already in use" or "Could not create the trip". New person: "Could not add the person".
   - Site box without a match: "No matches".
 - **Phone:** see 06-3.1.
@@ -169,7 +171,7 @@ Not in a journey:
 
 - **Starts:** the "Publishing" section of a dive, or the dives list.
 - **Steps:**
-  1. "Published as" has three values with a hint: public "Shown on the public log and counted in the statistics.", private "Counted in the statistics, but not shown on its own page or in lists.", draft "Not shown and not counted: for dives still to be completed."
+  1. "Published as" has three values with a hint: public "Shown on the public log and counted in the statistics.", private "Counted in your own statistics only, and not shown to visitors.", draft "Not shown and not counted: for dives still to be completed." Visitors' numbers count public dives only; the numbers Dennis sees signed in include private ones.
   2. "Save as draft" saves the dive as a draft in one click.
   3. Every imported dive starts as a draft.
   4. In the dives list each draft has a checkbox ("Select draft #<n>"); the head has "Select every draft shown". "Publish selected drafts (<n>)" makes them public.
@@ -184,13 +186,13 @@ Not in a journey:
 
 - **Starts:** "Photos & files" under the form of a saved dive.
 - **Steps:**
-  1. Choose "Upload as" (photo, scan, map, video, export) and "public", then "Choose files" or drop files on the box. A scan is always private; a map starts private until "public" is ticked, as it may be someone else's work to trace over. Each file uploads at once; the button reads "Uploading <n>...".
+  1. Choose "Upload as" (photo, scan, map, video, export) and "public", then "Choose files" or drop files on the box. Only a photo starts public. A scan is always private; a map, video or export stays private until "public" is ticked. The photo kind takes JPEG, PNG or WebP. Each file uploads at once; the button reads "Uploading <n>...".
   2. Each file has a row: thumbnail, "Caption", the kind, "public", the size, "open", and the buttons "Set cover" (photos only), up and down arrows and "Delete".
   3. A change in a row is saved when the field loses focus; there is no Save button for it.
   4. "Delete" asks "Delete <file name>?".
   5. The first photo becomes the cover by itself; "Set cover" moves it, and the button then reads "Cover".
 - **Ends:** the list reloads. Stored: the file under the media folder; photos lose their EXIF data and get smaller versions; the dive file gets the entry. Commits: "Attach <kind> to dive #<n>", "Update attachment on dive <n>", "Reorder attachments of dive #<n>", "Set cover of dive #<n>", "Remove attachment from dive <n>".
-- **Errors and empty states:** toasts "<file name>: Empty file", "<file name>: Could not read image", "<file name>: File too large", "Could not update <name>: ...", "Could not delete <name>: ...", "Could not set the cover: ...", "Could not reorder: ...".
+- **Errors and empty states:** toasts "<file name>: Empty file", "<file name>: Could not read image", "<file name>: This file is over 20 MB, the most the log takes.", "<file name>: This photo is too large for the server: save it as JPEG, or make it smaller.", "Could not update <name>: ...", "Could not delete <name>: ...", "Could not set the cover: ...", "Could not reorder: ...".
 - **Phone:** see 06-4.1.
 - **Safari:** with the kind "photo" there are two buttons: on the phone "Choose files" offers the library and "Take a photo" the camera.
 - **Code:** `packages/kit/src/lib/components/admin/Attachments.svelte`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/divelog_server/services/images.py`
@@ -207,7 +209,7 @@ Not in a journey:
   5. Per buddy: "Ask"; "Copy link", a new personal link to send yourself, for a buddy without an address too (the earlier link stops working, so it asks first); "Resend" (toast "Sent to <name> again") and "Withdraw", which asks "Withdraw the request to <name>?" with "Their link stops working. Asking again sends a new one." (toast "Request to <name> withdrawn"). "Send <n> buddies a new link" mails everyone who was asked and has not signed.
   6. A signed note shows the signature and comment, a checkbox "Public" (saved with the form) and "Delete", which asks "Delete <name>'s note?".
   7. When a buddy signs, the owner gets a mail "<name> signed dive #<n>" with the remark and a link to the dive. The dives list shows "1 of 2 signed" beside the title.
-- **Ends:** the buddy gets the mail "<owner> logged a dive with you" with a link that works for a week and signs once (the buddy's side is in `04`). Stored: the requests in the server's state file, not in git; a deleted note is the commit "Delete <name>'s note on dive #<n>".
+- **Ends:** the buddy gets the mail "<owner> logged a dive with you" with a link that works for 30 days and signs once (the buddy's side is in `04`). A mailed link also ends when the buddy's address changes or is removed. Stored: the requests in the server's state file, not in git; a deleted note is the commit "Delete <name>'s note on dive #<n>".
 - **Errors and empty states:** "Asking buddies to sign failed: ...", "Resending failed: ...", "Withdrawing failed: ...", "Deleting the note failed: ...". When the mail server refuses: "Mail to <names> could not be sent". On a draft the checkbox is not shown and "Resend" is off.
 - **Phone:** not tried at phone size.
 - **Safari:** nothing in the code.
@@ -246,8 +248,10 @@ Not in a journey:
   1. Without a site: "Draw on the map" is disabled, with "Pick a site first to draw the route on one of its maps."
   2. A site without a drawn map: "No drawn map for <site> yet." with "Draw a map" (the site's Maps tab in a new tab) and "Refresh maps" with the hint "after drawing one in another tab". "Draw on the map" then opens the overlay editor on a chart of the place (07-5.4).
   3. "Draw on the map": the overlay editor (see `07-editors.md`). On a saved dive its "Save" stores the drawing alone; a new dive keeps the drawing with the form until the dive is saved.
-  4. When the map changed and the dive needs a look, a notice says "The map has changed since this dive was drawn: have a look."
-- **Ends:** the section head shows a tick when the dive has a drawing.
+  4. When the map changed and the dive needs a look, a notice says "The map has changed since this dive was drawn: have a look.", with the reason when there is one.
+  5. A drawing shows as a picture with the map's name. "Remove route" takes it off, and "What happened" is a note with it; both are saved with the dive.
+  6. A drawing of a saved dive that was not stored is kept in this browser: the section opens with "The drawing is not saved yet.", "Save the drawing" and "Go on drawing".
+- **Ends:** the section head shows a tick when the dive has a drawing. A drawing stored on its own is the commit "Draw the overlay of dive #<n>" or "Remove the overlay of dive #<n>".
 - **Errors and empty states:** "Could not refresh the maps". Choosing another site drops the route, announced as "Cleared the route on the map of the previous site".
 - **Phone:** see `07-editors.md`.
 - **Safari:** nothing in the code.
@@ -282,7 +286,7 @@ Not in a journey:
 - **Ends:** a box "Imported" with the same lines in the past tense, links to each new draft and to each dive that got a profile, and the buttons "Review drafts" and "Open draft #<n>". The table "Previous imports" at the bottom gets a row with a "download" link to the stored file.
 - **Errors and empty states:**
   - A file with nothing new: the preview shows zeros (or "<n> already imported, skipped") and "Import" is off. Importing the same file twice ends here.
-  - Larger than 50 MB: "File too large"; for the Cloud export "The export is too large to upload."
+  - A file over 20 MB: "This file is over 20 MB, the most the log takes."; Perdix files that are together over 20 MB: "These files are together over 20 MB, the most the log takes." Very large or unusual files are refused too (code only).
   - No answer: "Could not read the file" or "Import failed".
 - **Phone:** see 06-5.1.
 - **Safari:** from the code: the Perdix and Subsurface fields accept `.xml` (and `.ssrf`); the Cloud field accepts any file.
@@ -318,7 +322,7 @@ Not in a journey:
 - **Starts:** the second box; several files at once are allowed.
 - **Steps:** as 05-4.1. Each file is one dive.
 - **Ends:** as 05-4.1. Commits per dive as in 05-4.2, then "Record Perdix import <id>".
-- **Errors and empty states:** "<file name>: could not parse export: not a Shearwater dive export" (a text file, a Subsurface file), "<file name>: could not parse export: Document is empty, ..." (an empty file), "<file name>: file too large". One bad file refuses the whole batch in the preview. The server imports the files one by one, so an import without a preview can leave the earlier files saved (code only).
+- **Errors and empty states:** "<file name>: could not parse export: not a Shearwater dive export" (a text file, a Subsurface file), "<file name>: could not parse export: Document is empty" (an empty file), "<file name> is over 20 MB, the most the log takes." One bad file refuses the whole batch: every file is read before anything is written.
 - **Phone:** see 06-5.1.
 - **Safari:** nothing in the code.
 - **Code:** `packages/server/divelog_server/importers/shearwater.py`, `packages/server/divelog_server/services/computer_import.py`, `packages/server/tests/fixtures/perdix_sample.xml`
@@ -331,9 +335,9 @@ Not in a journey:
   1. As 05-4.1. A dive matches a logged dive when number and moment agree: at most 10 minutes apart, or a whole number of hours, up to 14 (a computer in another time zone), with about the same depth and duration. Without a time on either side the date decides. Such a dive gets the profile, or is skipped when there is nothing to attach.
   2. Where only one of the two agrees, nothing is changed without a word: the preview lists the dive under "Is this the same dive?" with both dives side by side and a choice per dive: "Import as a new draft", "Same dive: attach the profile to #<n>" (only when there is a profile to attach and the logged dive has none) or "Leave out". The same number at another moment starts as a new draft; the same moment under another number starts as left out, and is left out without a question when nothing can be attached. A dive in the file without a time counts as the same moment when exactly one logged dive of that date has about the same depth and duration.
   3. The preview adds "<n> sites matched, <n> new sites to create" and a table "Imported as / Site / How / Origin", for example "matched by name (dot) 1127 m" or "created as a personal site".
-  4. Buddies in the file become people when the log does not know the name.
+  4. Buddies in the file become people when the log does not know the name. A new site keeps the file's notes on it as private notes.
 - **Ends:** as 05-4.1. Commits: "Import site <id>", "Link Subsurface site to <id>", "Import person <id>", "Import dive #<n> as draft", "Attach imported profile to dive #<n>", "Record import <id>".
-- **Errors and empty states:** "Could not parse export: Document is empty, ..." (an empty file), "Could not parse export: Start tag expected, ..." (not XML), "File too large". A file without dives, or another kind of XML, gives a preview of zeros with "Import" off and no error (open question 3).
+- **Errors and empty states:** "Could not parse export: Document is empty" (an empty file), "Could not parse export: Start tag expected, ..." (not XML), "This file is over 20 MB, the most the log takes." A file without dives, or another kind of XML, gives a preview of zeros with "Import" off and no error (open question 3).
 - **Phone:** see 06-5.1.
 - **Safari:** nothing in the code.
 - **Code:** `packages/server/divelog_server/importers/subsurface.py`, `packages/server/divelog_server/importers/site_match.py`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/tests/fixtures/subsurface.xml`
@@ -403,7 +407,7 @@ Not in a journey:
   2. Location, "Entry point": a second, lower picker ("Entry point coordinates"), "Getting in" and "Remove entry point". The site's own pin is drawn for reference.
   3. Both save with the form's Save (05-5.3). Placing the pin fills "Geo source".
   4. Photos ("Photos & uploaded maps"): as 05-3.5 with the kinds photo and map (a map starts private), and per file "Licence", "Author" and "Source URL". No cover.
-  5. Maps: the list of drawn maps and the map editor (`07-editors.md`). An unsaved drawing is kept in this browser, also when another tab is chosen; only a browser that cannot keep it asks "Leave without saving?". A commons map is not changed: "Edit" asks "This map belongs to the commons" and offers "Make my own copy" (`07-editors.md`). `?draft=sitemap` or `?draft=stickmap` in the address starts a new map.
+  5. Maps: the list of drawn maps and the map editor (`07-editors.md`). An unsaved drawing is kept in this browser, also when another tab is chosen; only a browser that cannot keep it asks "Leave without saving?". A commons map is not changed: "Edit" asks "This map belongs to the commons" and offers "Make my own copy" (`07-editors.md`). A map with dives that need a look has the button "1 dive needs a look" (or "<n> dives need a look"). "Edit map" on the public site page opens that map here (`?edit=<map id>`). `?draft=sitemap` or `?draft=stickmap` in the address starts a new map.
 - **Ends:** as 05-5.3 for the location. Photos: commits "Attach <kind> to site <id>", "Update attachment on site <id>", "Reorder attachments of site <id>", "Remove attachment from site <id>".
 - **Errors and empty states:** as 05-5.1 for the picker and 05-3.5 for the files.
 - **Phone:** see 06-6.2.
@@ -419,9 +423,9 @@ Not in a journey:
   2. Shared fields are read-only with a chip "commons"; fields of the overlay carry "yours". The position reads "<lat>, <lon> -- the commons record's position; fork the site to move it." Photos cannot be reordered.
   3. "Fork to edit" unlocks every field: "Forking: every field is editable now. Fork & save makes your own copy with these values; it keeps the commons history and tells you when the commons moves on." The buttons become "Cancel fork" and "Fork & save".
   4. A fork shows, under "Revision", "Your fork shadows the commons record. Dropping it deletes your copy and the commons record takes its place again." with "Drop fork, back to the commons record"; the dialog asks "Drop your fork of <name>?".
-  5. "Delete site" at the bottom of Details asks "Delete <name>?" with "This cannot be undone." A site with dives shows instead "<n> dives point at this site, so it cannot be deleted."
+  5. "Delete site" at the bottom of Details asks "Delete <name>?" with "This cannot be undone.", before that "Its drawn map goes too." (or "Its <n> drawn maps go too.") when it has any. A site with dives shows instead "<n> dives point at this site, so it cannot be deleted."
 - **Ends:** toasts "<name> saved", "<name> forked from the commons", "<name> is back on the commons record" or "<name> deleted". Stored: an overlay or a fork is a file in the log's `sites` folder; commits "Update site <id>", "Fork site <id>", "Delete fork of site <id>", "Delete overlay of site <id>", "Delete site <id>".
-- **Errors and empty states:** "Could not drop the fork", "Could not delete", "Site still has dives"; a change to a shared field without a fork is refused by the server with a field error.
+- **Errors and empty states:** "Could not drop the fork", "Could not delete", "Site still has dives", "Dive <n> still has a route on the maps of this site"; a change to a shared field without a fork is refused by the server with a field error.
 - **Phone:** nothing beyond 06-6.2.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/SiteForm.svelte`, `SiteHeader.svelte`, `AdminSiteEditPage.svelte`, `packages/kit/src/lib/core/admin/site-form.ts`, `packages/server/divelog_server/store/store.py`, `packages/server/divelog_server/store/overlay.py`
@@ -442,7 +446,7 @@ Not in a journey:
 
 - **Starts:** "People", then "+ New person" or a name.
 - **Steps:**
-  1. Fields: "First name", "Last name (private)", "Alias (shown instead of first name)", "Shown as" ("alias, else first name", "full name", "hidden everywhere"), "Other / former names (comma separated)", "E-mail (private)", "Notes (private)".
+  1. Fields: "First name", "Last name (private)", "Alias (shown instead of first name)", "Shown as" ("alias, else first name", "hidden everywhere"), "Other / former names (comma separated)", "E-mail (private)", "Notes (private)".
   2. "Add" creates the person and opens the edit page; there "Save", and "Upload avatar" ("Square-cropped to 256 px, EXIF stripped.").
   3. "Delete person": "Not named on any dive -- safe to delete." with "Delete", or the button is off and reads "Named on <n> dives".
 - **Ends:** toasts "<first name> added", "<first name> saved", "Avatar updated". Stored: `people/<first>_<last>.md`; commits "Add person <id>", "Update person <id>", "Set avatar for <id>", "Delete person <id>".
@@ -503,7 +507,7 @@ Not in a journey:
   4. A click opens "Repository status": the state in words ("Everything is committed and pushed.", "Commits are waiting to be pushed.", "Pushing to the remote...", "The remote has changes that conflict with the log; pull and resolve.", "The last git operation failed.", "Git is off for this log; changes are saved to disk only."), the log and commons commits, "Ahead (dot) behind", "Last push", the last error and "Files that did not load:".
   5. A button "<n> notices" lists remarks from the last load, each with an "edit" link when it names a site.
 - **Ends:** "clean" after a push.
-- **Errors and empty states:** with git off the state is "disabled" and neither "push" nor "pull" is shown. A failed commit sets "error"; a push that keeps failing leaves "unpushed" with the reason as last error; a rebase conflict is aborted and sets "conflict" until a push gets through.
+- **Errors and empty states:** with git off the state is "disabled" and neither "push" nor "pull" is shown. A failed commit sets "error"; a push that keeps failing leaves "unpushed" with the reason as last error; a save never goes over a file that could not be read or holds something else, it is refused and names the file (code only); a rebase conflict is aborted and sets "conflict" until a push gets through.
 - **Phone:** under "Menu"; a dot on the Menu button marks a state that needs attention.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/kit/src/lib/components/shell/CommonsStatus.svelte`, `packages/server/divelog_server/store/git.py`, `packages/server/divelog_server/store/log_repo.py`
@@ -514,7 +518,7 @@ Not in a journey:
 - **Starts:** the buttons "push" (shown when the state is unpushed, conflict or error) and "pull" (shown unless git is off) in the admin bar.
 - **Steps:** "push" runs the same fetch, rebase and push as the automatic one. "pull" fast-forwards the log to the remote, then the commons when it has git on, reloads all data and refreshes the page.
 - **Ends:** the new state in the bar.
-- **Errors and empty states:** a failed push or pull shows no message of its own; the bar only refreshes the state, and the reason is in "Repository status" as the last error (open question 8). The server answers a refused pull with the git output, "no remote configured" or "git disabled".
+- **Errors and empty states:** a failed push or pull shows the toast "Push failed: <reason>" or "Pull failed: <reason>" and refreshes the state. The reason is the git output, "no remote configured" or "git disabled".
 - **Phone:** under "Menu".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/divelog_server/store/git.py`
@@ -562,9 +566,9 @@ Not in a journey:
 2. The "What changed" note of a site is dropped without a word when only overlay or personal fields changed. Saw: a summary saved with a note; the revision stayed 1 and the change log stayed "No changes recorded yet." With git on the note would still be in the commit message. Expected: say that the note is only kept for changes to the record, or keep it.
 3. A Subsurface import of another kind of XML (a Perdix file, any XML without dives) gives a preview of zeros and no error. Expected: "not a Subsurface export".
 4. The times under "Previous imports" are UTC, not local time, and are not labelled.
-5. In "Buddy notes" a buddy who is "not asked" (for example after "Withdraw") has no button of his own. Asking again needs the checkbox "E-mail buddies to sign" and a Save of the whole dive. Expected: an "Ask" button in the row.
+5. Settled: a buddy who is "not asked" (for example after "Withdraw") has an "Ask" button in the row (05-3.6).
 6. The test data has no commons site without dives, so adopting (05-5.2) and the "Adopt" button of 05-5.1 cannot be shown. It also has no stale site (05-5.6), no fork and no signed buddy note. Stage 3 needs to add these to the copy.
 7. A published dive in a derived trip shows an empty "Trip" field, and the dives list shows the trip. Is that clear enough, or should the form show the derived trip as a hint?
-8. A failed "push" or "pull" in the bar gives no message; only the state changes. The server's reason (for example "no remote configured") is not shown.
+8. Settled: a failed "push" or "pull" in the bar shows the server's reason (05-7.2).
 9. Leaving the Gear page with a half-typed item or setup gives no warning.
 10. The site form has no backup like the dive form: a reload or a thrown-away tab loses the changes.

@@ -111,7 +111,7 @@ Not in a journey:
 - **Steps:** the visitor reads the message under the form and tries again later or goes to LinkedIn.
 - **Ends:** the form stays, with what was typed. Nothing is sent.
 - **Errors and empty states:**
-  - More than five sends from one address in ten minutes: "Too many messages in a row - please try again later, or message me on LinkedIn." The same line answers the eleventh try within an hour from one address, and the twenty-first mail within an hour from anyone. Sends with a mistake in them count too, because each reaches the server; five empty sends were answered 400 and the sixth 429, with this line under "Check the highlighted fields and try again."
+  - More than five sends from one address in ten minutes: "Too many messages in a row - please try again later, or message me on LinkedIn." The same line answers the eleventh try within an hour from one address, and the twenty-first mail within an hour from anyone. Sends with a mistake in them count too, because each reaches the server; five empty sends were answered 400 and the sixth 429, with this line under "Check the highlighted fields and try again." "LinkedIn" in it links through `/go/linkedin?from=contact-error`.
   - The human check token is unknown or was used before: "The human check expired. Tick it again and resend." Code only.
   - The mail could not be sent, or the request itself failed: "Sending failed. Try again in a minute, or message me on LinkedIn." with a link through `/go/linkedin?from=contact-error`. Code only.
 - **Phone:** nothing.
@@ -132,7 +132,7 @@ Not in a journey:
 
 ### 01-3.2 Outbound links through `/go/`
 
-- **Starts:** "GitHub", "LinkedIn" or "Medium" in the footer, "LinkedIn" or "GitHub" on the contact page, "Projects on GitHub", "Profile on LinkedIn" or "CV on LinkedIn" on the front page, or "LinkedIn" in the "Sending failed" message.
+- **Starts:** "GitHub", "LinkedIn" or "Medium" in the footer, "LinkedIn" or "GitHub" on the contact page, "Projects on GitHub", "Profile on LinkedIn" or "CV on LinkedIn" on the front page, or "LinkedIn" in the "Too many messages" or "Sending failed" message.
 - **Steps:**
   1. The link is `/go/<target>?from=<place>`, with target `linkedin`, `github` or `medium`.
   2. The server counts the click (only when analytics is configured) and answers 302 to the outside address.
@@ -150,7 +150,7 @@ Not in a journey:
   1. The answer has status 404. The page shows "404", "Nothing at this depth" and "The page you were looking for has moved, or never existed."
   2. Two buttons: "Back to the surface" (`/`) and "Dive log" (`/dive`). Header and footer are there as usual.
 - **Ends:** the visitor is back on a page that exists. The error page is always in the light "surface" colours, also under `/dive`, and has no canonical link or share tags.
-- **Errors and empty states:** any other failure shows its status, "Something went wrong" and the error's own message. Code only.
+- **Errors and empty states:** a sign link that no longer works, on a dive a visitor cannot see, gives status 410 and "This link no longer works" (04-3.1). Any other failure shows its status, "Something went wrong" and the error's own message (code only).
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
 - **Code:** `src/routes/+error.svelte`, `src/routes/+layout.svelte`, `src/lib/zone.ts`

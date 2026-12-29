@@ -25,7 +25,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 - **Starts:** `/dive`, or "Dive log" in the site header, then "Log" in the bar "Log, Sites, Trips, People, Gear".
 - **Steps:**
   1. The heading "Every dive, on the record", a lede and the link "Dive words" (to the word list at the end of the page).
-  2. A band of numbers that count up: "Dives", "Time underwater", "Countries", "Sites", "Deepest", "Longest", "Coldest", "Diving since". The deepest, longest and coldest link to that dive.
+  2. A band of numbers that count up: "Dives", "Time underwater", "Countries", "Sites", "Deepest", "Longest", "Coldest", "Diving since". The deepest, longest and coldest link to that dive. A visitor's numbers count public dives only.
   3. "By year, by depth, by type": bar charts ("Dives per year", "Max depth", "Bottom time", "Water by country", "Dive types", most-dived sites, buddies), a line of cumulative hours and a block "Rhythm". Each bar is a button that sets the matching filter (a year bar sets the period, `?from=` and `?to=`).
   4. "Where, when and what": a globe with a dot per site, country buttons ("Whole world", then a button per country), the options "Size by" (dives, bottom time, same size), "Colour by" (site type, last visit, max depth), "Labels" and the list "Sites in view". Under it a time band: "Each tick is a dive. Drag the handles, or the band between them, to pick a period; the globe and the log follow."
   5. The filters (03-1.2) and the list "All 674 dives" (03-1.3).
@@ -117,7 +117,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   8. "Nearby sites": other sites with their distance, dives and type.
   9. "21 dives at <site>": "Dives per year" (a button per year: "2025: 7 dives, show only these"), "Water temperature by month", and the dives as in 03-1.3.
   10. "Uploaded maps" and a table "What it cost" (when, price, note) when the site has them.
-  11. "Sources and history": the sources as links, "Revision 2 - changed 18 Oct 2026", "History" (opens the list of revisions with date, note and author) and, on a site taken from the commons, the licence line "Site data (c) divelog-sites contributors (ODbL), descriptions and maps CC BY-SA 4.0 - <version>".
+  11. "Sources and history": the sources (links where they have a web address), "Revision 2 - changed 18 Oct 2026", "History" (opens the list of revisions with date, note and author) and, on a site taken from the commons, the licence line "Site data (c) divelog-sites contributors (ODbL), descriptions and maps CC BY-SA 4.0 - <version>".
 - **Ends:** the reader knows the site; a tap on a dive opens it.
 - **Errors and empty states:** an unknown slug gives the not-found page. Parts without data are left out.
 - **Phone:** nothing.
@@ -127,19 +127,19 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 
 ### 03-3.2 Read the drawn map
 
-- **Starts:** the part "1 map" (or "3 maps") on a site page.
+- **Starts:** the part "1 map" (or "3 maps") on a site page. An address that ends in `#map-<id>` opens that map and scrolls to it.
 - **Steps:**
   1. With several maps there is a button per map ("Drawn Stick map - shown first", "Drawn Site map"); the one marked first is open.
-  2. The map shows stations, lines, depths ("18.3 m" behind a down arrow), names, a north arrow and a scale bar ("50 m"), or "not to scale" (`mex-xulo`).
+  2. The map shows stations, lines, depths ("18.3 m" behind a down arrow), names, a north arrow and a scale bar ("50 m"), or "not to scale" (`mex-xulo`). Where a dive route runs beside a line, the lengths are drawn over it.
   3. A legend names what is on this map: "Entrance", "T", "Jump", "Restriction", "End of line", "Shoreline", "Depth", "Along the line" and so on.
-  4. Under it a summary ("Stick map - 238 stations - 4676 m of line - max 27.4 m") and the notes of the map.
-  5. When logged dives have a route on the map, buttons above it: "All dived lines" (the start), one per dive ("<date> - #654", which also gives "Open dive #654") and "Map only".
+  4. Under it a summary ("Stick map - 238 stations - 4676 m of line - max 27.4 m"), "Print", "Save as picture", "The map as a list" (opens the stations, objects, lines and areas as lists, with the chosen dive) and the notes of the map.
+  5. When logged dives have a route on the map, buttons above it: "All dived lines" (the start), one per dive ("<date> - #654", which also gives "Open dive #654") and "Map only". For a dive drawn on an older map that no longer fits: "This dive was drawn on an older map. Open the dive to see its route on that one."
   6. Buttons on the map: "Zoom in", "Zoom out", "Line lengths" (maps to scale), "Full screen" (03-3.3) and, once the view was moved, "Reset view". On a laptop also "Rotate left" and "Rotate right".
 - **Ends:** the reader has read the map.
 - **Errors and empty states:** a site without a drawn map has no such part (`nld-vinkeveen`).
 - **Phone:** one finger scrolls the page until the map has been tapped once; after that one finger pans the map and two fingers zoom. Depths under the names appear only after zooming in. The rotate buttons are hidden on a touch screen.
 - **Safari:** two-finger turning and zooming on a trackpad comes in as gesture events, which the map handles apart (from the code).
-- **Code:** `packages/kit/src/lib/components/dive/SiteMapView.svelte`, `MapPanel.svelte`, `MapLegend.svelte`, `MapOptions.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts`, `packages/kit/src/lib/core/map/viewport.ts`.
+- **Code:** `packages/kit/src/lib/components/dive/SiteMapView.svelte`, `MapPanel.svelte`, `MapLegend.svelte`, `MapOptions.svelte`, `MapSheet.svelte`, `MapList.svelte`, `packages/kit/src/lib/core/dive/sitemap.ts`, `packages/kit/src/lib/core/map/viewport.ts`.
 - **Checked:** in the running site (the picker with three maps on `nld-zwembad` after the editor journeys, the buttons, the legend). Panning and zooming by touch code only.
 
 ### 03-3.3 Open the map full screen
@@ -180,7 +180,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   5. "Kit and gas": a fact per tank ("Back gas", "Stage", "Deco gas", with cylinder, gas and pressures), or "Gas", "Cylinder" and "Pressure" when no tanks are stored; then "Mode", "Weights", "Suit", "Surface interval", "Safety stop", "Setup" (a link to the gear) and others. Words such as "Nitrox", "Open circuit" and "GF" are buttons that explain themselves ("GF: gradient factors, how conservative the deco is").
   6. A card of the site: type, system, "site max 31.3 m", the summary, "Dive 7 of 7 here - first 2018 - last Sept 2025" and the region.
   7. "Dived with": a card per buddy with the first name, "380 dives together" (the log filtered on that buddy) and "since ... - last ...". Under the cards "Buddy notes" when the dive has public ones (the buddy persona).
-  8. "On the map": the drawn map of the site with the route in "way in", "way out" and "both ways", a line such as "1320 m swum - deepest 27 m at Deep Salt Passage", numbered pins and their notes under the map. Without a route: "No route marked". The only dive with a stored route is 654 (`mex-tortuga`). The map has the buttons of 03-3.2.
+  8. "On the map": the drawn map of the site with the route in "way in", "way out" and "both ways", sentences such as "1320 m swum. The deepest point on the route is 27 m at Deep Salt Passage.", numbered pins (notes and marks) and their texts under the map, then "Print", "Save as picture" and "The map as a list". Without a route: "No route marked". A route drawn on an earlier map that no longer fits the new one is shown on the earlier map: "The map was drawn anew since. This is the one that the dive was drawn on." At a site without a drawn map, a route drawn where the site is stands under the title "Drawn where the site is". The only dive with a stored route is 654 (`mex-tortuga`). The map has the buttons of 03-3.2.
   9. "Profile": the algorithm and computer ("ZHL-16C - GF 50/85 - Perdix #639"), the depth curve with the water temperature, "Avg depth", "Deepest at", "Descent", "Ascent", "Samples" ("274, every 10 s"), a legend and "hover or touch the chart for the computer's readout". Under it the source line, "From dive computer (record #639); never logged on paper"; on a dive without a profile that line stands higher up, above the map.
   10. A dive without a profile (dive 1) has no "Profile" part.
   11. Tabs "Story", "As written (NL)" and "Logbook page" (the scans), each when the dive has it; then "Photos" and "Maps" when the dive has public ones.
@@ -297,7 +297,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
   1. `/dive/` and any address with a slash at the end go to the same address without it (308).
   2. `/dive/<number>/og.png` goes to `/dive/og/dive/<number>.png` and `/dive/sites/<slug>/og.png` to `/dive/og/site/<slug>.png` (301). These are the pictures for link previews.
   3. `/dive/sites/<slug>/map` goes to the map editor of that site in the admin (302). A visitor then lands on the sign-in page.
-  4. `/dive/<number>?sign=<anything>` with a token that is not known shows the dive with the line "This sign link has expired; ask Dennis for a new one." (the buddy persona covers signing).
+  4. `/dive/<number>?sign=<anything>` with a token that is not known shows a public dive with the line "This sign link has expired; ask Dennis for a new one." For a private dive, or a number without a dive, it answers 410 with "This link no longer works" (the buddy persona covers signing).
 - **Errors and empty states:** `/dive/og/site/nope.png` is not found. `/dive/sites/nope/map` gives the not-found page.
 - **Phone:** nothing.
 - **Safari:** nothing in the code.
