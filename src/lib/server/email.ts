@@ -41,17 +41,24 @@ function requiredAddress(name: string, raw: string | undefined): string {
   return value;
 }
 
+/** True for a mail server on this machine, where the traffic never leaves it. */
+function isLocalHost(host: string): boolean {
+  return host === 'localhost' || host === '::1' || /^127(\.\d{1,3}){3}$/.test(host);
+}
+
 let cachedTransport: Transporter | null = null;
 
 function getTransport(): Transporter {
   if (cachedTransport) return cachedTransport;
   const secure = (SMTP_SECURE ?? 'false') === 'true';
   const hasAuth = !!SMTP_USERNAME;
+  const host = SMTP_HOST ?? 'localhost';
   cachedTransport = nodemailer.createTransport({
-    host: SMTP_HOST ?? 'localhost',
+    host,
     port: parseInt(SMTP_PORT ?? '1325', 10),
     secure,
-    requireTLS: secure,
+    // A login is never sent over an unencrypted connection to another machine.
+    requireTLS: secure || (hasAuth && !isLocalHost(host)),
     auth: hasAuth ? { user: SMTP_USERNAME, pass: SMTP_PASSWORD } : undefined,
     pool: true,
     maxConnections: 3,

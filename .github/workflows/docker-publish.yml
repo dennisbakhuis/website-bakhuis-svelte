@@ -73,9 +73,8 @@ on:
         type: string
         default: ''
 
-permissions:
-  contents: read
-  packages: write
+# Each job asks for what it needs; none by default.
+permissions: {}
 
 concurrency:
   # Per-ref grouping so main and dev publish independently. `cancel-in-progress:
@@ -94,6 +93,9 @@ jobs:
     # Skip entirely in deploy-only workflow_dispatch mode. The deploy
     # job runs the explicit (existing) image tag from the inputs.
     if: github.event_name == 'push' || inputs.deploy_service == ''
+    permissions:
+      contents: read
+      packages: write
     outputs:
       # Exposed for the `deploy` job: the *immutable* tag we just pushed
       # (VERSION on main, dev-<sha7> on dev) and the matching service name
@@ -103,14 +105,16 @@ jobs:
       deploy_service: ${{ steps.deploy_target.outputs.service }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Checkout content (posts)
         # The blog posts live in the private content repository (repo variable
         # CONTENT_REPO overrides the name). CONTENT_DEPLOY_KEY is the private half
         # of a read-only deploy key on that repository. Sparse: posts/ and the
         # top-level files only, not the dive log.
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.CONTENT_REPO || 'dennisbakhuis/website-bakhuis-content' }}
           ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
@@ -127,7 +131,7 @@ jobs:
         run: echo "name=$(echo '${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -170,12 +174,12 @@ jobs:
 
       - name: Set up Docker Buildx
         if: steps.existing.outputs.skip != 'true'
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Compute image tags
         if: steps.existing.outputs.skip != 'true'
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}
           # Branch-conditional tags. `enable=` gates each tag so main pushes
@@ -194,7 +198,7 @@ jobs:
 
       - name: Build and push
         if: steps.existing.outputs.skip != 'true'
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./Dockerfile
@@ -207,7 +211,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Only the layers of the published image are cached, none of the builder's.
+          cache-to: type=gha,mode=min
 
   deploy:
     # Triggers the server to pull + restart only the affected service. The
@@ -226,6 +231,7 @@ jobs:
     #     deploy step after the workflow itself was updated, or to roll the
     #     divelog server forward or back).
     needs: build-and-push
+    permissions: {}
     if: |
       always() &&
       (
@@ -268,6 +274,8 @@ jobs:
       - name: Join NetBird mesh
         env:
           NETBIRD_SETUP_KEY: ${{ secrets.NETBIRD_SETUP_KEY }}
+          NETBIRD_VERSION: '0.82.0'
+          NETBIRD_SHA256: 8facd1bb67661c5598699404590b77025e35eae2b11d85c1c26b0347efe703ec
         run: |
           set -euo pipefail
 
@@ -276,9 +284,14 @@ jobs:
             exit 1
           fi
 
-          # NetBird's official install script (CLI-only on GHA — no UI).
-          # The runner has passwordless sudo by default.
-          curl -fsSL https://pkgs.netbird.io/install.sh | sudo sh
+          # A fixed release, checked against its hash before anything runs as
+          # root. To upgrade, change both values above; the hash is the
+          # linux_amd64.deb line in the release's checksums.txt.
+          deb="$RUNNER_TEMP/netbird.deb"
+          curl -fsSL -o "$deb" \
+              "https://github.com/netbirdio/netbird/releases/download/v${NETBIRD_VERSION}/netbird_${NETBIRD_VERSION}_linux_amd64.deb"
+          echo "${NETBIRD_SHA256}  ${deb}" | sha256sum --check --strict
+          sudo dpkg -i "$deb"
 
           # Register as an ephemeral peer. The setup key must be created
           # in the NetBird UI with `Ephemeral peers` enabled so this peer

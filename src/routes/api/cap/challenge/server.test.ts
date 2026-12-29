@@ -14,6 +14,8 @@ vi.mock('#lib/server/cap.js', () => ({
   getCapSecret: () => 'x'.repeat(32),
 }));
 
+vi.mock('#lib/server/rate-limiter.js', () => ({ capLimiter: { isLimited: async () => false } }));
+
 import { POST, prerender } from './+server';
 
 type PostEvent = Parameters<typeof POST>[0];

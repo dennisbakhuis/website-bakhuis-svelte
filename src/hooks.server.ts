@@ -36,7 +36,11 @@ const handleSite: Handle = async ({ event, resolve }) => {
   if (isHtml) {
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('X-Frame-Options', 'DENY');
-    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    // A page opened with a sign link names only the site, never its own address.
+    response.headers.set(
+      'Referrer-Policy',
+      event.url.searchParams.has('sign') ? 'strict-origin' : 'strict-origin-when-cross-origin',
+    );
     response.headers.set(
       'Permissions-Policy',
       'camera=(self), microphone=(), geolocation=(self), browsing-topics=()',

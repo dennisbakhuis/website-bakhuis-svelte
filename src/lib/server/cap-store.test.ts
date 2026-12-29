@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { consumeNonce, consumeToken, storeToken, _resetForTests } from './cap-store';
+import { consumeNonce, consumeToken, storeToken, _resetForTests, MAX_ENTRIES } from './cap-store';
 
 beforeEach(() => {
   _resetForTests();
@@ -44,5 +44,15 @@ describe('cap-store tokens', () => {
     storeToken('key-1', Date.now() + 1000);
     vi.advanceTimersByTime(90_000);
     expect(consumeToken('key-1')).toBe(false);
+  });
+});
+
+describe('cap-store size', () => {
+  it('refuses new challenges when full, until entries expire', async () => {
+    for (let i = 0; i < MAX_ENTRIES; i++) await consumeNonce(`sig-${i}`, 60_000);
+    expect(await consumeNonce('one-more', 60_000)).toBe(false);
+    expect(await consumeNonce('sig-0', 60_000)).toBe(false);
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(await consumeNonce('one-more', 60_000)).toBe(true);
   });
 });

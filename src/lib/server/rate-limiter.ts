@@ -2,17 +2,50 @@ import { RateLimiter, type Rate } from 'sveltekit-rate-limiter/server';
 import type { RequestEvent } from '@sveltejs/kit';
 import { E2E_DISABLE_RATE_LIMITER } from '$app/env/private';
 
-const FORM_LIMIT_PER_IP: Rate = [5, '10m'];
+const CONTACT_PER_CLIENT: Rate = [5, '10m'];
+const CONTACT_TOTAL: Rate = [20, 'h'];
+// One visit takes one challenge and one redeem.
+const CAP_PER_CLIENT: Rate = [30, 'm'];
+/** Most counters one limiter keeps; past it the oldest make room. */
+export const MAX_TRACKED = 10_000;
 
-const rawContactLimiter = new RateLimiter({ IP: FORM_LIMIT_PER_IP });
+/**
+ * What a visitor is counted by: the whole IPv4 address, or the /64 of an IPv6
+ * address, since one connection usually holds all of a /64.
+ */
+export function clientKey(address: string): string {
+  const bare = address.split('%')[0];
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(bare);
+  if (mapped) return mapped[1];
+  if (!bare.includes(':')) return bare;
+  const [head, tail] = bare.split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(':') : [];
+    // A dotted IPv4 ending stands for two groups.
+    const width = rest.length + (tail.includes('.') ? 1 : 0);
+    groups.push(...Array<string>(Math.max(0, 8 - groups.length - width)).fill('0'), ...rest);
+  }
+  const prefix = groups.slice(0, 4).map((group) => (parseInt(group, 16) || 0).toString(16));
+  return `${prefix.join(':')}::/64`;
+}
 
 export type Limiter = { isLimited: (event: RequestEvent) => Promise<boolean> };
 
-function wrap(limiter: RateLimiter): Limiter {
+function limit(rate: Rate, key: (event: RequestEvent) => string): Limiter {
+  const limiter = new RateLimiter({
+    plugins: [{ rate, hash: async (event: RequestEvent) => key(event) }],
+    maxItems: MAX_TRACKED,
+  });
   return {
     isLimited: async (event) =>
       E2E_DISABLE_RATE_LIMITER === 'true' ? false : limiter.isLimited(event),
   };
 }
 
-export const contactLimiter: Limiter = wrap(rawContactLimiter);
+const byClient = (event: RequestEvent) => clientKey(event.getClientAddress());
+
+export const contactLimiter: Limiter = limit(CONTACT_PER_CLIENT, byClient);
+/** Mails the form sends in all, whoever asks. */
+export const contactTotalLimiter: Limiter = limit(CONTACT_TOTAL, () => 'all');
+export const capLimiter: Limiter = limit(CAP_PER_CLIENT, byClient);
