@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { editorOf, type Editor } from '../support/editor.ts';
 import { expect, test } from '../support/journey.ts';
 import {
   api,
@@ -8,7 +8,6 @@ import {
   remove,
   stored,
   storedText,
-  toast,
   unique,
 } from './files/admin.ts';
 
@@ -25,12 +24,13 @@ interface Drawing {
   areas: unknown[];
 }
 
-/** The map as the editor holds it, read through its JSON box. */
-async function drawing(page: Page): Promise<Drawing> {
-  await page.getByRole('button', { name: 'JSON', exact: true }).click();
-  const box = page.locator('.json textarea');
-  const map = JSON.parse(await box.inputValue()) as Drawing;
-  await page.locator('.json').getByRole('button', { name: 'Close' }).click();
+/** The map as the editor holds it, read through its JSON box in "More". */
+async function drawing(editor: Editor): Promise<Drawing> {
+  const { button, frame } = editor;
+  await editor.tool('More').click();
+  await button('The file (JSON)').click();
+  const map = JSON.parse(await frame.getByLabel('The map as JSON').inputValue()) as Drawing;
+  await button('Close more').click();
   return map;
 }
 
@@ -51,23 +51,22 @@ test(
     ],
   },
   async ({ device, journey }) => {
-    const { page } = device;
+    test.setTimeout(180_000);
+    const { page, hand } = device;
     page.setDefaultTimeout(15_000);
     await device.signIn();
     const u = unique();
     const siteId = `fra-journey-cave-${u}`;
     let number = 0;
-    const canvas = page.getByRole('group', { name: 'Drawing canvas' });
-    const tool = (name: string | RegExp) =>
-      page.getByRole('radiogroup', { name: 'Drawing tool' }).getByRole('radio', { name });
-    const node = (id: string) => canvas.locator(`g[data-hit="node"][data-id="${id}"]`);
+    const editor = editorOf(page, 'Map editor');
+    const { frame, art, button, tool } = editor;
+    const chosen = (name: string) => expect(tool(name)).toHaveAttribute('aria-pressed', 'true');
     const at = async (fx: number, fy: number) => {
-      const surface = canvas.locator('svg[role="application"]');
-      await surface.scrollIntoViewIfNeeded();
-      const box = (await surface.boundingBox())!;
-      await surface.click({ position: { x: box.width * fx, y: box.height * fy } });
+      const box = (await art.boundingBox())!;
+      await hand.tap(editor.at(box.width * fx, box.height * fy));
     };
-    const undo = () => page.keyboard.press('Control+z');
+    const now = () => drawing(editor);
+    const key = (keys: string) => page.keyboard.press(keys);
 
     try {
       await api('POST', '/admin/sites', {
@@ -91,248 +90,236 @@ test(
       await journey.step('start a blank stick map and click three stations', async () => {
         await page.goto(`/admin/sites/${siteId}/maps`);
         await page.getByRole('button', { name: 'Blank stick map' }).click();
-        await expect(page.getByText('New map, not saved yet')).toBeVisible();
-        await expect(page.getByText(/Click anywhere to place the entrance/)).toBeVisible();
-        await expect(tool('Station')).toBeChecked();
+        await expect(editor.status).toHaveText('New, not saved');
+        await expect(editor.hint).toContainText('Click where the entrance is');
+        await chosen('Station');
         await at(0.2, 0.5);
         await at(0.8, 0.5);
         await at(0.85, 0.85);
-        const map = await drawing(page);
+        const map = await now();
         expect(map.kind).toBe('stickmap');
         expect(map.nodes.map((n) => n.id)).toEqual(['n1', 'n2', 'n3']);
         expect(map.edges).toHaveLength(2);
         await journey.look('three stations');
       });
 
-      const saveMap = page.getByRole('button', { name: 'Save map' });
-      const note = page.getByRole('textbox', { name: 'What changed' });
+      const note = editor.field('What changed');
+      const say = async (text: string) => {
+        await tool('More').click();
+        await note.fill(text);
+        await button('Close more').click();
+      };
       let mapId = '';
 
-      await journey.step('save the new map with Enter in the note', async () => {
-        await note.fill(`Journey map ${u}`);
+      await journey.step('save the new map with a note, with Ctrl+S', async () => {
+        await say(`Journey map ${u}`);
         const before = pushedHead();
-        await note.press('Enter');
-        await expect(toast(page, 'Map saved')).toBeVisible();
+        await key('ControlOrMeta+s');
+        await editor.saved();
         await expectPushed(before, `Add map ${siteId}-1: Journey map ${u}`);
-        await expect(page.getByText('Saved · every save is one git commit')).toBeVisible();
-        await expect(saveMap).toBeDisabled();
+        await expect(button('Save')).toBeDisabled();
         mapId = `${siteId}-1`;
         expect(JSON.parse(storedText(`maps/drawn/${mapId}.json`))).toMatchObject({ revision: 1 });
       });
 
-      await journey.step('single keys change the tool while the canvas has focus', async () => {
-        await canvas.focus();
-        await expect(page.getByText('Shortcuts active')).toBeVisible();
-        for (const [key, name] of [
-          ['c', 'Connect'],
-          ['m', /^(Move|Select)$/],
-          ['s', 'Survey'],
+      await journey.step('single keys change the tool', async () => {
+        for (const [letter, name] of [
           ['l', 'Line'],
           ['r', 'Area'],
           ['o', 'Object'],
+          ['v', 'Select'],
           ['a', 'Station'],
         ] as const) {
-          await canvas.press(key);
-          await expect(tool(name)).toBeChecked();
+          await key(letter);
+          await chosen(name);
         }
       });
 
-      const single = page.getByRole('switch', { name: 'Enable single-key shortcuts' });
-      const help = page.getByRole('button', { name: 'Keyboard shortcuts' });
+      const letters = frame.getByRole('checkbox', { name: 'Letters without Cmd' });
       const openMap = async () => {
         await page.goto(`/admin/sites/${siteId}/maps`);
         await page.getByRole('button', { name: /^Edit / }).click();
-        await expect(canvas).toBeVisible();
+        await expect(art).toBeVisible();
       };
 
-      await journey.step('"?" lists the shortcuts, and they can be switched off', async () => {
-        await canvas.press('?');
-        await expect(single).toBeChecked();
-        await expect(page.getByText('Finish the line or area being drawn')).toBeVisible();
-        await journey.look('keyboard shortcuts');
-        await single.uncheck();
+      await journey.step('"?" lists the keys, and the letters can be switched off', async () => {
+        await key('?');
+        await expect(letters).toBeChecked();
+        await expect(frame.getByText('Save and stay')).toBeVisible();
+        await journey.look('the list of keys');
+        await letters.uncheck();
         await openMap();
-        await canvas.focus();
-        await canvas.press('c');
-        await expect(tool('Connect')).not.toBeChecked();
-        await help.click();
-        await expect(single).not.toBeChecked();
-        await single.check();
-        await page.keyboard.press('Escape');
-        await canvas.focus();
-        await canvas.press('c');
-        await expect(tool('Connect')).toBeChecked();
+        await key('l');
+        await expect(tool('Line')).toHaveAttribute('aria-pressed', 'false');
+        await key('?');
+        await expect(letters).not.toBeChecked();
+        await letters.check();
+        await key('Escape');
+        await key('l');
+        await chosen('Line');
+        await key('v');
       });
 
       await journey.step('connect two stations, and take the line away again', async () => {
-        await expect(page.getByText('Click the first station.')).toBeVisible();
-        await node('n1').click();
-        await expect(page.getByText('Now click the other end for n1.')).toBeVisible();
-        await node('n3').click();
-        expect((await drawing(page)).edges).toHaveLength(3);
-        await node('n1').click();
-        await node('n3').click();
-        expect((await drawing(page)).edges).toHaveLength(2);
+        const connect = async () => {
+          await hand.tap(await editor.node('n1'));
+          await key('c');
+          await expect(editor.hint).toContainText('Click the other station');
+          await hand.tap(await editor.node('n3'));
+        };
+        await connect();
+        expect((await now()).edges).toHaveLength(3);
+        await connect();
+        expect((await now()).edges).toHaveLength(2);
       });
 
       await journey.step('drag a station, and Ctrl+Z puts it back', async () => {
-        await tool(/^(Move|Select)$/).click();
-        const before = (await drawing(page)).nodes.find((n) => n.id === 'n2')!;
-        const box = (await node('n2').boundingBox())!;
-        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-        await page.mouse.down();
-        await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2 - 60, {
-          steps: 8,
-        });
-        await page.mouse.up();
-        const moved = (await drawing(page)).nodes.find((n) => n.id === 'n2')!;
+        await tool('Select').click();
+        const before = (await now()).nodes.find((n) => n.id === 'n2')!;
+        const from = await editor.spot(before.x, before.y);
+        await hand.drag(editor.at(from.x, from.y), editor.at(from.x - 60, from.y - 60));
+        const moved = (await now()).nodes.find((n) => n.id === 'n2')!;
         expect(moved.x).toBeLessThan(before.x);
-        await canvas.focus();
-        await undo();
-        expect((await drawing(page)).nodes.find((n) => n.id === 'n2')).toMatchObject({
+        expect(moved.y).toBeLessThan(before.y);
+        await key('ControlOrMeta+z');
+        expect((await now()).nodes.find((n) => n.id === 'n2')).toMatchObject({
           x: before.x,
           y: before.y,
         });
       });
 
       await journey.step('Delete removes the selected station, Ctrl+Z brings it back', async () => {
-        await node('n3').click();
-        await canvas.press('Delete');
-        expect((await drawing(page)).nodes).toHaveLength(2);
-        await canvas.focus();
-        await undo();
-        expect((await drawing(page)).nodes).toHaveLength(3);
+        await hand.tap(await editor.node('n3'));
+        await key('Delete');
+        expect((await now()).nodes).toHaveLength(2);
+        await key('ControlOrMeta+z');
+        expect((await now()).nodes).toHaveLength(3);
       });
 
-      await journey.step('a survey shot places the next station', async () => {
-        await node('n3').click();
-        await canvas.press('s');
-        await expect(page.getByText(/Shooting from n3/)).toBeVisible();
-        await page.getByRole('spinbutton', { name: 'Distance (m)' }).first().fill('10');
-        await page.getByRole('spinbutton', { name: 'Bearing (°)' }).first().fill('90');
-        const from = (await drawing(page)).nodes.find((n) => n.id === 'n3')!;
-        await page.getByRole('button', { name: 'Add station' }).first().click();
-        const map = await drawing(page);
-        expect(map.nodes).toHaveLength(4);
-        expect(map.nodes[3]!.x).toBeCloseTo(from.x + 10, 0);
-        expect(map.nodes[3]!.y).toBeCloseTo(from.y, 0);
+      await journey.step('a shot by numbers places the next station', async () => {
+        const before = await now();
+        await hand.tap(await editor.node('n3'));
+        await key('s');
+        await button('By numbers').click();
+        await editor.field('Distance').fill('10');
+        await editor.field('Bearing').fill('90');
+        const from = before.nodes.find((n) => n.id === 'n3')!;
+        await button('Add').click();
+        const added = await now();
+        expect(added.nodes).toHaveLength(4);
+        expect(added.nodes[3]!.x).toBeCloseTo(from.x + 10, 0);
+        expect(added.nodes[3]!.y).toBeCloseTo(from.y, 0);
       });
 
       await journey.step('a line with Enter, an area cancelled and one shortened', async () => {
-        await canvas.focus();
-        await canvas.press('l');
+        await tool('Line').click();
         await at(0.1, 0.15);
         await at(0.4, 0.12);
         await at(0.7, 0.15);
-        await expect(page.getByText(/^3 points\. Press Enter to finish/)).toBeVisible();
-        await canvas.press('Backspace');
-        await expect(page.getByText(/^2 points\./)).toBeVisible();
-        await canvas.press('Enter');
-        expect((await drawing(page)).lines).toHaveLength(1);
-        await canvas.focus();
-        await canvas.press('r');
+        await expect(editor.hint).toContainText('3 points');
+        await key('Backspace');
+        await expect(editor.hint).toContainText('2 points');
+        await key('Enter');
+        expect((await now()).lines).toHaveLength(1);
+        await tool('Area').click();
         await at(0.1, 0.85);
         await at(0.3, 0.85);
-        await canvas.press('Escape');
-        await expect(page.getByText(/^Click the corners of the area/)).toBeVisible();
-        expect((await drawing(page)).areas).toHaveLength(0);
+        await key('Escape');
+        await expect(editor.hint).not.toContainText('points');
+        expect((await now()).areas).toHaveLength(0);
       });
 
-      await journey.step('the panel stays open; the map has its own details', async () => {
-        await expect(page.getByRole('button', { name: 'Hide details' })).toBeHidden();
-        const north = page.getByRole('spinbutton', { name: 'North (°)' });
-        if (!(await north.isVisible()))
-          await page.locator('aside summary', { hasText: /^Map$/ }).click();
-        await page.getByRole('spinbutton', { name: 'North (°)' }).fill('15');
-        await page.getByRole('spinbutton', { name: 'North (°)' }).press('Tab');
-        await page.getByRole('textbox', { name: 'Title' }).fill(`Cave ${u}`);
-        await page.getByRole('textbox', { name: 'Title' }).press('Tab');
-        const map = await drawing(page);
-        expect(map).toMatchObject({ title: `Cave ${u}`, north: 15 });
+      await journey.step('the map has its own details', async () => {
+        await tool('More').click();
+        await editor.field('North (°)').fill('15');
+        await editor.field('Title').last().fill(`Cave ${u}`);
+        await button('Close more').click();
+        expect(await now()).toMatchObject({ title: `Cave ${u}`, north: 15 });
       });
 
       await journey.step('the JSON box: a broken text, then a changed map', async () => {
-        await page.getByRole('button', { name: 'JSON', exact: true }).click();
-        const box = page.locator('.json textarea');
+        await tool('More').click();
+        await button('The file (JSON)').click();
+        const box = frame.getByLabel('The map as JSON');
         const map = JSON.parse(await box.inputValue()) as Drawing;
         await box.fill('{"nodes": [');
-        await page.getByRole('button', { name: 'Apply JSON' }).click();
-        await expect(page.locator('.json').getByRole('alert')).toContainText(/JSON/);
+        await button('Apply JSON').click();
+        await expect(frame.locator('.json').getByRole('alert')).toContainText(/JSON/);
         await journey.look('broken JSON');
         map.nodes[1]!.depth = 12.5;
         await box.fill(JSON.stringify(map));
-        await page.getByRole('button', { name: 'Apply JSON' }).click();
+        await button('Apply JSON').click();
         await expect(box).toHaveCount(0);
-        expect((await drawing(page)).nodes[1]!.depth).toBe(12.5);
+        await button('Close more').click();
+        expect((await now()).nodes[1]!.depth).toBe(12.5);
       });
 
-      await journey.step('Clear empties the map, and Undo brings everything back', async () => {
-        await page.getByRole('button', { name: 'Clear', exact: true }).click();
-        expect((await drawing(page)).nodes).toHaveLength(0);
-        await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
-        expect((await drawing(page)).nodes).toHaveLength(4);
-      });
+      await journey.step(
+        '"Remove everything" empties the map, and Undo brings it back',
+        async () => {
+          await tool('More').click();
+          await button('Remove everything').click();
+          expect((await now()).nodes).toHaveLength(0);
+          await button('Undo').click();
+          expect((await now()).nodes).toHaveLength(4);
+        },
+      );
 
       await journey.step('save the new revision', async () => {
-        await note.fill(`Second sump ${u}`);
+        await say(`Second sump ${u}`);
         const before = pushedHead();
-        await saveMap.click();
-        await expect(toast(page, 'Map saved')).toBeVisible();
+        await button('Save').click();
+        await editor.saved();
         await expectPushed(before, `Update map ${mapId}: Second sump ${u}`);
         expect(storedText(`maps/drawn/${mapId}.json`)).toContain(`Second sump ${u}`);
       });
 
-      const tools = page.getByRole('radiogroup', { name: 'Annotation tool' });
-      const routeNode = (id: string) => page.locator(`g[data-hit="node"][data-id="${id}"]`);
+      const overlay = editorOf(page, 'Overlay editor');
       await journey.step('draw the route of the dive', async () => {
         await page.goto(`/admin/dives/${number}`);
         await page.locator('summary', { hasText: 'On the map' }).click();
-        await expect(tools.getByRole('radio', { name: 'Route' })).toBeChecked();
-        await routeNode('n3').click();
-        await expect(page.getByText(/Route ends at/)).toBeVisible();
-        await page.getByRole('button', { name: /^(Back: undo the last step|Undo)$/ }).click();
-        await expect(page.getByText(/Route ends at/)).toHaveCount(0);
-        await routeNode('n3').click();
-        await page.getByRole('button', { name: 'Turned here' }).click();
-        await expect(page.getByText(/turned at/).first()).toBeVisible();
+        await page.getByRole('button', { name: 'Draw on the map', exact: true }).click();
+        await expect(overlay.tool('Route')).toHaveAttribute('aria-pressed', 'true');
+        await hand.tap(await overlay.node('n3'));
+        await expect(overlay.hint).toContainText(/\d+ m in/);
+        await overlay.button('Undo').click();
+        await expect(overlay.hint).not.toContainText(/\d+ m in/);
+        await hand.tap(await overlay.node('n3'));
+        await overlay.button('Turned here').click();
+        await expect(overlay.button('Turned here')).toBeDisabled();
       });
 
-      await journey.step('a note pin and what happened', async () => {
-        await tools.getByRole('radio', { name: 'Note pin' }).click();
-        const drawingArea = page.locator('svg[role="application"]').first();
-        await drawingArea.scrollIntoViewIfNeeded();
-        const box = (await drawingArea.boundingBox())!;
-        await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.25);
-        await page.getByRole('textbox', { name: 'Note 1' }).fill(`Silt here ${u}`);
-        await page.getByRole('textbox', { name: 'What happened' }).fill(`Turned on thirds ${u}`);
-        await journey.look('route with a pin');
+      await journey.step('a note and what happened', async () => {
+        await overlay.tool('Mark').click();
+        await hand.tap(overlay.at(200, 100));
+        await expect(overlay.field('1. Text')).toBeFocused();
+        await page.keyboard.type(`Silt here ${u}`);
+        await overlay.tool('More').click();
+        await overlay.field('What happened').fill(`Turned on thirds ${u}`);
+        await overlay.button('Close more').click();
+        await journey.look('route with a note');
       });
 
-      await journey.step('the full-screen editor keeps the route', async () => {
-        await page.getByRole('button', { name: 'Expand' }).click();
-        const full = page.getByRole('dialog', { name: 'Route on the map' });
-        await expect(full).toBeVisible();
-        await journey.look('route full screen');
-        await full.getByRole('button', { name: 'Close the drawing' }).click();
-        await expect(full).toBeHidden();
+      await journey.step('save with Ctrl+S, close it, and see it in public', async () => {
+        const before = pushedHead();
+        await page.waitForLoadState('networkidle');
+        await key('ControlOrMeta+s');
+        await overlay.saved();
+        await expectPushed(before, `Update dive #${number}`);
+        await overlay.button('Close').click();
+        await expect(overlay.frame).toBeHidden();
         await expect(page.getByRole('textbox', { name: 'What happened' })).toHaveValue(
           `Turned on thirds ${u}`,
         );
-      });
-
-      await journey.step('save the route with Ctrl+S and see it in public', async () => {
-        const before = pushedHead();
-        await page.waitForLoadState('networkidle');
-        await page.keyboard.press('Control+s');
-        await expect(page.getByText(/^Saved \d\d:\d\d$/)).toBeVisible();
-        await expectPushed(before, `Update dive #${number}`);
         const annotation = stored(diveFile(number)).map_annotation as {
           map_id: string;
           route: { from: string; to: string }[];
+          turn: string;
           pins: unknown[];
         };
         expect(annotation.map_id).toBe(mapId);
         expect(annotation.route.at(-1)).toMatchObject({ to: 'n3' });
+        expect(annotation.turn).toBe('n3');
         expect(annotation.pins).toHaveLength(1);
         await page.goto(`/dive/${number}`);
         await expect(page.getByRole('heading', { name: 'On the map' })).toBeVisible();
@@ -351,33 +338,28 @@ test(
   { tag: ['@07-3.2', '@skip:ios', '@skip:safari'] },
   async ({ device, journey }) => {
     const { page } = device;
+    page.setDefaultTimeout(15_000);
     await device.signIn();
     await page.goto('/admin/sites/nld-vinkeveen/maps');
     await page.getByRole('button', { name: 'Blank site map' }).click();
-    const canvas = page.getByRole('group', { name: 'Drawing canvas' });
-    const picture = canvas.locator('svg image');
+    const editor = editorOf(page, 'Map editor');
+    const picture = editor.frame.locator('svg image');
     await journey.step('draw the locator map', async () => {
-      await expect(canvas).toBeVisible();
-      const part = page.locator('details', { hasText: 'Trace over' }).last();
-      if (!(await part.evaluate((el: HTMLDetailsElement) => el.open)))
-        await part.locator('summary').click();
-      await page.getByRole('button', { name: 'Trace over the locator map' }).click();
-      await expect(page.getByRole('button', { name: 'Re-render the locator map' })).toBeVisible({
-        timeout: 30_000,
-      });
-      await expect(picture).toHaveCount(1);
+      await expect(editor.art).toBeVisible();
+      await editor.tool('More').click();
+      await editor.button('Locator map').click();
+      await expect(picture).toHaveCount(1, { timeout: 30_000 });
       expect(await picture.getAttribute('href')).toMatch(/^(data|blob):/);
       await journey.look('traced over the locator map');
     });
     await journey.step('hide it and show it', async () => {
-      const show = page.getByRole('checkbox', { name: 'show' }).first();
-      await show.uncheck();
+      await editor.button('Hide').click();
       await expect(picture).toHaveCount(0);
-      await show.check();
+      await editor.button('Show').click();
       await expect(picture).toHaveCount(1);
     });
     await journey.step('nothing of it is in the map', async () => {
-      expect(JSON.stringify(await drawing(page))).not.toMatch(/data:|blob:/);
+      expect(JSON.stringify(await drawing(editor))).not.toMatch(/data:|blob:/);
     });
   },
 );

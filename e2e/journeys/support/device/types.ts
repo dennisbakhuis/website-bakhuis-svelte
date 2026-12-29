@@ -32,7 +32,7 @@ export interface Hand {
   pinch(at: Target, scale: number): Promise<void>;
   /** Tap the field and type; replaces what was there. Two actions, as the docs count them. */
   type(field: Locator, text: string): Promise<void>;
-  /** Type in the field that already has the keyboard: one action. */
+  /** Type in the field that already has the keyboard: one action, also with Return (\n) at its end. */
   typeOn(text: string): Promise<void>;
   /** Put the keyboard away with its own button: one action. */
   done(): Promise<void>;

@@ -73,7 +73,7 @@ test(
 
     await journey.step('the owner bar on the public pages', async () => {
       await page.goto('/dive/674');
-      for (const name of ['Edit', 'Mark route', '+ New dive'])
+      for (const name of ['Edit', 'Draw on the map', '+ New dive'])
         await expect(page.getByRole('link', { name, exact: true }).first()).toBeVisible();
       await page.goto('/dive/sites/fra-ressel');
       for (const name of ['Edit site', 'Maps', '+ Log a dive here'])

@@ -4,6 +4,7 @@ import { journeyIphone, simctl } from '../ios/simulator.ts';
 import { countAction } from '../support/actions.ts';
 import { ownerApi } from '../support/device/session.ts';
 import type { Device, Target } from '../support/device/types.ts';
+import { editorOf } from '../support/editor.ts';
 import { expect, test, type Journey } from '../support/journey.ts';
 import { allMail, assertOnlyTestAddresses, extractLink, waitForMail } from '../support/mailpit.ts';
 import { BUDDY, OWNER } from '../support/paths.ts';
@@ -365,32 +366,23 @@ function keep(testInfo: TestInfo, spent: Record<string, Spent>): void {
   for (const key of Object.keys(measures)) delete measures[key];
 }
 
-// ── The route editor: full screen on the phone, in the page on a laptop ──
+// ── The overlay editor ──
 
-function routeEditor(device: Device) {
+function overlayEditor(device: Device) {
   const { page } = device;
-  const frame = page.locator('dialog.map-frame[aria-label="Route on the map"]');
-  const inPage = page.locator('.route-editor');
-  const root = device.phone ? frame : inPage;
-  const art = root.locator('svg.sitemap');
+  const editor = editorOf(page, 'Overlay editor');
   return {
-    frame,
-    art,
-    open: page.getByRole('button', { name: /^(Draw|Edit) on the map$/ }),
+    ...editor,
+    open: page.getByRole('button', { name: 'Draw on the map', exact: true }),
     /** A spot on the drawing, as parts of its width and height. */
-    async at(x: number, y: number): Promise<Target> {
-      const box = (await art.boundingBox())!;
-      return { in: art, at: { x: box.width * x, y: box.height * y } };
+    async part(x: number, y: number): Promise<Target> {
+      const box = (await editor.art.boundingBox())!;
+      return editor.at(box.width * x, box.height * y);
     },
-    turned: root.getByRole('button', { name: 'Turned here', exact: true }),
-    noteTool: device.phone
-      ? frame.locator('.tool').filter({ hasText: 'Note' })
-      : inPage.getByRole('radio', { name: 'Note pin' }),
-    note: root.getByRole('textbox', { name: /^Note/ }),
-    finish: frame.getByRole('button', { name: /^(Save|Done)$/ }),
-    close: frame.getByRole('button', { name: 'Close the drawing' }),
-    status: frame.locator('.status'),
-    hint: device.phone ? frame.locator('.hint') : inPage.locator('.hint').first(),
+    turned: editor.button('Turned here'),
+    note: editor.frame.getByRole('textbox', { name: /^\d+\. Text$/ }),
+    finish: editor.button(/^(Save|Done)$/),
+    close: editor.button('Close'),
   };
 }
 
@@ -407,16 +399,14 @@ const PIN: [number, number] = [0.7, 0.2];
 
 /** Draw the dived part: the way, the turning point and one note. The editor must be open. */
 async function drawTheDive(device: Device, note: string): Promise<void> {
-  const editor = routeEditor(device);
+  const editor = overlayEditor(device);
   const { hand } = device;
   await expect(editor.art).toBeVisible();
-  if (!device.phone) await editor.art.scrollIntoViewIfNeeded();
-  for (const [x, y] of WAY.slice(0, TURN + 1)) await hand.tap(await editor.at(x, y));
+  for (const [x, y] of WAY.slice(0, TURN + 1)) await hand.tap(await editor.part(x, y));
   await hand.tap(editor.turned);
-  for (const [x, y] of WAY.slice(TURN + 1)) await hand.tap(await editor.at(x, y));
-  await expect(editor.hint).toContainText(`${WAY.length} points`);
-  await hand.tap(editor.noteTool);
-  await hand.tap(await editor.at(...PIN));
+  for (const [x, y] of WAY.slice(TURN + 1)) await hand.tap(await editor.part(x, y));
+  await hand.tap(editor.tool('Mark'));
+  await hand.tap(await editor.part(...PIN));
   await expect(editor.note).toBeFocused();
   await hand.typeOn(note);
 }
@@ -684,7 +674,7 @@ test(
     const remark = `What a dive ${stamp()}`;
     const { part, spent } = workflow(journey);
     const ui = form(page);
-    const editor = routeEditor(device);
+    const editor = overlayEditor(device);
     const buddy = signBox(page);
     const links = { known: '', first: '', second: '', admin: '' };
     let number = 0;
@@ -747,18 +737,13 @@ test(
       });
 
       await part('2 draw the dived part on the map', async () => {
-        if (device.phone) await press(device, editor.open);
+        await press(device, editor.open);
         await drawTheDive(device, mapNote);
         await journey.look('the dived part drawn', { axe: false });
-        if (device.phone) {
-          await hand.tap(editor.finish);
-          await expect(editor.status).toHaveText('Dive saved', { timeout: 15_000 });
-          await hand.tap(editor.close);
-          await expect(editor.frame).toBeHidden();
-        } else {
-          await hand.tap(ui.save);
-          await expect(page.getByText(/^Saved \d\d:\d\d/)).toBeVisible();
-        }
+        await hand.tap(editor.finish);
+        await editor.saved();
+        await hand.tap(editor.close);
+        await expect(editor.frame).toBeHidden();
       });
 
       await journey.step('the route, the turn and the note are stored', async () => {
@@ -842,6 +827,8 @@ test(
         const before = { known: links.known, first: links.first };
         since = new Date();
         await openNotes(device);
+        // The message about the last save lies over the page for a few seconds: a person waits.
+        await expect(page.locator('.toast--success')).toHaveCount(0, { timeout: 10_000 });
         await press(device, ui.notes.getByRole('button', { name: 'Send 2 buddies a new link' }));
         const dialog = page.getByRole('dialog');
         await expect(dialog).toContainText(`Send ${KNOWN.first} and ${fresh.first} a new link?`);
@@ -1091,7 +1078,7 @@ test(
     const mapNote = `the platform ${stamp()}`;
     const { part, spent } = workflow(journey);
     const ui = form(page);
-    const editor = routeEditor(device);
+    const editor = overlayEditor(device);
     let number = 0;
     let since = new Date();
 
@@ -1123,13 +1110,11 @@ test(
         await setTime(device, page.getByLabel('Time in'), '11:05');
         await setTime(device, page.getByLabel('Time out'), '11:52');
         await typeIn(device, page.getByLabel('Max depth (m)'), '9.4');
-        if (device.phone) await press(device, editor.open);
+        await press(device, editor.open);
         await drawTheDive(device, mapNote);
-        if (device.phone) {
-          await expect(editor.finish, 'a new dive is saved by the form').toHaveText('Done');
-          await hand.tap(editor.finish);
-          await expect(editor.frame).toBeHidden();
-        }
+        await expect(editor.finish, 'a new dive is saved by the form').toHaveText('Done');
+        await hand.tap(editor.finish);
+        await expect(editor.frame).toBeHidden();
         await journey.look('a new dive with the dived part, not saved yet');
         number = Number(await page.getByLabel('Number').inputValue());
         since = new Date();
@@ -1175,36 +1160,19 @@ async function mapsOf(device: Device, site: string): Promise<StoredMap[]> {
   return maps.flatMap((map) => map.drawn ?? []);
 }
 
-/** Three stations of a new cave line: the phone's editor fills the screen, the laptop's is in the page. */
-async function drawAMap(device: Device, page: Page, tap: (target: Target) => Promise<void>) {
+/** Three stations of a new cave line, in the tab where the maps are. */
+async function drawAMap(page: Page, tap: (target: Target) => Promise<void>) {
   await tap(page.getByRole('button', { name: 'Blank stick map' }));
-  if (device.phone) {
-    const frame = page.locator('dialog.map-frame[aria-label="Map editor"]');
-    const art = frame.locator('svg.sitemap');
-    await expect(frame.locator('.hint')).toContainText('Tap where the entrance is');
-    for (const [x, y] of [
-      [60, 200],
-      [150, 150],
-      [230, 110],
-    ] as const)
-      await tap({ in: art, at: { x, y } });
-    await tap(frame.getByRole('button', { name: 'Save', exact: true }));
-    await expect(frame.locator('.status')).toHaveText('Saved', { timeout: 15_000 });
-    return;
-  }
-  const surface = page
-    .getByRole('group', { name: 'Drawing canvas' })
-    .locator('svg[role="application"]');
-  await surface.scrollIntoViewIfNeeded();
-  const box = (await surface.boundingBox())!;
+  const editor = editorOf(page, 'Map editor');
+  await expect(editor.hint).toContainText(/(Tap|Click) where the entrance is/);
   for (const [x, y] of [
-    [0.2, 0.6],
-    [0.5, 0.45],
-    [0.8, 0.3],
+    [60, 200],
+    [150, 150],
+    [230, 110],
   ] as const)
-    await tap({ in: surface, at: { x: box.width * x, y: box.height * y } });
-  await tap(page.getByRole('button', { name: 'Save map' }));
-  await expect(page.getByText('Map saved').first()).toBeVisible();
+    await tap(editor.at(x, y));
+  await tap(editor.button('Save'));
+  await editor.saved();
 }
 
 test(
@@ -1233,7 +1201,7 @@ test(
     const made = { dives: [0], people: [], maps: [] as string[], sites: [] as string[] };
     const { part, spent } = workflow(journey);
     const ui = form(page);
-    const editor = routeEditor(device);
+    const editor = overlayEditor(device);
     const buddy = signBox(page);
     const noMap = page.getByText(`No drawn map for ${site.name} yet.`);
     const drawLink = page.getByRole('link', { name: /^Draw a map/ });
@@ -1273,7 +1241,7 @@ test(
         await reach(device, noMap);
         await expect(noMap).toBeVisible();
         await expect(drawLink).toHaveAttribute('target', '_blank');
-        await expect(editor.open).toHaveCount(0);
+        await expect(editor.open, 'without a map there is the chart to draw on').toBeEnabled();
         await journey.look('a dive on a site without a map');
         await press(device, ui.ask);
         await press(device, ui.save);
@@ -1307,14 +1275,14 @@ test(
           expect(href).toBe(`/admin/sites/${site.id}/maps`);
           countAction();
           await page.goto(href);
-          await drawAMap(device, page, (target) => hand.tap(target));
+          await drawAMap(page, (target) => hand.tap(target));
         } else {
           const [tab] = await Promise.all([
             page.context().waitForEvent('page'),
             hand.tap(drawLink),
           ]);
           await tab.waitForURL(new RegExp(`/admin/sites/${site.id}/maps$`));
-          await drawAMap(device, tab, async (target) => {
+          await drawAMap(tab, async (target) => {
             countAction();
             if ('in' in target) await target.in.click({ position: target.at });
             else if (!('x' in target)) await target.click();
@@ -1341,22 +1309,15 @@ test(
         }
         await press(device, page.getByRole('button', { name: /Refresh maps/ }));
         await expect(noMap).toHaveCount(0);
-        if (device.phone) await press(device, editor.open);
+        await press(device, editor.open);
         const last = map!.nodes.at(-1)!.id;
-        const root = device.phone ? editor.frame : page.locator('.route-editor');
         await expect(editor.art).toBeVisible();
-        if (!device.phone) await editor.art.scrollIntoViewIfNeeded();
-        await hand.tap(root.locator(`.node[data-id="${last}"] .hit`));
+        await hand.tap(await editor.node(last));
         await hand.tap(editor.turned);
         await journey.look('the dived part on the new map', { axe: false });
-        if (device.phone) {
-          await hand.tap(editor.finish);
-          await expect(editor.status).toHaveText('Dive saved', { timeout: 15_000 });
-          await hand.tap(editor.close);
-        } else {
-          await hand.tap(ui.save);
-          await expect(page.getByText(/^Saved \d\d:\d\d/)).toBeVisible();
-        }
+        await hand.tap(editor.finish);
+        await editor.saved();
+        await hand.tap(editor.close);
       });
 
       await journey.step(

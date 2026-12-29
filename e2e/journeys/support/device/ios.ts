@@ -79,6 +79,9 @@ const LISTEN = `(() => {
   return true;
 })()`;
 
+/** Return, or what stands there as next, search or a check mark, on an iPhone 15 Pro upright. */
+const RETURN_KEY = { x: 341, y: 760 };
+
 class Finger implements Hand {
   readonly screen: HomeScreen;
   readonly page: IosPage;
@@ -260,10 +263,13 @@ class Finger implements Hand {
   }
 
   /** The keyboard opens on the tap; the text itself goes in as one input event. */
-  async typeOn(text: string): Promise<void> {
+  async typeOn(typed: string): Promise<void> {
     countAction();
     await sleep(500);
-    const typed = await this.page.evaluate<boolean>(`(() => {
+    const text = typed.replace(/\n$/, '');
+    const enters = text !== typed;
+    if (enters) await this.mustHaveReturn();
+    const taken = await this.page.evaluate<boolean>(`(() => {
       const field = document.activeElement;
       if (!field || !field.matches('input, textarea')) return false;
       const proto = field.matches('input') ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
@@ -271,7 +277,21 @@ class Finger implements Hand {
       field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText' }));
       return true;
     })()`);
-    if (!typed) throw new Error('no field has the keyboard');
+    if (!taken) throw new Error('no field has the keyboard');
+    if (!enters) return;
+    this.screen.tapPoint(RETURN_KEY.x, RETURN_KEY.y);
+    await sleep(300);
+  }
+
+  /** The digits-only keyboards have no Return key; an upright phone has it bottom right. */
+  private async mustHaveReturn(): Promise<void> {
+    const has = await this.page.evaluate<boolean>(`(() => {
+      const field = document.activeElement;
+      const keys = field?.getAttribute('inputmode') ?? '';
+      const digits = ['decimal', 'numeric', 'tel', 'none'].includes(keys) || field?.type === 'tel';
+      return !digits && innerWidth < 500;
+    })()`);
+    if (!has) throw new Error('this keyboard has no Return key that is known');
   }
 
   /** Only on its side: the check mark in the bar above the keyboard, which idb does not list. */

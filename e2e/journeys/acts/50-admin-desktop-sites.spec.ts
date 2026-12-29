@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { editorOf } from '../support/editor.ts';
 import { expect, test } from '../support/journey.ts';
 import { SITE_URL } from '../support/paths.ts';
 import {
@@ -63,24 +64,23 @@ test(
         site_id: 'fra-ressel',
       });
 
-      await journey.step('Mark route on the public page opens the map section', async () => {
+      await journey.step('"Draw on the map" on the public page opens the editor', async () => {
         await page.goto(`/dive/${number}`);
-        await page.getByRole('link', { name: 'Mark route', exact: true }).first().click();
-        await expect(page).toHaveURL(new RegExp(`/admin/dives/${number}#map$`));
-        const tools = page.getByRole('radiogroup', { name: 'Annotation tool' });
-        await expect
-          .soft(tools, '"Mark route" arrives with the map section open')
-          .toBeVisible({ timeout: 5_000 });
-        if (!(await tools.isVisible()))
-          await page.locator('summary', { hasText: 'On the map' }).click();
-        await expect(tools).toBeVisible();
-        await journey.look('route editor in the dive form');
+        await page.getByRole('link', { name: 'Draw on the map', exact: true }).first().click();
+        await expect(page).toHaveURL(new RegExp(`/admin/dives/${number}/map$`));
+        const editor = editorOf(page, 'Overlay editor');
+        await expect(editor.frame).toBeVisible();
+        await journey.look('the overlay editor from the public page');
+        await editor.button('Close').click();
+        await expect(page).toHaveURL(new RegExp(`/dive/${number}$`));
       });
 
-      await journey.step('the same address opened directly shows the map section', async () => {
+      await journey.step('the address of the map section shows that section', async () => {
         await page.goto('about:blank');
         await page.goto(`/admin/dives/${number}#map`);
-        await expect(page.getByRole('radiogroup', { name: 'Annotation tool' })).toBeVisible();
+        await expect(
+          page.getByRole('button', { name: 'Draw on the map', exact: true }),
+        ).toBeVisible();
       });
 
       await journey.step('another site drops the map; save the correction', async () => {
@@ -204,7 +204,7 @@ test(
           await box.press('Tab');
         }
         await expect.poll(() => storedText(file)).toContain('https://example.org/pit');
-        expect(storedText(file)).toContain(`Journey ${u}`);
+        await expect.poll(() => storedText(file)).toContain(`Journey ${u}`);
         await expect(files.getByRole('button', { name: /cover/i })).toHaveCount(0);
         await journey.look('site photos');
         await files.locator('li.row').getByRole('button', { name: 'Delete' }).click();
@@ -217,9 +217,12 @@ test(
         await expect(page).toHaveURL(new RegExp(`/admin/sites/${siteId}/maps$`));
         await expect(page.getByRole('button', { name: 'Start from OpenStreetMap' })).toBeVisible();
         await page.getByRole('button', { name: 'Blank stick map' }).click();
+        const editor = editorOf(page, 'Map editor');
+        await expect(editor.status).toHaveText('New, not saved');
+        await device.hand.tap(editor.at(200, 200));
+        await editor.button('Close').click();
+        await expect(editor.frame).toBeHidden();
         await expect(page.getByText('New map, not saved yet')).toBeVisible();
-        const surface = page.getByRole('group', { name: 'Drawing canvas' }).locator('svg').first();
-        await surface.click({ position: { x: 200, y: 200 } });
         await tab(/^Details/).click();
         await expect(text('Name')).toBeVisible();
         await tab(/^Maps/).click();
