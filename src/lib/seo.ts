@@ -3,10 +3,25 @@ import { diveMetaFor, diveOgImageFor, type PageMeta } from '@divelog/kit/server'
 import { blogPageMeta, jsonLdScript } from '@blog/kit/core';
 import { urls } from '#lib/divelog-config.js';
 import { blogConfig, blogUrls } from '#lib/blog-config.js';
+import { DEFAULT_CV_VIEW, cvEntries, cvLanguages, type CvView } from '#lib/cv.js';
 
 export { SITE_URL };
 
 export { diveMetaFor, diveOgImageFor, jsonLdScript, type PageMeta };
+
+/** Both versions of the CV share one canonical address; the title tells them apart. */
+export const cvMeta: Record<CvView, PageMeta> = {
+  business: {
+    title: `CV for business — ${site.name}`,
+    description:
+      'Lead data scientist at TenneT with a PhD in fluid dynamics. Work, skills, projects and education, with an academic version one click away.',
+  },
+  academia: {
+    title: `CV for academia — ${site.name}`,
+    description:
+      'Turbulence research at the University of Twente. Research, thesis, 13 journal papers and teaching, with a business version one click away.',
+  },
+};
 
 export const pageMeta: Record<string, PageMeta> = {
   '/': {
@@ -15,6 +30,7 @@ export const pageMeta: Record<string, PageMeta> = {
   },
   ...diveMetaFor(urls, site.name),
   [blogUrls.base]: blogPageMeta(blogConfig),
+  '/cv': cvMeta[DEFAULT_CV_VIEW],
   '/contact': {
     title: `Contact — ${site.name}`,
     description: 'Get in touch about projects, talks, or diving.',
@@ -54,5 +70,17 @@ export function personLD(): Record<string, unknown> {
     jobTitle: site.role,
     address: { '@type': 'PostalAddress', addressLocality: 'Enschede', addressCountry: 'NL' },
     sameAs: Object.values(site.social).filter(Boolean),
+  };
+}
+
+/** The person record of the CV: the same, with work, studies and languages. */
+export function cvPersonLD(): Record<string, unknown> {
+  const schools = cvEntries.filter((entry) => entry.kind === 'study').map((entry) => entry.org);
+  return {
+    ...personLD(),
+    mainEntityOfPage: canonicalUrl('/cv'),
+    worksFor: { '@type': 'Organization', name: 'TenneT' },
+    alumniOf: [...new Set(schools)].map((name) => ({ '@type': 'CollegeOrUniversity', name })),
+    knowsLanguage: cvLanguages.map(({ name }) => name),
   };
 }
