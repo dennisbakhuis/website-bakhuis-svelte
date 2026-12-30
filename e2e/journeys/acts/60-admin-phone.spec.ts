@@ -84,12 +84,13 @@ async function expectInView(target: Locator, what: string): Promise<void> {
   );
 }
 
-/** A real tap that opens the keyboard, the field checked to stay in view, then the text. */
+/** A real tap that opens the keyboard, the field checked to stay in view, then the text over the old. */
 async function typeByHand(device: Device, field: Locator, text: string): Promise<void> {
   await touch(device, field);
   await expect.poll(() => keyboardIsOpen(device.page)).toBe(true);
   await device.page.waitForTimeout(700);
   await expectInView(field, String(field));
+  await field.evaluate((element: HTMLInputElement) => element.select());
   await device.hand.typeOn(text);
 }
 

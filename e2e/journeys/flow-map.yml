@@ -110,7 +110,7 @@ areas:
     globs:
       [
         'src/lib/components/dive/{SiteMapView,MapPanel,MapLegend,MapOptions,MapKey,MapGlyph}.svelte',
-        'src/lib/components/dive/{MapList,MapSheet,MapSign,RoutePieces}.svelte',
+        'src/lib/components/dive/{MapList,MapSheet,MapSign,MarkFlag,RoutePieces}.svelte',
         'src/lib/components/dive/map-sheet.ts',
         'src/lib/core/dive/{sitemap,overlay,overlay-view,overlay-text,objects,marks,signs}.ts',
         'src/lib/core/map/{viewport,coords,read,say,sheet}.ts',

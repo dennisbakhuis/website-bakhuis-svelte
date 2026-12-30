@@ -1,3 +1,4 @@
+import { holdScripts } from '../support/slow.ts';
 import { mailedSignInLink, sessionFromLink, sessionWorks } from '../support/device/session.ts';
 import { extractLink, waitForMail, allMail } from '../support/mailpit.ts';
 import { expect, test } from '../support/journey.ts';
@@ -363,5 +364,24 @@ test(
       expect(await sessionWorks(here!), 'this browser').toBe(false);
       await expect(sessionFromLink(unused)).rejects.toThrow('gave no session');
     });
+  },
+);
+
+test(
+  'words typed in a search before the page is ready are searched too',
+  { tag: ['@05-2.1', '@03-1.1', '@skip:ios', '@skip:safari'] },
+  async ({ device, journey }) => {
+    const { page } = device;
+    await device.signIn();
+    const search = page.getByLabel('Search dives');
+    for (const path of ['/admin', '/dive'])
+      await journey.step(`the dives of ${path}`, async () => {
+        const letGo = await holdScripts(page);
+        await page.goto(path, { waitUntil: 'commit' });
+        await search.fill('ressel');
+        await letGo();
+        await expect(page).toHaveURL(/[?&]q=ressel/);
+        await expect(search).toHaveValue('ressel');
+      });
   },
 );
