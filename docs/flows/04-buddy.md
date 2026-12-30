@@ -63,7 +63,7 @@ Two tests outside the table make their own private dive and delete it: the link 
   3. "Undo" takes the last stroke away, "Clear" all of them. Both are off while the pad is empty.
   4. Leave "Show my note on the dive page" ticked.
   5. Press "Sign the dive". The button reads "Signing..." and the fields are off while it runs.
-- **Ends:** the box becomes "Thank you, <first name>" and "Your note is on the dive page." Further down, under "Buddy notes", the note shows at once: the drawing, the remark in quotes, the first name (linked to the buddy's public page) and "signed <day month>". Stored: one note on the dive with the remark, the strokes, the time and "public"; the link is marked used. The log makes one commit, "Add <first name>'s note to dive #<number>". Dennis gets a mail "<first name> signed dive #<number>" with the remark and a link to the dive in the admin.
+- **Ends:** the box becomes "Thank you, <first name>" and "Your note is on the dive page." A buddy who is hidden from the public pages reads "Your note is kept for Dennis; visitors of the dive page do not see it." instead. Further down, under "Buddy notes", the note shows at once: the drawing, the remark in quotes, the first name (linked to the buddy's public page) and "signed <day month>". Stored: one note on the dive with the remark, the strokes, the time and "public"; the link is marked used. The log makes one commit, "Add <first name>'s note to dive #<number>". Dennis gets a mail "<first name> signed dive #<number>" with the remark and a link to the dive in the admin.
 - **Errors and empty states:**
   - Nothing typed and nothing drawn: "Write a comment or draw a signature first." Focus goes to the comment. No request is made.
   - The pad is full (60 strokes or 4000 points): "The pad is full; undo or clear to draw more." Code only.
@@ -90,7 +90,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 ### 04-2.3 Open the link again after signing
 
 - **Starts:** the same link, later, within its 30 days.
-- **Steps:** the dive opens as before. In place of the form the box says "You signed this dive on <day month>." For a note kept from the public page it adds "Your note is kept for Dennis; visitors of the dive page do not see it."
+- **Steps:** the dive opens as before. In place of the form the box says "You signed this dive on <day month>." For a note signed with "Show my note on the dive page" unticked it adds "Your note is kept for Dennis; visitors of the dive page do not see it."
 - **Ends:** the buddy sees the own note under "Buddy notes". There is no way to change or take back a note; that goes through Dennis.
 - **Errors and empty states:** if Dennis deleted the note in the meantime: "This sign link was already used." and "The note is no longer on the dive. Ask Dennis for a new link if you want to sign again."
 - **Phone:** nothing.
@@ -157,7 +157,7 @@ Two tests outside the table make their own private dive and delete it: the link 
 
 1. Every dead link says "expired", also a withdrawn or mistyped one, and the page answers 200. That hides the reason on purpose, I think; but a buddy with a cut-off link is told it "expired" one minute after the mail came.
 2. Settled on 28 December 2026: a dead link to a private dive says that it expired, as on a public dive (04-3.1).
-3. Settled: a buddy who is hidden from the public pages reads before and after signing that visitors do not see the note.
+3. Settled: a buddy who is hidden from the public pages reads before and right after signing that visitors do not see the note. Open: with the box left ticked, the link opened again later does not say so; the note itself stays hidden.
 4. On a phone the sign box starts below the first screen and the "Sign the dive" button lower still. Nothing at the top says "sign below". Would a short line or a jump link help?
 5. Settled on 29 December 2026: a buddy cannot change or withdraw a note; the sign box says so before signing ("Want to change or hide something later? Ask Dennis.").
 6. Settled on 28 December 2026: a right token on another dive's address leads to the right dive (04-3.1).

@@ -82,13 +82,13 @@ What holds in both:
 
 - The view stands still: what is tapped stays where it was tapped.
 - A tap picks what is near the finger, also zoomed out. A second tap on the same spot takes what lies under it; after "Undo" the next tap takes the thing itself again.
-- One finger moves only what was selected before, and only with the tool "Select"; a mouse drags at once. The exception is a picture being placed (07-3.1). Any other drag pans, so panning never changes the drawing.
+- One finger moves only what was selected before; a mouse drags at once. The exception is a picture being placed (07-3.1). Any other drag pans, so panning never changes the drawing.
 - What is selected has a ring around it.
 - Every change is one step for "Undo" and "Redo", up to 100. Typing in one field is one step.
 - Deleting asks nothing; "Undo" brings it back.
 - Escape, or the back step on the keys, lets go one level at a time and never closes the editor.
 - Errors and questions appear as a message over the drawing, and nothing is lost by them.
-- A click or tap in a number field of the strip or a panel selects the old number, so typing replaces it. Number fields have a keyboard with Return on the iPhone, and a comma becomes a point.
+- A click or tap in a number field of the strip or a panel selects the old number, so typing replaces it. The survey numbers and the metres of a picture have a keyboard with Return on the iPhone; a comma counts as a point.
 
 ## Flows
 
@@ -209,7 +209,7 @@ What holds in both:
 - **Starts:** a map open in the editor, the tool "Station" or "Point".
 - **Steps:**
   1. A cave: tap the next spot. The station is joined to the ringed one. Type its depth. The depth field opens by itself when the last depth was typed; on the Mac digits go to the depth.
-  2. A new line from a station: with no station ringed, tap the station, then tap the new points. After two or more stations of a run, "End line" lets go of the ringed one, so the next tap starts another line.
+  2. A new line from a station: with no station ringed, tap the station, then tap the new points. Once a leg is drawn, "End line" lets go of the ringed one, so the next tap starts another line.
   3. Open water: tap, type the depth. Points stand alone. A second entry: tap, then choose "Entry / exit" under "Kind".
 - **Ends:** stations with their depths and lines; points without lines. "Save" stores them.
 - **Errors and empty states:** text that is no number is not taken over.
@@ -327,7 +327,7 @@ What holds in both:
 - **Steps:**
   1. A branch from the middle of a line: tap the line, then tap the new points.
   2. A loop: while drawing, tap an old station. The hint says "Joined to ...". "Branch here" goes on from that station as a new line. A tap on a station of this same run offers "Close the loop" instead.
-  3. Join two old stations: tap one, "Connect", tap the other. The same again takes the line away.
+  3. Join two old stations: with "Select", tap one, "Connect", tap the other. The same again takes the line away.
   4. A jump: join them, then tap "Jump".
   5. An extra station: tap the line with the tool "Station", or select the line and tap "Station here". Its depth shows as a grey guess and is not stored.
 - **Ends:** the lines split or joined.
@@ -421,7 +421,7 @@ What holds in both:
 - **Steps:**
   1. "More", "Keys" (or "?") lists the keys and holds the switch "Letters without Cmd".
   2. "More", "What changed": a note that is stored with the next save.
-  3. "More", "This map": "Title", "Map of", "North (deg)", "Notes", "Origin lat", "Origin lon" and "Snapping".
+  3. "More", "Title", and under "This map": "Map of", "North (deg)", "Notes", "Origin lat", "Origin lon" and "Snapping".
   4. "More", "The file (JSON)" opens a text box with the whole map, with "Apply JSON" and "Close".
   5. "More", "Remove everything" empties the map. "Undo" brings it back.
   6. A right click shows the actions of what is under the pointer.
@@ -547,7 +547,7 @@ What holds in both:
 - **Code:** `packages/kit/src/lib/components/overlay/OverlayEditor.svelte` (`chooseMap`), `packages/kit/src/lib/components/overlay/OverlayMore.svelte`, `packages/kit/src/lib/components/admin/DiveRouteEditor.svelte`
 - **Checked:** by the journeys in `e2e/journeys/acts/75-overlay-water-marks.spec.ts` and `e2e/journeys/acts/70-editors.spec.ts`.
 
-**Shortest path:** H5 1 action: the picture of the map. H6 2 actions with two maps: "Other map" twice. R4 8 actions: swipe, "Draw on the map"; a map; "More"; the other map; "Close"; "Save".
+**Shortest path:** H5 1 action: the picture of the map. H6 2 actions with two maps: "Other map" twice. R4 7 actions: swipe, "Draw on the map"; a map; "Other map"; "Close"; "Save".
 
 ### 07-5.3 Draw from the dive page or a new dive, and save the drawing alone
 
@@ -715,7 +715,7 @@ What holds in both:
   4. Go on from the start: tap the start, tap on.
   5. Move a whole free part: tap it, drag it.
 - **Ends:** only what was taken hold of changed. Every step can be undone.
-- **Errors and empty states:** a part that follows the line cannot be moved as a whole; the hint says "This follows the line. Drag the dot to take another way." In "Select" with nothing selected, a tap away from the route goes on from its end (open water: anywhere; a cave: on a station or line the route does not use), so a tap meant to let go of nothing draws.
+- **Errors and empty states:** a part that follows the line cannot be moved as a whole; the hint says "This follows the line. Drag the dot to take another way." (on a short leg: "This follows the line. Zoom in, then drag the dot to take another way."). In "Select" with nothing selected, a tap away from the route goes on from its end (open water: anywhere; a cave: on a station or line the route does not use), so a tap meant to let go of nothing draws.
 - **Phone:** the same. Except the move of a bend.
 - **Mac:** Escape lets go, Delete removes the point, the arrows move a single chosen point.
 - **Safari:** nothing extra.
@@ -798,7 +798,7 @@ What holds in both:
   3. A buddy opens the sign link without a sign-in: "See the map of the dive" leads to the map with the route.
   4. On the site and dive page "The map as a list" under the map (keyboard: Tab to it, Enter). With a dive chosen it has "The dive" first, then "Stations" in order from the entrance, "Objects" and "Lines and areas".
 - **Ends:** the result as a visitor or a buddy sees it.
-- **Errors and empty states:** "View" shows only when the work is saved.
+- **Errors and empty states:** "View" under the status shows only when the work is saved.
 - **Phone:** the same.
 - **Mac:** the same.
 - **Safari:** nothing extra.
@@ -810,7 +810,7 @@ What holds in both:
 ### 07-8.4 Print a map, or save it as a picture
 
 - **Starts:** the editor, or the site or dive page.
-- **Steps:** in the map editor "More", then "Save as picture" or "Print". On the site and dive page the same two buttons are under the map. "More" closes after a choice.
+- **Steps:** in the map editor "More", then "Save as picture" or "Print". On the site and dive page the same two buttons are under the map (not while a buddy can sign the dive). "More" closes after a choice.
 - **Ends:** a picture on light paper (a download on the Mac, the share sheet on the phone), or the print dialog with the sheet alone: title, drawing, north, a scale bar and a legend.
 - **Errors and empty states:** "Could not make the picture." or "Could not make the sheet."
 - **Phone:** the same.

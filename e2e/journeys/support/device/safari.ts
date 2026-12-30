@@ -4,8 +4,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { countAction } from '../actions.ts';
 import { SITE_URL } from '../paths.ts';
 import { IosPage, type WebKitSession } from './iosPage.ts';
+import { pointOf } from './chrome.ts';
 import { ownerSession } from './session.ts';
-import type { Device, Hand } from './types.ts';
+import type { Device, Hand, Point, Target } from './types.ts';
 
 /**
  * Desktop Safari through safaridriver, over plain WebDriver. The page is the adapter of the ios
@@ -13,20 +14,26 @@ import type { Device, Hand } from './types.ts';
  * runs only when Dennis has said the Mac is free. Once per Mac: Safari > Settings > Developer >
  * "Allow remote automation", and `sudo safaridriver --enable`.
  *
- * Ported from VoetLink; not yet run here (docs/flows/SAFETY.md keeps the lane for a free Mac).
+ * Ported from VoetLink, with a full hand added: every gesture is a mouse, wheel or key action that
+ * Safari itself carries out.
  */
 
 const PORT = 4446;
 const SAFARI = 'com.apple.Safari';
 const PRESS_WAIT_MS = 1_500;
 
+type Source = 'mouse' | 'wheel' | 'keys';
+
 interface WebDriverPort {
   closed: boolean;
   version: string;
   execute(script: string): Promise<unknown>;
   click(x: number, y: number): Promise<void>;
+  /** Carry out what one input device does, step by step; what it holds down stays down. */
+  perform(source: Source, steps: object[]): Promise<void>;
   screenshot(): Promise<string>;
   focus(): Promise<void>;
+  open(url: string): Promise<void>;
   setCookie(cookie: { name: string; value: string }): Promise<void>;
   close(): Promise<void>;
 }
@@ -266,6 +273,11 @@ export class SafariPage extends IosPage {
 
   override async goto(url: string): Promise<null> {
     await this.front();
+    // The page adapter waits for a page of the site, and an empty page is none.
+    if (url === 'about:blank') {
+      await (await this.current()).open(url);
+      return null;
+    }
     return super.goto(url);
   }
 
@@ -275,13 +287,85 @@ export class SafariPage extends IosPage {
     await this.goto('/health');
   }
 
+  private async keys(steps: object[]): Promise<void> {
+    await this.front();
+    await (await this.current()).perform('keys', steps);
+  }
+
+  override readonly keyboard = {
+    press: (key: string) => this.keys(keySteps(key)),
+    type: (text: string) => this.keys([...text].flatMap(keySteps)),
+    down: (key: string) => this.keys([{ type: 'keyDown', value: KEYS[key] ?? key }]),
+    up: (key: string) => this.keys([{ type: 'keyUp', value: KEYS[key] ?? key }]),
+  };
+
+  /** Every action of this adapter already waits the 15 seconds the journeys ask for. */
+  setDefaultTimeout(): void {}
+
+  /** What fades in has half its contrast on the way, so a look waits until nothing does. */
+  private async faded(): Promise<void> {
+    const deadline = Date.now() + 3_000;
+    const fading = `[...document.querySelectorAll('[style*="opacity"]')].some((element) => {
+      const { opacity } = getComputedStyle(element);
+      return opacity > 0 && opacity < 1;
+    })`;
+    while (Date.now() < deadline && (await this.evaluate<boolean>(fading).catch(() => false)))
+      await sleep(100);
+  }
+
   /** The visible part of the page; Safari has no full-page capture. */
   override async screenshot(options: { path?: string } = {}): Promise<Buffer> {
     await this.front();
+    await this.faded();
     const image = Buffer.from(await (await this.current()).screenshot(), 'base64');
     if (options.path) writeFileSync(options.path, image);
     return image;
   }
+}
+
+const DOWN = { type: 'pointerDown', button: 0 };
+const UP = { type: 'pointerUp', button: 0 };
+const move = ({ x, y }: Point, duration = 0) => ({
+  type: 'pointerMove',
+  x: Math.round(x),
+  y: Math.round(y),
+  duration,
+});
+
+const KEYS: Record<string, string> = {
+  ControlOrMeta: '\uE03D',
+  Meta: '\uE03D',
+  Control: '\uE009',
+  Shift: '\uE008',
+  Alt: '\uE00A',
+  Enter: '\uE007',
+  '\n': '\uE007',
+  Escape: '\uE00C',
+  Tab: '\uE004',
+  Space: ' ',
+  Backspace: '\uE003',
+  Delete: '\uE017',
+  Home: '\uE011',
+  End: '\uE010',
+  PageUp: '\uE00E',
+  PageDown: '\uE00F',
+  ArrowLeft: '\uE012',
+  ArrowUp: '\uE013',
+  ArrowRight: '\uE014',
+  ArrowDown: '\uE015',
+};
+
+/** Key actions of a shortcut as Playwright writes it, such as `ControlOrMeta+Shift+z`. */
+export function keySteps(shortcut: string): { type: 'keyDown' | 'keyUp'; value: string }[] {
+  const keys = (shortcut.length > 1 ? shortcut.split(/\+(?=.)/) : [shortcut]).map((name) => {
+    const value = KEYS[name] ?? name;
+    if ([...value].length !== 1) throw new Error(`the safari lane does not know the key ${name}`);
+    return value;
+  });
+  return [
+    ...keys.map((value) => ({ type: 'keyDown' as const, value })),
+    ...keys.toReversed().map((value) => ({ type: 'keyUp' as const, value })),
+  ];
 }
 
 function frontApp(): string | undefined {
@@ -324,26 +408,20 @@ async function openWindow(): Promise<WebDriverPort> {
     closed: false,
     version: made.capabilities.browserVersion ?? '(unknown version)',
     execute: (script) => command('POST', at('/execute/async'), { script, args: [] }),
-    async click(x, y) {
-      const button = (type: string) => ({ type, button: 0 });
+    click: (x, y) => port.perform('mouse', [move({ x, y }), DOWN, UP]),
+    async perform(source, steps) {
+      const type = { mouse: 'pointer', wheel: 'wheel', keys: 'key' }[source];
+      const parameters = source === 'mouse' ? { parameters: { pointerType: 'mouse' } } : {};
       await command('POST', at('/actions'), {
-        actions: [
-          {
-            type: 'pointer',
-            id: 'mouse',
-            parameters: { pointerType: 'mouse' },
-            actions: [
-              { type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 },
-              button('pointerDown'),
-              button('pointerUp'),
-            ],
-          },
-        ],
+        actions: [{ type, id: source, ...parameters, actions: steps }],
       });
     },
     screenshot: async () => String(await command('GET', at('/screenshot'))),
     async focus() {
       await command('POST', at('/window'), { handle: await command('GET', at('/window')) });
+    },
+    async open(url) {
+      await command('POST', at('/url'), { url });
     },
     async setCookie(cookie) {
       await command('POST', at('/cookie'), { cookie: { ...cookie, path: '/', httpOnly: true } });
@@ -381,18 +459,75 @@ export async function openSafari(): Promise<Device> {
   const unsupported = async (): Promise<never> => {
     throw new Error('this gesture is not part of the safari lane');
   };
+  const perform = async (source: Source, steps: object[]) => {
+    await keepInFront();
+    await (await current()).perform(source, steps);
+  };
+  /** Where a target is. The page adapter scrolls it to the middle, so only when it is out of sight. */
+  const spot = async (target: Target): Promise<Point> => {
+    if ('x' in target) return target;
+    const locator = 'in' in target ? target.in : target;
+    const box = await locator.boundingBox();
+    const height = await page.evaluate<number>('innerHeight');
+    if (!box || box.y < 0 || box.y + box.height > height) return pointOf(target);
+    return 'in' in target
+      ? { x: box.x + target.at.x, y: box.y + target.at.y }
+      : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
   const hand: Hand = {
-    async tap(target) {
-      if ('x' in target || 'in' in target) return unsupported();
+    async tap(target, { shift = false } = {}) {
       countAction();
-      await target.click();
+      if (shift) await adapter.keyboard.down('Shift');
+      if ('x' in target || 'in' in target)
+        await perform('mouse', [move(await spot(target)), DOWN, UP]);
+      else await target.click();
+      if (shift) await adapter.keyboard.up('Shift');
     },
-    hold: unsupported,
-    drag: unsupported,
-    stroke: unsupported,
-    press: unsupported,
-    hover: unsupported,
-    wheel: unsupported,
+    async hold(target, ms = 700) {
+      countAction();
+      await perform('mouse', [move(await spot(target)), DOWN, { type: 'pause', duration: ms }, UP]);
+    },
+    async drag(from, to) {
+      countAction();
+      const start = await spot(from);
+      const end = await spot(to);
+      const steps = Array.from({ length: 12 }, (_, i) => {
+        const part = (i + 1) / 12;
+        return move(
+          { x: start.x + (end.x - start.x) * part, y: start.y + (end.y - start.y) * part },
+          16,
+        );
+      });
+      await perform('mouse', [move(start), DOWN, ...steps, UP]);
+    },
+    async stroke([first, ...rest]) {
+      countAction();
+      await perform('mouse', [move(first!), DOWN, ...rest.map((point) => move(point, 16)), UP]);
+    },
+    async press(key) {
+      countAction();
+      await adapter.keyboard.press(key);
+    },
+    async hover(target) {
+      const { x, y } = await spot(target);
+      await perform('mouse', [move({ x: x - 3, y: y - 3 }), move({ x, y }, 50)]);
+    },
+    /** Safari's driver sends a wheel without the keys that are held, so no zoom; that is for a real hand. */
+    async wheel(at, { dx = 0, dy = 0, zoom = false }) {
+      if (zoom) return unsupported();
+      countAction();
+      const { x, y } = await spot(at);
+      const step = {
+        type: 'scroll',
+        x: Math.round(x),
+        y: Math.round(y),
+        deltaX: Math.round(dx / 5),
+        deltaY: Math.round(dy / 5),
+        duration: 0,
+      };
+      for (let i = 0; i < 5; i += 1) await perform('wheel', [step]);
+      await sleep(200);
+    },
     pinch: unsupported,
     async scroll(dy) {
       countAction();
@@ -400,10 +535,17 @@ export async function openSafari(): Promise<Device> {
     },
     async type(field, text) {
       countAction(2);
-      await field.fill(text);
+      await field.click();
+      await adapter.keyboard.press('ControlOrMeta+a');
+      if (text) await adapter.keyboard.type(text);
+      else await adapter.keyboard.press('Delete');
     },
-    typeOn: unsupported,
-    done: unsupported,
+    async typeOn(text) {
+      countAction();
+      await adapter.keyboard.type(text);
+    },
+    /** A laptop has no keyboard on its screen. */
+    async done() {},
     async pick(select, value) {
       countAction(2);
       await select.selectOption(value);

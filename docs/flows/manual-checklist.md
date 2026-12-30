@@ -15,6 +15,7 @@ Then, in both editors:
 
 - [ ] Pinch with two fingers zooms the drawing around your fingers. The page itself never zooms.
 - [ ] On the Mac in Safari: spread two fingers on the trackpad. The drawing zooms around the pointer, the page does not.
+- [ ] On the Mac in Safari: draw something, reload without saving. The drawing comes back. (Safari's test driver keeps no storage, so the `safari` lane cannot show this.)
 - [ ] A drag that starts on a station you did not select pans and moves nothing.
 - [ ] The keyboard opens by itself after a tap that drops a note, and stays open while you tap station after station with their depths.
 - [ ] Turn the phone while a field has the keyboard. The field, Undo and Save stay in view.

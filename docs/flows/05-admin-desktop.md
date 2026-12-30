@@ -245,7 +245,7 @@ Not in a journey:
 
 - **Starts:** the section "On the map" of a dive form, the button "Draw on the map" beside the site in the form, or "Draw on the map" on a public dive page (`/admin/dives/<n>/map`).
 - **Steps:**
-  1. Without a site: "Draw on the map" is disabled, with "Pick a site first to draw the route on one of its maps."
+  1. Without a site: "Draw on the map" is disabled, with "Pick a site first to draw the route on one of its maps." Opened by its address, the map page says "This dive has no site. Choose one first."
   2. A site without a drawn map: "No drawn map for <site> yet." with "Draw a map" (the site's Maps tab in a new tab) and "Refresh maps" with the hint "after drawing one in another tab". "Draw on the map" then opens the overlay editor on a chart of the place (07-5.4).
   3. "Draw on the map": the overlay editor (see `07-editors.md`). On a saved dive its "Save" stores the drawing alone; a new dive keeps the drawing with the form until the dive is saved.
   4. When the map changed and the dive needs a look, a notice says "The map has changed since this dive was drawn: have a look.", with the reason when there is one.
@@ -407,7 +407,7 @@ Not in a journey:
   2. Location, "Entry point": a second, lower picker ("Entry point coordinates"), "Getting in" and "Remove entry point". The site's own pin is drawn for reference.
   3. Both save with the form's Save (05-5.3). Placing the pin fills "Geo source".
   4. Photos ("Photos & uploaded maps"): as 05-3.5 with the kinds photo and map (a map starts private), and per file "Licence", "Author" and "Source URL". No cover.
-  5. Maps: the list of drawn maps and the map editor (`07-editors.md`). An unsaved drawing is kept in this browser, also when another tab is chosen; only a browser that cannot keep it asks "Leave without saving?". A commons map is not changed: "Edit" asks "This map belongs to the commons" and offers "Make my own copy" (`07-editors.md`). A map with dives that need a look has the button "1 dive needs a look" (or "<n> dives need a look"). "Edit map" on the public site page opens that map here (`?edit=<map id>`). `?draft=sitemap` or `?draft=stickmap` in the address starts a new map.
+  5. Maps: the list of drawn maps and the map editor (`07-editors.md`). An unsaved drawing is kept in this browser, also when another tab is chosen; it asks "Leave without saving?" only when the drawing cannot be kept: the browser refuses, or another tab has unsaved work on a map of this site. A commons map is not changed: "Edit" asks "This map belongs to the commons" and offers "Make my own copy" (`07-editors.md`). A map with dives that need a look has the button "1 dive needs a look" (or "<n> dives need a look"). "Edit map" on the public site page opens that map here (`?edit=<map id>`). `?draft=sitemap` or `?draft=stickmap` in the address starts a new map.
 - **Ends:** as 05-5.3 for the location. Photos: commits "Attach <kind> to site <id>", "Update attachment on site <id>", "Reorder attachments of site <id>", "Remove attachment from site <id>".
 - **Errors and empty states:** as 05-5.1 for the picker and 05-3.5 for the files.
 - **Phone:** see 06-6.2.
@@ -501,7 +501,7 @@ Not in a journey:
 
 - **Starts:** every save in the admin; the state is in the admin bar.
 - **Steps:**
-  1. Each save rewrites one file in the log repository and makes one commit with the messages named in the flows above. A save that changes nothing makes no commit.
+  1. Each save rewrites one file in the log repository and makes one commit with the messages named in the flows above. A drawing of a dive that added something to the map makes two: the map, then the dive. A save that changes nothing makes no commit.
   2. After a commit the server pushes by itself in the background: fetch, rebase, push, with a few retries.
   3. The bar shows the state: "clean", "unpushed", "pushing", "conflict", "error" or "disabled", with the number of commits ahead and behind and the number of files that did not load.
   4. A click opens "Repository status": the state in words ("Everything is committed and pushed.", "Commits are waiting to be pushed.", "Pushing to the remote...", "The remote has changes that conflict with the log; pull and resolve.", "The last git operation failed.", "Git is off for this log; changes are saved to disk only."), the log and commons commits, "Ahead (dot) behind", "Last push", the last error and "Files that did not load:".

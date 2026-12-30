@@ -29,19 +29,19 @@ What Dennis does with the two editors, from the smallest edit to a whole map, on
 
 ## B. Add to a cave map
 
-| ID  | Job                                                  | Steps                                                                                                              | Max    | Today |
-| --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ | ----- |
-| B1  | Go on from the last station                          | Tap, type the depth; tap, type the depth. On a map opened again: "Station" and a tap on the last station first     | 2 each | yes   |
-| B2  | A newly found line, from a station                   | With no station ringed ("Branch here", or "Select", an empty spot, "Station"): tap the station, tap the new points | 1 + n  | yes   |
-| B3  | A newly found line, from the middle of an old one    | Tap the line where it leaves: a station is put in the line; tap the new points                                     | 1 + n  | yes   |
-| B4  | Close a loop                                         | While drawing, tap an old station: the line joins it                                                               | 1      | yes   |
-| B5  | Join two old stations                                | "Connect", tap one, tap the other                                                                                  | 3      | yes   |
-| B6  | Put an extra station in a line                       | As B3, without going on; depth is guessed from both sides and shown as a guess                                     | 1      | yes   |
-| B7  | A jump or gap between two lines                      | Join them, choose the style "jump"                                                                                 | 5      | yes   |
-| B8  | Set the length, the style or the direction of a line | Tap the line or the length written on it, change the field                                                         | 2      | yes   |
-| B9  | Add stations from survey numbers                     | Station selected: "By numbers"; distance, bearing, depth; "Add" or Return                                          | 4 each | yes   |
-| B10 | The outline of the cave: walls, a shore, a room      | "Line" or "Area", tap the points, "Finish"                                                                         | 2 + n  | yes   |
-| B11 | Passage width, a named place, a sign on the line     | Station selected: type it                                                                                          | 2      | yes   |
+| ID  | Job                                                  | Steps                                                                                                           | Max    | Today |
+| --- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------ | ----- |
+| B1  | Go on from the last station                          | Tap, type the depth; tap, type the depth. On a map opened again: "Station" and a tap on the last station first  | 2 each | yes   |
+| B2  | A newly found line, from a station                   | With no station ringed ("End line", or "Select", an empty spot, "Station"): tap the station, tap the new points | 1 + n  | yes   |
+| B3  | A newly found line, from the middle of an old one    | Tap the line where it leaves: a station is put in the line; tap the new points                                  | 1 + n  | yes   |
+| B4  | Close a loop                                         | While drawing, tap an old station: the line joins it                                                            | 1      | yes   |
+| B5  | Join two old stations                                | With "Select": tap one, "Connect", tap the other                                                                | 3      | yes   |
+| B6  | Put an extra station in a line                       | As B3, without going on; depth is guessed from both sides and shown as a guess                                  | 1      | yes   |
+| B7  | A jump or gap between two lines                      | Join them, choose the style "jump"                                                                              | 5      | yes   |
+| B8  | Set the length, the style or the direction of a line | Tap the line or the length written on it, change the field                                                      | 2      | yes   |
+| B9  | Add stations from survey numbers                     | Station selected: "By numbers"; distance, bearing, depth; "Add" or Return                                       | 4 each | yes   |
+| B10 | The outline of the cave: walls, a shore, a room      | "Line" or "Area", tap the points, "Finish"                                                                      | 2 + n  | yes   |
+| B11 | Passage width, a named place, a sign on the line     | Station selected: type it                                                                                       | 2      | yes   |
 
 ## C. Add to an open-water map
 
@@ -67,7 +67,7 @@ What Dennis does with the two editors, from the smallest edit to a whole map, on
 | D6  | Move a name that covers something            | Tap the name, drag it                                                                        | 2   | yes   |
 | D7  | A name or note without an object             | "Object", "All objects", "Only a name", tap, type                                            | 5   | yes   |
 | D8  | Choose an object from pictures               | "Object"; the last used come first, or "Find" and type "fiets"; tap the picture, tap the map | 4   | yes   |
-| D9  | Turn an "Other" into a real kind             | Its name says what it is: "Make it a bicycle?", yes                                          | 2   | yes   |
+| D9  | Turn an "Other" into a real kind             | Its name says what it is: tap "Make it a bicycle?"                                           | 2   | yes   |
 
 ## E. Move, change and remove
 
@@ -180,7 +180,7 @@ An overlay stands on its own: see `EDITORS.md`, "Overlays stand on their own".
 | ID  | Job                                               | Steps                                                                                                          | Max | Today |
 | --- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --- | ----- |
 | T1  | The map is corrected after dives were drawn on it | Nothing to do: the overlays follow (a moved station, a new T or jump in the line, a removed station)           | 0   | no    |
-| T2  | Hear what a change of the map does to the dives   | On saving: "4 dives follow, 1 needs a look"; tap it for a before and after                                     | 1   | no    |
+| T2  | Hear what a change of the map does to the dives   | On saving: "Saved. 4 dives follow, 1 needs a look."; "Show it" for a before and after                          | 1   | no    |
 | T3  | See which overlays need a look                    | A mark in the dive list and in the map's row                                                                   | 0   | no    |
 | T4  | The same route as an earlier dive                 | "Copy from a dive", pick the dive (small pictures), change it                                                  | 3   | no    |
 | T5  | Put the overlay on another map of the site        | Choose the map: what can be placed is placed or drawn free, the rest is said                                   | 2   | no    |

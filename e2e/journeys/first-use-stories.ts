@@ -273,7 +273,7 @@ const M2: Story = {
     await clean(lane, POOL);
     return `/admin/sites/${POOL}/maps`;
   },
-  // Blank cave map, first point, [depth field], type, 7 x (point, type), point 4, side point, save.
+  // Blank stick map, first point, [depth field], type, 7 x (point, type), point 4, side point, save.
   shortest: (phone) => (phone ? 21 : 20),
   async check(lane) {
     const j = judge();
@@ -311,7 +311,7 @@ const M3: Story = {
     await clean(lane, POOL);
     return `/admin/sites/${POOL}/maps`;
   },
-  // Blank open water map, More, picture (2), drag, two spots, distance, [Done on the Mac], tool, 5 spots, save.
+  // Blank site map, More, picture (2), drag, two spots, distance, [Done on the Mac], tool, 5 spots, save.
   shortest: (phone) => (phone ? 15 : 16),
   async check(lane) {
     const j = judge();
@@ -573,8 +573,8 @@ const R4: Story = {
     );
     return '/admin/dives/645';
   },
-  // 3 swipes (1 scroll), open, More, other map, More, first map, close, remove route, save.
-  shortest: (phone) => (phone ? 11 : 9),
+  // 3 swipes (1 scroll), open, other map, other map, close, remove route, save.
+  shortest: (phone) => (phone ? 9 : 7),
   async check(lane) {
     const j = judge();
     j.that(!(await overlayOf(lane, 645)), 'the dive still has a route');
@@ -773,7 +773,7 @@ const S3: Story = {
     await api.setOverlay(641, drawing(map!, S3_STORED));
     return '/dive/641';
   },
-  // Open the drawing, [select the route on the phone], drag, drag, drag a middle mark, save.
+  // Open the drawing, [select the route on the phone], drag, drag, drag a middle dot, save.
   shortest: (phone) => (phone ? 6 : 5),
   async check(lane) {
     const j = judge();
@@ -929,7 +929,8 @@ const S6: Story = {
       up && gap(up, platform) < 18,
       'it is not marked at the platform that they were picked up',
     );
-    if (left && up) j.that(left.x < up.x, 'left and picked up are on the wrong sides');
+    // Both may snap to the platform itself, and then neither is on a side.
+    if (left && up) j.that(left.x <= up.x, 'left and picked up are on the wrong sides');
     return j.wrong;
   },
 };
@@ -960,7 +961,7 @@ const S7: Story = {
     await annotate(api, 33, drawing(map, [e!, a!, b!]));
     return `/admin/sites/${MERE}/maps`;
   },
-  // Edit, [select], drag, save, show, close (6); More, remove all, 3 x point + depth, save (10);
+  // Edit, [select], drag, save, show, close (6); More, remove everything, 3 x point + depth, save (10);
   // show, open dive 32, open drawing, place on the new map, save (5). Estimate: not run.
   shortest: (phone) => (phone ? 22 : 20),
   async check(lane) {
