@@ -1398,9 +1398,8 @@ test.describe('two fingers', () => {
 
   test(
     'a pinch zooms the drawing, not the page, and changes nothing',
-    { tag: ['@07-2.6', '@07-6.4', '@skip:safari'] },
+    { tag: ['@07-2.6', '@07-6.4', '@skip:safari', '@skip:webkit'] },
     async ({ device, journey }: { device: Device; journey: Journey }) => {
-      test.skip(lane === 'webkit', 'WebKit cannot be sent a pinch');
       const { page, hand } = device;
       await openMaps(device, LARGE);
       const editor = editorOf(page, 'Map editor');

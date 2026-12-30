@@ -16,7 +16,7 @@ import {
 } from '../../ios/simulator.ts';
 import { countAction } from '../actions.ts';
 import { SITE_URL } from '../paths.ts';
-import { compose } from '../stack.ts';
+import { frontDoor } from '../stack.ts';
 import { IosPage } from './iosPage.ts';
 import { clearStorage, ownerSession } from './session.ts';
 import type { Device, Hand, Point, Target } from './types.ts';
@@ -343,7 +343,7 @@ export async function openIos(): Promise<Device> {
   });
   await page.waitForLoadState('load');
   const finger = new Finger(screen, page);
-  let gatewayStopped = false;
+  const door = frontDoor();
   const setCookie = async (cookie: { name: string; value: string }) => {
     await page.sendProtocol('Page.setCookie', {
       cookie: {
@@ -382,12 +382,10 @@ export async function openIos(): Promise<Device> {
     },
     /** The simulator shares this Mac's network, so the stack's front door closes instead. */
     async offline(off) {
-      if (off === gatewayStopped) return;
-      compose([off ? 'pause' : 'unpause', 'gateway']);
-      gatewayStopped = off;
+      door.shut(off);
     },
     async close() {
-      if (gatewayStopped) compose(['unpause', 'gateway']);
+      door.shut(false);
       await page.close();
       stopInspector();
       stopCompanion();

@@ -409,7 +409,7 @@ What holds in both:
 - **Errors and empty states:** none.
 - **Phone:** there is no pointing; a tap selects and the hint says what it is.
 - **Mac:** the tag needs no click. A wide screen also has "Turn left" and "Turn right".
-- **Safari:** a pinch on a trackpad is not proved here.
+- **Safari:** a pinch on a trackpad is not tested: WebKit's test driver cannot send one. It is on `manual-checklist.md`.
 - **Code:** `packages/kit/src/lib/components/map/frame/ViewKeys.svelte`, `packages/kit/src/lib/components/map/frame/Frame.svelte`, `packages/kit/src/lib/core/map/say.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/73-map-see.spec.ts`.
 

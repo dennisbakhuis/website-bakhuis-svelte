@@ -634,6 +634,37 @@ test(
         /\d+ m swum\..*deepest point on the route is [\d.]+ m (?:at|near) \S+/i,
       );
     });
+
+    await journey.step(
+      'its route has arrows to read and starts beside the zoom buttons',
+      async () => {
+        const map = page
+          .locator('.frame')
+          .filter({ has: page.getByRole('button', { name: 'Zoom in' }) });
+        await reach(device, map.first());
+        const seen = await map.first().evaluate((frame) => {
+          const box = (el: Element) => el.getBoundingClientRect();
+          const buttons = [...frame.querySelectorAll('button')].map(box).filter((b) => b.width);
+          const arrows = [...frame.querySelectorAll('.route-arrow')];
+          const edge = getComputedStyle(arrows[0]!);
+          return {
+            sizes: arrows.map((arrow) => Math.max(box(arrow).width, box(arrow).height)),
+            edge: `${edge.strokeWidth} ${edge.vectorEffect}`,
+            covered: arrows.filter((arrow) => {
+              const a = box(arrow);
+              return buttons.some(
+                (b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top,
+              );
+            }).length,
+          };
+        });
+        expect(seen.sizes.length).toBeGreaterThan(5);
+        expect(Math.min(...seen.sizes)).toBeGreaterThan(8);
+        expect(seen.edge, 'the edge in pixels, not in metres').toBe('1.5px non-scaling-stroke');
+        expect(seen.covered).toBe(0);
+        await journey.look('the route of dive 654');
+      },
+    );
   },
 );
 

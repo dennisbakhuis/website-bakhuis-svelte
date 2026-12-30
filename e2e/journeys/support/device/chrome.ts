@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { Browser, BrowserContextOptions, Locator, Page } from '@playwright/test';
 import { countAction } from '../actions.ts';
 import { SITE_URL } from '../paths.ts';
+import { frontDoor } from '../stack.ts';
 import { clearStorage, ownerSession } from './session.ts';
 import type { Device, Hand, Point, Target } from './types.ts';
 
@@ -163,6 +164,7 @@ export async function openDesktop(
   );
   const page = await context.newPage();
   if (lane === 'webkit') waitForScripts(page);
+  const door = frontDoor();
   return {
     lane,
     page,
@@ -188,7 +190,14 @@ export async function openDesktop(
         to === 'landscape' ? { width: long, height: short } : { width: short, height: long },
       );
     },
-    offline: (off) => context.setOffline(off),
-    close: () => context.close(),
+    /** Playwright's switch makes WebKit speak of an "internal error", which Safari never does. */
+    async offline(off) {
+      if (lane === 'webkit') door.shut(off);
+      else await context.setOffline(off);
+    },
+    async close() {
+      door.shut(false);
+      await context.close();
+    },
   };
 }

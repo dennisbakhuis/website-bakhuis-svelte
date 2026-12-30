@@ -164,3 +164,15 @@ export function removeCopies(): void {
     if (part !== 'logs') rmSync(path.join(runDir(), part), { recursive: true, force: true });
   }
 }
+
+/** The way in to the stack, closed while a test is without a connection. */
+export function frontDoor() {
+  let closed = false;
+  return {
+    shut(to: boolean): void {
+      if (to === closed) return;
+      compose([to ? 'pause' : 'unpause', 'gateway']);
+      closed = to;
+    },
+  };
+}

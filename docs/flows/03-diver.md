@@ -130,7 +130,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 - **Starts:** the part "1 map" (or "3 maps") on a site page. An address that ends in `#map-<id>` opens that map and scrolls to it.
 - **Steps:**
   1. With several maps there is a button per map ("Drawn Stick map - shown first", "Drawn Site map"); the one marked first is open.
-  2. The map shows stations, lines, depths ("18.3 m" behind a down arrow), names, a north arrow and a scale bar ("50 m"), or "not to scale" (`mex-xulo`). Where a dive route runs beside a line, the lengths are drawn over it.
+  2. The map shows stations, lines, depths ("18.3 m" behind a down arrow), names, a north arrow and a scale bar ("50 m"), or "not to scale" (`mex-xulo`). Where a dive route runs beside a line, the lengths are drawn over it. Lines with room for them have an arrow beside them for each way that was swum. A dive that ended somewhere else than it began has a ring there.
   3. A legend names what is on this map: "Entrance", "T", "Jump", "Restriction", "End of line", "Shoreline", "Depth", "Along the line" and so on. With one dive chosen it also names the kinds of legs and marks of that dive.
   4. Under it a summary ("Stick map - 238 stations - 4676 m of line - max 27.4 m"), "Print", "Save as picture", "The map as a list" (opens the stations, objects, lines and areas as lists, with the chosen dive) and the notes of the map.
   5. When logged dives have a route on the map, buttons above it: "All dived lines" (the start), one per dive ("<date> - #654", which also gives "Open dive #654") and "Map only". For a dive drawn on an older map that no longer fits: "This dive was drawn on an older map. Open the dive to see its route on that one."
