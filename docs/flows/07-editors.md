@@ -485,11 +485,11 @@ What holds in both:
 - **Steps:**
   1. The work is kept in this browser a moment after every change, and at once when the page goes away: reload, another app, another page, a closed tab.
   2. A map: "Close" (the cross) keeps the work and asks nothing. A toast says "Not saved yet. The drawing is kept in this browser." The row of the map says "Not saved yet" ("new - not saved yet" for a new one) with "Go on drawing" and "Discard changes" ("Discard" for a new one); under the drawing stands "Unsaved changes" ("New map, not saved yet"), and "Draw on the map" goes on too.
-  3. After a reload the page says "Your unsaved drawing from <date, time> is back." at the top, with "Go on drawing" and "Discard it". In the editor the same message has one quiet button, "Back to the saved one" ("Back to an empty map" when it was never saved). That is one step: "Undo" brings the work back, and after a reload it is there again. "Close" on the saved map settles it: the copy goes, and nothing is said. When the map was saved elsewhere since, the message adds "The map was saved elsewhere since then; saving asks which one goes on."
-  4. What would replace or drop the work of a map asks "Discard the new map?" or "Discard unsaved changes to the open map?": another map, a new one, "Discard changes" or "Discard" in the row of the map, "Discard it". The focus is on "Cancel". "Close" stands in the row only when there is nothing to lose.
+  3. After a reload the page says "Your unsaved drawing from <date, time> is back." at the top, with "Go on drawing" and "Discard it". In the editor the same message has one quiet button, "Back to the saved one" ("Back to an empty map" when it was never saved). That is one step: "Undo" brings the work back, and after a reload it is there again. The note under "What changed" goes and comes back with the work. "Close" on the saved map settles it: the copy goes, and nothing is said. The button is not there while a save is running. When the map was saved elsewhere since, the message adds "The map was saved elsewhere since then; saving asks which one goes on."
+  4. What would replace or drop the work of a map asks "Discard the new map?" or "Discard unsaved changes to the open map?": another map, a new one, "Discard changes" or "Discard" in the row of the map, "Discard it". The focus is on "Cancel". "Close" stands in the row only when there is nothing to lose. With the keyboard, "Close" in the editor leads to "Go on drawing" in the row, and discarding to "Edit".
   5. An overlay: 07-7.2.
 - **Ends:** the work is back, or knowingly given up. Saving or undoing every change clears the copy.
-- **Errors and empty states:** a browser that cannot keep the drawing says on "Close" "Not saved yet, and this browser cannot keep the drawing: save before you leave.", and asks "Leave without saving?" with "Stay" and "Leave" before it is lost.
+- **Errors and empty states:** a browser that cannot keep the drawing, or that already keeps newer work on a map of this site from another tab (then the editor says so while you draw), says on "Close" "Not saved yet, and this browser cannot keep the drawing: save before you leave.", and asks "Leave without saving?" with "Stay" and "Leave" before it is lost.
 - **Phone:** another app and back again needs nothing.
 - **Mac:** the same.
 - **Safari:** nothing extra.
@@ -695,7 +695,7 @@ What holds in both:
   2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up". With a mark selected its text and depth come first in the strip, before the animals or pictures.
   3. "Seen": choose the animal. "Photo": choose a picture of the dive.
   4. "Details" of a selected mark: "Minute", "Tank" for a cylinder, and another kind of mark.
-- **Ends:** a sign on the map, the same on the public page, on paper and in the saved picture. The legend there explains the kinds of marks that are used, the text says how many there are, and the numbered list names each one. A plain note keeps its numbered pin.
+- **Ends:** a sign on the map, the same on the public page, on paper and in the saved picture. The legend there explains the kinds of marks that are used, the text says how many there are, and the numbered list names each one, by the small number on its flag. A plain note keeps its numbered pin.
 - **Errors and empty states:** a dive without pictures shows none to choose.
 - **Phone:** the strip scrolls sideways; swipe it for the last kinds and the animals.
 - **Mac:** the same, with the pointer.
@@ -743,7 +743,7 @@ What holds in both:
   1. Tap "Close". The drawing is kept in this browser.
   2. Opened from the dive page: a message there says "Not saved yet. The drawing is kept in this browser."
   3. In the dive form: "The drawing is not saved yet." with "Save the drawing" and "Go on drawing".
-  4. Open the editor again, also after a reload or a new sign-in: the work is there, and a message says "Not saved yet, from HH:MM" with one quiet button, "Back to the saved one" ("Back to an empty one" when nothing was saved). Going back is one step: "Undo" brings the work back, and after a reload the work is there again. "Close" on the saved drawing settles it: the copy goes, and nothing is said about it any more.
+  4. Open the editor again, also after a reload or a new sign-in: the work is there, and a message says "Not saved yet, from HH:MM" with one quiet button, "Back to the saved one" ("Back to an empty one" when nothing was saved). Going back is one step: "Undo" brings the work back, and after a reload the work is there again. "Close" on the saved drawing settles it: the copy goes, and nothing is said about it any more. The button is not there while a save is running. "Other map" is one step too: "Undo" leads back to the map and the work, and "Close" on the other map keeps the copy.
 - **Ends:** the drawing is back, saved, or knowingly given up.
 - **Errors and empty states:** a browser that cannot keep the drawing asks "Close without saving?" ("This browser cannot keep the drawing; it is lost when you close it.") with "Stay" and "Close". "Save the drawing" can answer "No connection. The drawing is kept in this browser." or "Log in again to save."
 - **Phone:** the same.
