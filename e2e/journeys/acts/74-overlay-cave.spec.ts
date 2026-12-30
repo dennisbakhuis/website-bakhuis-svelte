@@ -386,7 +386,7 @@ test(
 
 test(
   'a cave route is corrected: another way, undo, the start, the end',
-  { tag: ['@07-6.8', '@07-6.3', '@07-7.1'] },
+  { tag: ['@07-6.8', '@07-6.1', '@07-6.3', '@07-6.5', '@07-7.1'] },
   async ({ device, journey }) => {
     test.setTimeout(420_000);
     const { hand } = device;

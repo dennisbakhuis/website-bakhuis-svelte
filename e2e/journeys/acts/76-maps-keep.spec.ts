@@ -751,6 +751,12 @@ test(
       await journey.count('N6', async () => {
         await hand.tap(editor.tool('More'));
         await expect(old.locator('.picture svg')).toBeVisible({ timeout: 20_000 });
+        const seen = await old.evaluate((version: Element) => {
+          const box = version.getBoundingClientRect();
+          return box.bottom <= window.visualViewport!.height && box.right <= innerWidth;
+        });
+        expect.soft(seen, 'the oldest of three versions is in view under More').toBe(true);
+        await journey.look('the earlier versions under More', { axe: false });
         await press(device, old);
         const back = button(device, 'Bring back');
         await expect(back).toBeVisible();
