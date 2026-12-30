@@ -36,7 +36,7 @@ Not in a journey:
   2. Submit. The button reads "Sending..." and then the page says "If that address is the owner's, a sign-in link is on its way. It is valid for 2 minutes." The answer is the same for every address.
   3. The mail has the subject and greeting from the server settings and the line "Click to sign in (valid 2 minutes):" with a link to `/api/v1/auth/verify?token=...`.
   4. Opening the link in a browser signs in at once and redirects to `/admin`. Anything else that fetches the link (a mail scanner, a preview) gets a small page "Sign in to <site>?" with a "Sign in" button, so the token is not spent.
-- **Ends:** the dives list. The session cookie is HttpOnly, SameSite=Lax, valid 90 days; the server extends it when it is past halfway, up to a year after signing in.
+- **Ends:** the dives list. The session cookie is HttpOnly, SameSite=Lax, valid 90 days; a session in use is moved on to 90 days from then, at most once a day, up to a year after signing in.
 - **Errors and empty states:**
   - A used, unknown or expired link: back on the login page with "That link has expired or was already used. Request a new one."
   - More than 5 requests in 10 minutes from one address: "Too many requests, try again later".
@@ -97,7 +97,7 @@ Not in a journey:
 - **Starts:** "Sites", "People", "Trips", "Gear" in the bar; "Regions" on the Sites page.
 - **Steps:**
   1. Sites: "Search" (placeholder "Name, area, alias or id"), "Country" and "Origin" ("All origins", "Personal (own sites and forks)", "From the commons", "Stale against the commons"). The count reads "<n> shown". Columns: name, country, type, region, origin, dives, drawn maps, and "view". A stale site carries a tag "stale (dot) r1 -> r2".
-  2. People: a "Filter..." box over first name, last name, alias, other names and e-mail. Columns: name with id, the public name (or "-- hidden --"), dives, "view".
+  2. People: a "Filter..." box over first name, last name, alias, other names and e-mail. Columns: avatar, name with id, the public name (or "-- hidden --"), dives, "view".
   3. Trips: a "Filter..." box over the name. Columns: name, dates, "custom" for an override, "view".
   4. Regions: a plain table: name, id, country, waters, sites, dives, "view".
   5. Gear: no list page of its own; see 05-6.2.
@@ -188,7 +188,7 @@ Not in a journey:
 - **Steps:**
   1. Choose "Upload as" (photo, scan, map, video, export) and "public", then "Choose files" or drop files on the box. Only a photo starts public. A scan is always private; a map, video or export stays private until "public" is ticked. The photo kind takes JPEG, PNG or WebP. Each file uploads at once; the button reads "Uploading <n>...".
   2. Each file has a row: thumbnail, "Caption", the kind, "public", the size, "open", and the buttons "Set cover" (photos only), up and down arrows and "Delete".
-  3. A change in a row is saved when the field loses focus; there is no Save button for it.
+  3. A change in a row is saved at once, a typed text when the field loses focus; there is no Save button for it.
   4. "Delete" asks "Delete <file name>?".
   5. The first photo becomes the cover by itself; "Set cover" moves it, and the button then reads "Cover".
 - **Ends:** the list reloads. Stored: the file under the media folder; photos lose their EXIF data and get smaller versions; the dive file gets the entry. Commits: "Attach <kind> to dive #<n>", "Update attachment on dive <n>", "Reorder attachments of dive #<n>", "Set cover of dive #<n>", "Remove attachment from dive <n>".
@@ -210,7 +210,7 @@ Not in a journey:
   6. A signed note shows the signature and comment, a checkbox "Public" (saved with the form) and "Delete", which asks "Delete <name>'s note?".
   7. When a buddy signs, the owner gets a mail "<name> signed dive #<n>" with the remark and a link to the dive. The dives list shows "1 of 2 signed" beside the title.
 - **Ends:** the buddy gets the mail "<owner> logged a dive with you" with a link that works for 30 days and signs once (the buddy's side is in `04`). A mailed link also ends when the buddy's address changes or is removed. Stored: the requests in the server's state file, not in git; a deleted note is the commit "Delete <name>'s note on dive #<n>".
-- **Errors and empty states:** "Asking buddies to sign failed: ...", "Resending failed: ...", "Withdrawing failed: ...", "Deleting the note failed: ...". When the mail server refuses: "Mail to <names> could not be sent". On a draft the checkbox is not shown and "Resend" is off.
+- **Errors and empty states:** "Asking failed: ...", "Making a link failed: ...", "Resending failed: ...", "Withdrawing failed: ...", "Deleting the note failed: ...". When the mail server refuses: "The mail to <names> could not be sent", or from the save "Asking buddies to sign failed: Mail to <names> could not be sent". On a draft the checkbox is not shown and "Resend" is off.
 - **Phone:** not tried at phone size.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/components/admin/BuddyNotesPanel.svelte`, `packages/kit/src/lib/core/dive/buddy-notes.ts`, `packages/server/divelog_server/services/signing.py`
@@ -220,9 +220,9 @@ Not in a journey:
 
 - **Starts:** a new dive or a draft.
 - **Steps:**
-  1. Choosing a "Gear setup" fills tanks, suit and weights when the form has none yet; "Use gear setup" fills them again on request.
+  1. Choosing a "Gear setup" fills tanks, suit and weights when the form has no tanks and no suit yet (a typed weight is replaced); "Use gear setup" fills them again on request.
   2. "Same as previous dive" and its three chips copy from the dive before this one. A chip is off when there is nothing left to fill.
-  3. Derived fields carry a hint ("from time in and out", "from #<n>'s time out", "from #<n>, the last dive here", "from the date"). Typing in one takes it over; emptying it hands it back. For the duration and the surface interval a button "Use <value> from times" or "Use <value>" brings the derived value back.
+  3. Derived fields carry a hint ("from time in and out", "from #<n>'s time out", "from #<n>, the last dive here", "from the date"). Typing in one takes it over; emptying it hands it back, except for "Trip", which then stays empty. For the duration and the surface interval a button "Use <value> from times" or "Use <value>" brings the derived value back.
 - **Ends:** the fields are filled; nothing is stored until Save.
 - **Errors and empty states:** a setup without tanks, suit or weights leaves "Use gear setup" off.
 - **Phone:** nothing.
@@ -269,7 +269,7 @@ Not in a journey:
   5. Save as any other change of the dive.
 - **Ends:** the diary on the public dive page. Lines that say where an imported dive came from stand apart from it and are kept.
 - **Errors and empty states:** no text: the placeholder "Write freely, or pick a part above to start with." No profile: "Moment" adds the minute without a depth.
-- **Phone:** the helpers wrap, 44 px high. Unsaved text stays in the browser (05-3.3).
+- **Phone:** each row of helpers is one line that scrolls sideways, 44 px high. Unsaved text stays in the browser (05-3.3).
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/components/admin/DiaryEditor.svelte`, `packages/kit/src/lib/core/admin/diary.ts`, `packages/kit/src/lib/components/admin/DiveForm.svelte`, `packages/kit/src/lib/routes/pages/DiveDetailPage.svelte`
 - **Checked:** by the journey "write the diary of a dive".
@@ -387,7 +387,7 @@ Not in a journey:
 - **Starts:** a name in the Sites list, "Edit site" on a public site page, or `/admin/sites/<id>`.
 - **Steps:**
   1. The head shows the name, the origin (personal, commons or fork), for a commons site the pinned revision, "View", and a line "Revision <n>" that opens the change log.
-  2. Tabs: "Details", "Location", "Maps (<n>)", "Photos (<n>)", "Dives (<n>)". Details and Location share one form and one Save, so switching between them keeps what was typed. "Location" and "Photos" put a `#` in the address; "Maps" has its own address `/admin/sites/<id>/maps`.
+  2. Tabs: "Details", "Location", "Maps (<n>)", "Photos (<n>)", "Dives (<n>)". Details and Location share one form and one Save, so switching between them keeps what was typed. "Location", "Photos" and "Dives" put a `#` in the address; "Maps" has its own address `/admin/sites/<id>/maps`.
   3. Details has "Basics" ("Name", "Site id" (fixed), "Type", "Water", "Country", "Region"), "Names" ("Full name", "Short name", "Also known as", "Area / town", "System (cave / reef)", "Lines & sections", "Halocline"), "Description" ("Summary", "Story", "Sources"), "Entry prices" ("+ Price") and "Provenance" ("Map shown first", "Verified", "Geo source", "Provenance notes (private)").
   4. The bar at the bottom has "What changed" (hint "Becomes the revision note"), the state "Unsaved changes" or "All saved", and "Save".
   5. Leaving with changes asks "Leave with unsaved changes to the site?" with "Stay" and "Leave". There is no backup of this form: a reload loses the changes after the browser's own warning.
@@ -489,7 +489,7 @@ Not in a journey:
   1. A derived trip (for example `quercy-causses-2021-09`) opens with its name and dates; "Save" stores an override for it.
   2. "+ New trip": "Name", "Slug" (made from the name, "Part of the trip's address; made from the name."), "Start date", "End date", "Description (markdown)", "Create". Also from the dive form (05-3.1).
   3. A custom trip shows the badge "custom" and a box "Remove override", which asks "Remove the override for <name>?" with "The derived trip (built from the logged dives) will show again."
-  4. In a dive form "Trip" is only an explicit choice. A published dive that belongs to a derived trip shows an empty "Trip" field.
+  4. In a new or draft dive "Trip" is filled in from the date until you choose one yourself. A published dive shows only the trip stored with it, so one that belongs to a derived trip only by its date shows an empty "Trip" field.
 - **Ends:** toasts "<name> created" or "<name> saved"; after removing, the trips list. Stored: `trips/<slug>.md`; commits "Add trip <slug>", "Update trip <slug>", "Delete trip <slug>".
 - **Errors and empty states:** "Trip slug already in use"; "Could not remove override"; "Save failed". A trip of your own without dives disappears completely when its override is removed.
 - **Phone:** nothing.
@@ -518,7 +518,7 @@ Not in a journey:
 - **Starts:** the buttons "push" (shown when the state is unpushed, conflict or error) and "pull" (shown unless git is off) in the admin bar.
 - **Steps:** "push" runs the same fetch, rebase and push as the automatic one. "pull" fast-forwards the log to the remote, then the commons when it has git on, reloads all data and refreshes the page.
 - **Ends:** the new state in the bar.
-- **Errors and empty states:** a failed push or pull shows the toast "Push failed: <reason>" or "Pull failed: <reason>" and refreshes the state. The reason is the git output, "no remote configured" or "git disabled".
+- **Errors and empty states:** a failed pull shows the toast "Pull failed: <reason>" and refreshes the state; the reason is the git output, "no remote configured" or "git disabled". A failed push shows no toast: the bar shows the state and "Repository status" the last error.
 - **Phone:** under "Menu".
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/server/divelog_server/api/v1/admin.py`, `packages/server/divelog_server/store/git.py`
@@ -569,6 +569,6 @@ Not in a journey:
 5. Settled: a buddy who is "not asked" (for example after "Withdraw") has an "Ask" button in the row (05-3.6).
 6. The test data has no commons site without dives, so adopting (05-5.2) and the "Adopt" button of 05-5.1 cannot be shown. It also has no stale site (05-5.6), no fork and no signed buddy note. Stage 3 needs to add these to the copy.
 7. A published dive in a derived trip shows an empty "Trip" field, and the dives list shows the trip. Is that clear enough, or should the form show the derived trip as a hint?
-8. Settled: a failed "push" or "pull" in the bar shows the server's reason (05-7.2).
+8. Settled for "pull": the toast shows the server's reason. Open: a failed "push" shows no toast, only the state in the bar (05-7.2).
 9. Leaving the Gear page with a half-typed item or setup gives no warning.
 10. The site form has no backup like the dive form: a reload or a thrown-away tab loses the changes.

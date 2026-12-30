@@ -103,7 +103,7 @@ Not in a journey: none.
 
 - **Starts:** "Edit" in the owner bar of the public dive page, or a card in the dives list. Then as 05-3.2 and 05-3.4.
 - **Steps:**
-  1. To fix one value: open the dive, open the section, change the field, "Save". The section a value lives in has to be known; closed sections show a count of filled fields.
+  1. To fix one value: open the dive, open the section, change the field, "Save". The section a value lives in has to be known; most closed sections further down show how many fields are filled ("On the map" a tick, "Publishing" the visibility); "Essentials" and "Gas & kit" show nothing.
   2. On a draft, "Save & next draft" and "<- Previous draft" walk through the drafts of the day without going back to the list.
   3. "Publish selected drafts" on the list publishes several at once.
 - **Ends:** as 05-3.2.
