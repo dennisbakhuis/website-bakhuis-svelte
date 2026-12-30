@@ -710,7 +710,7 @@ What holds in both:
 - **Starts:** the overlay editor on a saved overlay. It opens in "Select": "Tap the route or a mark to change it, or a point and then End here."
 - **Steps:**
   1. Move a bend: phone: tap the route, drag the point. Mac: drag the point at once.
-  2. Add a bend: tap the route, drag the dot between two points.
+  2. Add a bend: tap the route, drag the dot between two points. Mac: drag the middle of a free leg at once.
   3. Remove a bend: tap the point, "Delete".
   4. Go on from the start: tap the start, tap on.
   5. Move a whole free part: tap it, drag it.
