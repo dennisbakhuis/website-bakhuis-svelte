@@ -485,7 +485,7 @@ What holds in both:
 - **Steps:**
   1. The work is kept in this browser a moment after every change, and at once when the page goes away: reload, another app, another page, a closed tab.
   2. A map: "Close" (the cross) keeps the work and asks nothing. The page says "Unsaved changes", and "Draw on the map" goes on.
-  3. After a reload the page says "Your unsaved drawing from <date, time> is back." with "Discard it" (in the editor "Discard"). When the map was saved elsewhere since, it adds "The map was saved elsewhere since then; saving asks which one goes on."
+  3. After a reload the page says "Your unsaved drawing from <date, time> is back." at the top, with "Go on drawing" and "Discard it" (in the editor "Discard"). When the map was saved elsewhere since, it adds "The map was saved elsewhere since then; saving asks which one goes on."
   4. What would replace or drop the work of a map asks "Discard the new map?" or "Discard unsaved changes to the open map?": another map, a new one, "Close" or "Discard" in the row of the map, "Discard it".
   5. An overlay: 07-7.2.
 - **Ends:** the work is back, or knowingly given up. Saving or undoing every change clears the copy.
