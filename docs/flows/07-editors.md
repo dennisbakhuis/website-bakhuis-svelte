@@ -675,7 +675,7 @@ What holds in both:
   1. By hand. Mac: hold the button and draw. Phone: tap "By hand" and draw with one finger (or press and hold, then draw).
   2. Along a guide line or contour: tap the line where you joined it, then where you left it. "It follows the ..." stands below. "Straight instead" takes it back.
   3. A round: tap the start again. "Back at the start: <n> m."
-  4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went". The hint of a chosen stretch gives its metres, then "Drag a small dot to bend the route, or say how you went."; tapped at a station it says "End here ends the route where you tapped."; once it is by scooter or at the surface, "Drag an end for its length, a small dot to bend the route."
+  4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went". The hint of a chosen stretch gives its metres, then "Drag a small dot to bend it, or say how you went."; tapped at a station it says "End here ends the route where you tapped."; once it is by scooter or at the surface, "Drag an end, or a small dot to bend it."
   5. A second part: tap "New part" ("Tap where the new part starts."), then tap on.
 - **Ends:** every part shows its start and end with a dot and a ring, and arrows for the direction. The public map draws a scooter leg as a wide double line and a surface leg as dots, as the editor does, and its legend names those that are there. The text under it says the metres of each, such as "60 m swum, 52 m by scooter.", and the number of parts.
 - **Errors and empty states:** none.
