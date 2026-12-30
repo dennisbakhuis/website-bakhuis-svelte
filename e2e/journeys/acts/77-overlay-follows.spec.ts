@@ -427,6 +427,8 @@ test(
     await cleanUp();
     const map = await makeMap('anew', 'eab');
     await dived(FAR, map, 'eab');
+    // A second one, so the review has the most buttons it can have.
+    await dived(SIDE, map, 'ea');
     const editor = await editMap(device, SITE, map.id);
     const tap = async (x: number, y: number) => hand.tap(await editor.on(x, y));
 
@@ -443,7 +445,7 @@ test(
     }
     await expect(editor.frame.locator('.node')).toHaveCount(3);
     await hand.tap(editor.button('Save'));
-    await expect(page.getByText('Saved. 1 dive needs a look.')).toBeVisible();
+    await expect(page.getByText('Saved. 2 dives need a look.')).toBeVisible();
     const drawn = await api.map(SITE, map.id);
     const ids = drawn.nodes.map((node) => node.id);
     expect(ids.filter((id) => 'eab'.includes(id))).toEqual([]);
@@ -461,12 +463,13 @@ test(
     await journey.look('the map was drawn anew');
     await journey.step('T7 the review of the dives says what to do with it', async () => {
       await page.goto(`/admin/sites/${SITE}/maps`);
-      await press(device, row(device, map.title).getByRole('button', { name: /needs a look/ }));
-      const look = page.getByRole('dialog', { name: '1 dive needs a look' });
+      await press(device, row(device, map.title).getByRole('button', { name: /need a look/ }));
+      const look = page.getByRole('dialog', { name: '2 dives need a look' });
       await expect(look).toContainText('The map was drawn anew');
       await expect(look.getByRole('button', { name: 'Keep it as drawn' })).toBeVisible();
-      const spilt = await look.locator('.buttons .dl-btn').evaluateAll((all: Element[]) =>
-        all
+      await expect(look.getByRole('button', { name: 'Next' })).toBeVisible();
+      const spilt = await look.locator('.buttons').evaluate((box: Element) =>
+        [...box.querySelectorAll('.dl-btn')]
           .filter((each) => {
             const text = document.createRange();
             text.selectNodeContents(each);
