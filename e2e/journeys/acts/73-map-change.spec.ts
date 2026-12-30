@@ -189,6 +189,8 @@ test(
 
     await journey.step('E9 the next station is tapped while the keyboard is open', async () => {
       const { x, y } = nodeOf(await stored(map), 'b');
+      // A second tap on the same spot would pick the leg under the station.
+      await hand.tap(await editor.on(20, 0, { x: 0, y: 120 }));
       await hand.tap(
         phone ? await textAt(editor, /^\s*\D?13[.,]5 m\s*$/) : await editor.on(50, 30),
       );

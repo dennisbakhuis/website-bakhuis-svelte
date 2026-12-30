@@ -1364,16 +1364,27 @@ test(
       await journey.look('a restored route');
       await expect(editor.art.locator('.route-layer circle.end')).toHaveCount(1);
     });
-    await journey.step('Discard gives the restored route up', async () => {
-      await hand.tap(editor.button('Discard'));
-      await expect(editor.frame.getByText('Not saved yet, from')).toHaveCount(0);
-      await expect(editor.status).toHaveText('Nothing drawn yet');
-      await expect(editor.art.locator('.route-layer circle.end')).toHaveCount(0);
-      await page.reload();
-      editor = await openRoute(device, 640);
-      await expect(editor.status).toHaveText('Nothing drawn yet');
-      await expect(editor.frame.getByText('Not saved yet, from')).toHaveCount(0);
-    });
+    await journey.step(
+      'the restored route is given up, with a way back until it closes',
+      async () => {
+        await hand.tap(editor.button('Back to an empty one'));
+        await expect(editor.frame.getByText('Not saved yet, from')).toHaveCount(0);
+        await expect(editor.status).toHaveText('Nothing drawn yet');
+        await expect(editor.art.locator('.route-layer circle.end')).toHaveCount(0);
+        await hand.tap(editor.button('Undo'));
+        await expect(editor.art.locator('.route-layer circle.end')).toHaveCount(1);
+        await expect(editor.status).toHaveText('Not saved yet');
+        await hand.tap(editor.button('Redo'));
+        await expect(editor.status).toHaveText('Nothing drawn yet');
+        await expect(editor.art.locator('.route-layer circle.end')).toHaveCount(0);
+        await hand.tap(editor.button('Close'));
+        await expect(editor.frame).toBeHidden();
+        await page.reload();
+        editor = await openRoute(device, 640);
+        await expect(editor.status).toHaveText('Nothing drawn yet');
+        await expect(editor.frame.getByText('Not saved yet, from')).toHaveCount(0);
+      },
+    );
     expect(await drawingOf(640)).toBeNull();
   },
 );

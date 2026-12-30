@@ -445,11 +445,12 @@ test(
     await addStation(device, editor, 10, -9);
     await journey.step('N2 close with unsaved work: kept, and it says so', async () => {
       await journey.count('N2', () => hand.tap(editor.button('Close')));
+      await expect(page.locator('.toast-message')).toHaveText(
+        'Not saved yet. The drawing is kept in this browser.',
+      );
       await expect(page.locator('.save-row [role="status"]')).toContainText('Unsaved changes');
       expect((await stored()).nodes).toHaveLength(6);
-      const close = button(device, `Close ${map.title}`);
-      await reach(device, close);
-      await hand.tap(close);
+      await press(device, button(device, `Discard changes to ${map.title}`));
       await expect(page.getByRole('dialog')).toContainText('Discard unsaved changes');
       await journey.look('the question before the work goes');
       await hand.tap(answer(device, 'Cancel'));

@@ -497,8 +497,19 @@ test(
 
       await journey.step('the public page shows the parts and their kinds', async () => {
         await page.goto('/dive/641');
-        await expect(page.getByText(/m swum, in 2 parts/).first()).toBeAttached();
-        await expect(page.getByText(/by scooter/).first()).toBeAttached();
+        await expect(
+          page
+            .getByText(/^\s*\d+ m swum, \d+ m by scooter, \d+ m at the surface, in 2 parts\./)
+            .first(),
+        ).toBeAttached();
+        // An edge in metres hides the whole arrow on a small map.
+        await expect(page.locator('.pieces .arrow').first()).toHaveCSS(
+          'vector-effect',
+          'non-scaling-stroke',
+        );
+        const key = page.locator('.legend');
+        await expect(key.getByText('By scooter', { exact: true })).toBeAttached();
+        await expect(key.getByText('At the surface', { exact: true })).toBeAttached();
         await page.getByRole('heading', { name: 'On the map' }).scrollIntoViewIfNeeded();
         await journey.look('two parts on the public page');
         await api.setOverlay(641, null);

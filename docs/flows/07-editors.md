@@ -98,7 +98,7 @@ What holds in both:
 - **Steps:**
   1. On the site page: tap "Maps" at the top, or "Edit map" above the drawn map.
   2. Or in the admin: tap "Sites", tap the site, then the tab "Maps" (it reads "Maps (1)" when the site has one drawn map). The address is `/admin/sites/<id>/maps`.
-- **Ends:** from "Edit map": the maps page with that map open in the editor. From the admin: the heading "Drawn maps", the buttons "Start from OpenStreetMap", "Blank site map" and "Blank stick map", and one row per drawn map with its kind, title, a summary ("9 stations - 78 m of line - max 11 m - revision 1"), "Edit" ("Close" while it is open) and "Delete" (a map from the commons: 07-1.6).
+- **Ends:** from "Edit map": the maps page with that map open in the editor. From the admin: the heading "Drawn maps", the buttons "Start from OpenStreetMap", "Blank site map" and "Blank stick map", and one row per drawn map with its kind, title, a summary ("9 stations - 78 m of line - max 11 m - revision 1"), "Edit" ("Close" while it is open; with unsaved work 07-4.2) and "Delete" (a map from the commons: 07-1.6).
 - **Errors and empty states:** with no map: "No drawn maps yet. A site map is a lake, quarry or reef with a shoreline, depth contours, dive paths and objects - start it from OpenStreetMap to get the shore for free. A stick map is a cave line survey: stations, distances, bearings. Both can be traced over the locator map or a reference map." With no coordinates on the site: "This site has no coordinates yet: set them under Details to start from OpenStreetMap and place new maps on the globe." and "Start from OpenStreetMap" is disabled. "Edit map" on a commons map asks first (07-1.6).
 - **Phone:** "Edit map" is above the map, some swipes down; "Maps" is at the top. The admin bar is sticky and takes three rows (see 06-1.2). The tab row scrolls sideways. A visitor who opens `/dive/sites/<slug>/map` is sent here, through the sign-in page.
 - **Mac:** the same.
@@ -484,19 +484,19 @@ What holds in both:
 - **Starts:** a map or an overlay with unsaved work.
 - **Steps:**
   1. The work is kept in this browser a moment after every change, and at once when the page goes away: reload, another app, another page, a closed tab.
-  2. A map: "Close" (the cross) keeps the work and asks nothing. The page says "Unsaved changes", and "Draw on the map" goes on.
-  3. After a reload the page says "Your unsaved drawing from <date, time> is back." at the top, with "Go on drawing" and "Discard it" (in the editor "Discard"). When the map was saved elsewhere since, it adds "The map was saved elsewhere since then; saving asks which one goes on."
-  4. What would replace or drop the work of a map asks "Discard the new map?" or "Discard unsaved changes to the open map?": another map, a new one, "Close" or "Discard" in the row of the map, "Discard it".
+  2. A map: "Close" (the cross) keeps the work and asks nothing. A toast says "Not saved yet. The drawing is kept in this browser." The row of the map says "Not saved yet" ("new - not saved yet" for a new one) with "Go on drawing" and "Discard changes" ("Discard" for a new one); under the drawing stands "Unsaved changes" ("New map, not saved yet"), and "Draw on the map" goes on too.
+  3. After a reload the page says "Your unsaved drawing from <date, time> is back." at the top, with "Go on drawing" and "Discard it". In the editor the same message has one quiet button, "Back to the saved one" ("Back to an empty map" when it was never saved). That is one step: "Undo" brings the work back, and after a reload it is there again. "Close" on the saved map settles it: the copy goes, and nothing is said. When the map was saved elsewhere since, the message adds "The map was saved elsewhere since then; saving asks which one goes on."
+  4. What would replace or drop the work of a map asks "Discard the new map?" or "Discard unsaved changes to the open map?": another map, a new one, "Discard changes" or "Discard" in the row of the map, "Discard it". The focus is on "Cancel". "Close" stands in the row only when there is nothing to lose.
   5. An overlay: 07-7.2.
 - **Ends:** the work is back, or knowingly given up. Saving or undoing every change clears the copy.
-- **Errors and empty states:** a browser that cannot keep the drawing asks "Leave without saving?" with "Stay" and "Leave" before it is lost.
+- **Errors and empty states:** a browser that cannot keep the drawing says on "Close" "Not saved yet, and this browser cannot keep the drawing: save before you leave.", and asks "Leave without saving?" with "Stay" and "Leave" before it is lost.
 - **Phone:** another app and back again needs nothing.
 - **Mac:** the same.
 - **Safari:** nothing extra.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/kit/src/lib/core/admin/map-draft.ts`, `packages/kit/src/lib/core/admin/overlay-draft.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/76-maps-keep.spec.ts` and `e2e/journeys/acts/70-editors.spec.ts`.
 
-**Shortest path:** N2 1 action: "Close". N3 1 action: "Draw on the map" after a reload.
+**Shortest path:** N2 1 action: "Close". N3 1 action: "Go on drawing" after a reload.
 
 ### 07-4.3 Two devices and earlier versions
 
@@ -677,7 +677,7 @@ What holds in both:
   3. A round: tap the start again. "Back at the start: <n> m."
   4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went". The hint of a chosen stretch gives its metres, then "Drag a small dot to bend the route, or say how you went."; once it is by scooter or at the surface, "Drag an end for its length, a small dot to bend the route."
   5. A second part: tap "New part" ("Tap where the new part starts."), then tap on.
-- **Ends:** every part shows its start and end with a dot and a ring, and arrows for the direction. The text under the public map says the metres, the parts and the metres by scooter.
+- **Ends:** every part shows its start and end with a dot and a ring, and arrows for the direction. The public map draws a scooter leg as a wide double line and a surface leg as dots, as the editor does, and its legend names those that are there. The text under it says the metres of each, such as "60 m swum, 52 m by scooter.", and the number of parts.
 - **Errors and empty states:** none.
 - **Phone:** the choices stand in a strip that scrolls sideways.
 - **Mac:** Space puts a new point beside the last.
@@ -695,7 +695,7 @@ What holds in both:
   2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up". With a mark selected its text and depth come first in the strip, before the animals or pictures.
   3. "Seen": choose the animal. "Photo": choose a picture of the dive.
   4. "Details" of a selected mark: "Minute", "Tank" for a cylinder, and another kind of mark.
-- **Ends:** a sign on the map. The public page says how many marks are on the map, and the numbered list under it names each one.
+- **Ends:** a sign on the map, the same on the public page, on paper and in the saved picture. The legend there explains the kinds of marks that are used, the text says how many there are, and the numbered list names each one. A plain note keeps its numbered pin.
 - **Errors and empty states:** a dive without pictures shows none to choose.
 - **Phone:** the strip scrolls sideways; swipe it for the last kinds and the animals.
 - **Mac:** the same, with the pointer.
@@ -743,7 +743,7 @@ What holds in both:
   1. Tap "Close". The drawing is kept in this browser.
   2. Opened from the dive page: a message there says "Not saved yet. The drawing is kept in this browser."
   3. In the dive form: "The drawing is not saved yet." with "Save the drawing" and "Go on drawing".
-  4. Open the editor again, also after a reload or a new sign-in: it says "Not saved yet, from HH:MM" with "Discard".
+  4. Open the editor again, also after a reload or a new sign-in: the work is there, and a message says "Not saved yet, from HH:MM" with one quiet button, "Back to the saved one" ("Back to an empty one" when nothing was saved). Going back is one step: "Undo" brings the work back, and after a reload the work is there again. "Close" on the saved drawing settles it: the copy goes, and nothing is said about it any more.
 - **Ends:** the drawing is back, saved, or knowingly given up.
 - **Errors and empty states:** a browser that cannot keep the drawing asks "Close without saving?" ("This browser cannot keep the drawing; it is lost when you close it.") with "Stay" and "Close". "Save the drawing" can answer "No connection. The drawing is kept in this browser." or "Log in again to save."
 - **Phone:** the same.

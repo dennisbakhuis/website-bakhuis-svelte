@@ -261,7 +261,7 @@ test(
     await journey.step('B6 an extra station in a line', () =>
       journey.count('B6', () => tap(10, 0)),
     );
-    await expect(editor.field('Depth, m')).toHaveAttribute('placeholder', 'about 4');
+    await expect(editor.field('Depth, m')).toHaveAttribute('placeholder', '~4');
     await journey.look('a station in the line, its depth a guess');
     map = await save(device, editor, map);
     const extra = nodeAt(map, { x: 10, y: 0 });
