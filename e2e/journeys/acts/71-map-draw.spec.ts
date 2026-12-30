@@ -351,6 +351,20 @@ test(
     expect(map.nodes.find((node) => node.id === 'n3')!.label).toBe('Big room');
 
     await away(device);
+    if (device.phone) {
+      const cut = await editor.frame.locator('.strip .station').evaluate((row: HTMLElement) =>
+        [...row.querySelectorAll('.dl-field > span')]
+          .filter((word) => {
+            const written = document.createRange();
+            written.selectNodeContents(word);
+            const room = word.getBoundingClientRect().width;
+            return written.getBoundingClientRect().width > room + 0.1;
+          })
+          .map((word) => word.textContent),
+      );
+      expect(cut, 'words over the fields that are cut off').toEqual([]);
+      await journey.look('the fields of a station');
+    }
     await journey.step('B11 the passage width', () =>
       journey.count('B11', async () => {
         await hand.type(editor.field('Left, m'), '2,5');
