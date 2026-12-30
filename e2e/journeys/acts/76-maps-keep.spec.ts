@@ -769,7 +769,7 @@ test(
     await journey.step('O1 see the map as a visitor does', async () => {
       await journey.count('O1', () => hand.tap(editor.frame.getByRole('link', { name: 'View' })));
       await expect(page).toHaveURL(new RegExp(`/dive/sites/${SITE}#map-${first.id}$`));
-      await expect(page.locator('svg.sitemap').first()).toBeVisible();
+      await expect(page.locator('svg.sitemap').first()).toBeInViewport();
       await expect
         .soft(
           page.getByRole('tab', { selected: true }),

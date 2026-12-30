@@ -644,8 +644,11 @@ test(
     });
     await journey.step('the page of the dive says it in words', async () => {
       await hand.tap(editor.frame.getByRole('link', { name: 'View', exact: true }));
-      await expect(page).toHaveURL(new RegExp(`/dive/${DIVE}$`));
-      await expect(page.getByText(/\d+ m swum\. Turned .*deepest point/)).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`/dive/${DIVE}#dive-map$`));
+      await expect(page.locator('#dive-map svg.sitemap')).toBeInViewport();
+      await expect(
+        page.getByText(/\d+ m swum in, and back\. Turned .*deepest point/),
+      ).toBeVisible();
       await journey.look('dive page with the route');
     });
   },

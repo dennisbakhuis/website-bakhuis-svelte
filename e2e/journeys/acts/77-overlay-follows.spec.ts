@@ -497,7 +497,7 @@ test(
       await journey.count('O2', async () => {
         await page.goto(`/dive/${THERE_AND_BACK}`);
         await expect(page.locator('#dive-map p.map-summary')).toHaveText(
-          '40 m swum. Turned at Bravo (9 m), 40 m from the start. The deepest point on the route is 9 m at Bravo. 1 note is on the map.',
+          '40 m swum in, and back. Turned at Bravo (9 m), 40 m from the start. The deepest point on the route is 9 m at Bravo. 1 note is on the map.',
         );
       });
       await expect(page.locator('#dive-map .pin-list li')).toContainText('A pike under the line');

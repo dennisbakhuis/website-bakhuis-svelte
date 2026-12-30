@@ -131,7 +131,7 @@ What holds in both:
   1. Tap "Blank stick map" or "Blank site map". The editor opens with an empty grid and the tool "Station" or "Point".
   2. Tap where the entrance is (a cave), or the first point (open water).
 - **Ends:** one entrance, or one "Entry / exit". "Save" stores the map.
-- **Errors and empty states:** the empty map says "Tap where the entrance is." (open water: "Tap the first point, or draw the shore with Line."). A blank map nobody drew on can be left without a question.
+- **Errors and empty states:** the empty map says "Tap where the entrance is." (open water: "Tap the first point, or draw a contour or the shore with Line."). A blank map nobody drew on can be left without a question.
 - **Phone:** the same. The link "Create & draw a map" of the new-site form lands here with `?draft=sitemap` or `?draft=stickmap`.
 - **Mac:** "Click" for "Tap".
 - **Safari:** nothing extra.
@@ -728,7 +728,7 @@ What holds in both:
 
 - **Starts:** the overlay editor.
 - **Steps:** tap "Save" (Mac: also Cmd+S). On a new dive the button reads "Done" and leads back to the form.
-- **Ends:** the status "Saved" with a link "View"; the editor stays open. Only the overlay is stored. The dive page shows the map with the route and a sentence such as "516 m swum. Turned 516 m from the start, at 15 m. The deepest point on the route is 31 m at p.100 m."
+- **Ends:** the status "Saved" with a link "View"; the editor stays open. Only the overlay is stored. The dive page shows the map with the route and a sentence such as "516 m swum in, and back. Turned 516 m from the start, at 15 m. The deepest point on the route is 31 m at p.100 m."
 - **Errors and empty states:** "Save" is off when nothing changed; before anything is drawn the status is "Nothing drawn yet". No connection: the status "No connection, kept on this phone" (or "Mac"). Signed out: "You are signed out. Your drawing is kept on this phone." (or "Mac") with "Log in" (a new tab), and the status "Log in again to save". Changed elsewhere: 07-4.3. Else the message of the server. A browser that cannot keep the drawing: "This browser cannot keep your drawing: save before you leave."
 - **Phone:** the same.
 - **Mac:** the same.
