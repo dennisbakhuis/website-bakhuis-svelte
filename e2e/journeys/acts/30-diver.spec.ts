@@ -2,6 +2,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import type { Locator } from '@playwright/test';
 import { ownerApi, ownerSession } from '../support/device/session.ts';
 import type { Device } from '../support/device/types.ts';
+import { reach } from '../support/editor.ts';
 import { expect, test } from '../support/journey.ts';
 import { SITE_URL } from '../support/paths.ts';
 
