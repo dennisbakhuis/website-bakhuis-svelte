@@ -228,6 +228,8 @@ test(
       await journey.look('a changed name', { axe: false });
       await keep(device, editor);
       expect.soft(nodeOf(await stored(map), 'o1').label, 'the stored name').toBe('Tram');
+      // The drawing slid up for the keyboard and comes back once that is gone, with the tools.
+      await expect(editor.tool('Select')).toBeVisible();
     });
 
     await journey.step('E10 a station in the middle is removed, nothing asked', async () => {
