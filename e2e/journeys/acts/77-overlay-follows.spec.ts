@@ -357,7 +357,7 @@ test(
     await journey.step('T4 the same route as an earlier dive', async () => {
       const tile = editor.frame.locator('.tile').filter({ hasText: `#${THERE_AND_BACK} ` });
       await journey.count('T4', async () => {
-        await hand.tap(editor.tool('More'));
+        await hand.tap(editor.tool('Select'));
         await press(device, button(device, 'Copy from a dive'));
         await expect(tile).toBeVisible();
         await expect(tile.locator('svg')).toBeVisible();

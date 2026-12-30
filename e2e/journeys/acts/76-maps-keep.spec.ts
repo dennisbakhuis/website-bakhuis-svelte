@@ -226,8 +226,14 @@ test(
     await page.goto(`/dive/sites/${SITE}`);
     await expect(page.getByRole('link', { name: 'Edit map' })).toBeVisible();
     await journey.step('A1 from the public page of the site to its maps', () =>
-      journey.count('A1', () => press(device, page.getByRole('link', { name: 'Edit map' }))),
+      journey.count('A1', () =>
+        press(device, page.getByRole('link', { name: 'Maps', exact: true })),
+      ),
     );
+    await expect(page).toHaveURL(new RegExp(`/admin/sites/${SITE}/maps`));
+    await expect(button(device, `Edit ${small.title}`)).toBeVisible();
+    await page.goto(`/dive/sites/${SITE}`);
+    await press(device, page.getByRole('link', { name: 'Edit map' }));
     await expect(page).toHaveURL(new RegExp(`/admin/sites/${SITE}/maps`));
     await expect(editor.art).toBeVisible({ timeout: 20_000 });
     await expect(editor.status).toHaveText('Saved');

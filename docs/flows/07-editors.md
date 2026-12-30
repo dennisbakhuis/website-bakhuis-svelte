@@ -96,17 +96,17 @@ What holds in both:
 
 - **Starts:** the public page of a site, signed in as the owner. Or any page of the admin.
 - **Steps:**
-  1. On the site page: tap "Edit map" under the drawn map.
+  1. On the site page: tap "Maps" at the top, or "Edit map" above the drawn map.
   2. Or in the admin: tap "Sites", tap the site, then the tab "Maps" (it reads "Maps (1)" when the site has one drawn map). The address is `/admin/sites/<id>/maps`.
 - **Ends:** from "Edit map": the maps page with that map open in the editor. From the admin: the heading "Drawn maps", the buttons "Start from OpenStreetMap", "Blank site map" and "Blank stick map", and one row per drawn map with its kind, title, a summary ("9 stations - 78 m of line - max 11 m - revision 1"), "Edit" ("Close" while it is open) and "Delete" (a map from the commons: 07-1.6).
 - **Errors and empty states:** with no map: "No drawn maps yet. A site map is a lake, quarry or reef with a shoreline, depth contours, dive paths and objects - start it from OpenStreetMap to get the shore for free. A stick map is a cave line survey: stations, distances, bearings. Both can be traced over the locator map or a reference map." With no coordinates on the site: "This site has no coordinates yet: set them under Details to start from OpenStreetMap and place new maps on the globe." and "Start from OpenStreetMap" is disabled. "Edit map" on a commons map asks first (07-1.6).
-- **Phone:** "Edit map" is under the map; a swipe may be needed. The admin bar is sticky and takes three rows (see 06-1.2). The tab row scrolls sideways. A visitor who opens `/dive/sites/<slug>/map` is sent here, through the sign-in page.
+- **Phone:** "Edit map" is above the map, some swipes down; "Maps" is at the top. The admin bar is sticky and takes three rows (see 06-1.2). The tab row scrolls sideways. A visitor who opens `/dive/sites/<slug>/map` is sent here, through the sign-in page.
 - **Mac:** the same.
 - **Safari:** nothing extra.
 - **Code:** `packages/kit/src/lib/components/dive/MapPanel.svelte`, `packages/kit/src/lib/routes/admin/AdminSiteEditPage.svelte`, `packages/kit/src/lib/routes/admin/AdminSiteMapsPage.svelte`, `packages/kit/src/lib/routes/public.ts`, `packages/kit/src/lib/server/handle.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/76-maps-keep.spec.ts`.
 
-**Shortest path:** A1 1 action: "Edit map".
+**Shortest path:** A1 1 action: "Maps".
 
 ### 07-1.2 Start a map from OpenStreetMap
 

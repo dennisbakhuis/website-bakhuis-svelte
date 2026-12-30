@@ -335,6 +335,14 @@ export async function reach(device: Device, target: Locator): Promise<void> {
           : box.top < upper + 4
             ? box.top - upper - 60
             : 0;
+      // At its end a list gives no further, and what is on the screen can be tapped there.
+      const rest = held
+        ? gap < 0
+          ? -panel!.scrollTop
+          : panel!.scrollHeight - panel!.clientHeight - panel!.scrollTop
+        : gap;
+      const seen = box.top >= upper && box.bottom <= lower;
+      if (seen && Math.abs(rest) < 1) return { gap: 0, panel: null };
       return { gap, panel: area && { x: area.x + area.width / 2, y: area.y, h: area.height } };
     });
     if (!found.gap) return;
