@@ -259,10 +259,15 @@ class Finger implements Hand {
 
   async type(field: Locator, text: string): Promise<void> {
     await this.tap(field);
+    await sleep(500);
+    await field.evaluate((element: HTMLInputElement) => element.select());
     await this.typeOn(text);
   }
 
-  /** The keyboard opens on the tap; the text itself goes in as one input event. */
+  /**
+   * The keyboard opens on the tap; the text itself goes in as one input event, where the caret
+   * is or over what is selected, as the keys of the phone would put it.
+   */
   async typeOn(typed: string): Promise<void> {
     countAction();
     await sleep(500);
@@ -273,7 +278,9 @@ class Finger implements Hand {
       const field = document.activeElement;
       if (!field || !field.matches('input, textarea')) return false;
       const proto = field.matches('input') ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
-      Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, ${JSON.stringify(text)});
+      const [from, to] = [field.selectionStart ?? 0, field.selectionEnd ?? field.value.length];
+      const next = field.value.slice(0, from) + ${JSON.stringify(text)} + field.value.slice(to);
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, next);
       field.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText' }));
       return true;
     })()`);

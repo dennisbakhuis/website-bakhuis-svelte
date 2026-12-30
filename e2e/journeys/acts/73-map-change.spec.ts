@@ -158,8 +158,7 @@ test(
     });
 
     /**
-     * A tap on a text must leave it marked, so that typing replaces it. The phone's hand sets the
-     * value instead of typing, so only the mark shows what a real keyboard would do.
+     * A tap on a text must leave it marked, so that typing replaces it.
      */
     const marked = async (field: string) => {
       if (!phone) return;
@@ -186,6 +185,24 @@ test(
       });
       await keep(device, editor);
       expect(nodeOf(await stored(map), 'c').depth, 'the stored depth').toBe(13.5);
+    });
+
+    await journey.step('E9 the next station is tapped while the keyboard is open', async () => {
+      const { x, y } = nodeOf(await stored(map), 'b');
+      await hand.tap(
+        phone ? await textAt(editor, /^\s*\D?13[.,]5 m\s*$/) : await editor.on(50, 30),
+      );
+      await hand.typeOn('13');
+      await hand.tap(await editor.on(x, y));
+      await hand.typeOn('9');
+      await keep(device, editor);
+      const after = await stored(map);
+      expect([nodeOf(after, 'b').depth, nodeOf(after, 'c').depth]).toEqual([9, 13]);
+      await editor.field('Depth, m').evaluate((field: HTMLElement) => field.blur());
+      await hand.tap(await editor.on(20, 0, { x: 0, y: 120 }));
+      await hand.tap(phone ? await textAt(editor, /^\s*\D?13 m\s*$/) : await editor.on(50, 30));
+      await hand.typeOn('13,5');
+      await keep(device, editor);
     });
 
     await journey.step('E9 a text on the map is tapped and typed over', async () => {
