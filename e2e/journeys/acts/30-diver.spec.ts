@@ -276,8 +276,21 @@ test(
     });
 
     await journey.step('a dive there with its profile', async () => {
+      // Safari drops the click of a finger when the page changes between the touch and the click.
+      if (device.phone)
+        await page.evaluate(() => {
+          const w = window as unknown as { loadedEarly?: number };
+          const early = () =>
+            performance.getEntriesByType('resource').filter((r) => /670\/__data/.test(r.name));
+          addEventListener('click', () => (w.loadedEarly = early().length), true);
+        });
       await press(device, page.getByRole('link', { name: /^Dive #670,/ }));
       await expect(page).toHaveURL(/\/dive\/670$/);
+      if (device.phone)
+        expect(
+          await page.evaluate(() => (window as unknown as { loadedEarly?: number }).loadedEarly),
+          'a finger loads the next page at the click, not before it',
+        ).toBe(0);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(/Mayan Blue/);
       await expect(heading(device, 'Profile')).toBeAttached();
       await expect(
