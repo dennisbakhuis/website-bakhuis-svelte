@@ -489,7 +489,7 @@ What holds in both:
   4. What would replace or drop the work of a map asks "Discard the new map?" or "Discard unsaved changes to the open map?": another map, a new one, "Discard changes" or "Discard" in the row of the map, "Discard it". The focus is on "Cancel". "Close" stands in the row only when there is nothing to lose. With the keyboard, "Close" in the editor leads to "Go on drawing" in the row, and discarding to "Edit".
   5. An overlay: 07-7.2.
 - **Ends:** the work is back, or knowingly given up. Saving or undoing every change clears the copy.
-- **Errors and empty states:** a browser that cannot keep the drawing, or that already keeps newer work on a map of this site from another tab (then the editor says so while you draw), says on "Close" "Not saved yet, and this browser cannot keep the drawing: save before you leave.", and asks "Leave without saving?" with "Stay" and "Leave" before it is lost.
+- **Errors and empty states:** a browser that cannot keep the drawing, or that already keeps newer work on a map of this site from another tab (then the editor says so while you draw), says on "Close" "Not saved yet, and this browser cannot keep the drawing: save before you leave." or "Not saved yet, and not kept in the browser: another tab has unsaved work here. Save before you leave.", and asks "Leave without saving?" with "Stay" and "Leave" before it is lost.
 - **Phone:** another app and back again needs nothing.
 - **Mac:** the same.
 - **Safari:** nothing extra.
