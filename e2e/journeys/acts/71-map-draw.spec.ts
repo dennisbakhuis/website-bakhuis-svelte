@@ -188,10 +188,14 @@ test(
     await tap(63, 0);
     await hand.tap(editor.tool('Station'));
     await journey.step('B1 go on from the last station', () =>
-      journey.count('B1', async () => {
-        await tap(63, 15);
-        await hand.typeOn('12,5');
-      }),
+      journey.count(
+        'B1',
+        async () => {
+          await tap(63, 15);
+          await hand.typeOn('12,5');
+        },
+        1,
+      ),
     );
     await journey.look('typing the depth of the next station');
     await tap(50, 16);
@@ -386,7 +390,7 @@ test(
     await journey.look('the second shot by numbers');
     if (device.phone) await sized(journey, editor);
     await journey.step('B9 a station from survey numbers', () =>
-      journey.count('B9', () => shot('12', '270', '9')),
+      journey.count('B9', () => shot('12', '270', '9'), 1),
     );
     map = await save(device, editor, map);
     const first = nodeAt(map, { x: 63, y: 10 });

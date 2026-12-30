@@ -492,32 +492,34 @@ test(
       expect((await stored()).nodes).toHaveLength(8);
     });
 
-    await journey.step('N4 the same view and words at another size', async () => {
-      const words = async () => ({
-        stations: await editor.art.evaluate((art: Element) =>
-          [...art.querySelectorAll('.node')].map((node) => node.getAttribute('data-id')).sort(),
-        ),
-        names: (await editor.art.locator('text').allTextContents())
-          .filter((text) => /Way in|Alpha|Bravo|Charlie/.test(text))
-          .map((text) => text.trim())
-          .sort(),
-        tools: (await editor.frame.locator('.tool').allTextContents()).map((text) => text.trim()),
-        status: await editor.status.textContent(),
-      });
-      const here = await words();
-      const size = page.viewportSize();
-      if (device.phone) await device.rotate('landscape');
-      else {
-        await page.setViewportSize({ width: 393, height: 852 });
-        await page.goto(`/admin/sites/${SITE}/maps?edit=${map.id}`);
-      }
-      await expect(editor.status).toHaveText('Saved');
-      await expect(nodes).toHaveCount(8);
-      expect(await words()).toEqual(here);
-      await journey.look('the same map on another size');
-      if (device.phone) await device.rotate('portrait');
-      else await page.setViewportSize(size!);
-    });
+    await journey.step('N4 the same view and words at another size', () =>
+      journey.count('N4', async () => {
+        const words = async () => ({
+          stations: await editor.art.evaluate((art: Element) =>
+            [...art.querySelectorAll('.node')].map((node) => node.getAttribute('data-id')).sort(),
+          ),
+          names: (await editor.art.locator('text').allTextContents())
+            .filter((text) => /Way in|Alpha|Bravo|Charlie/.test(text))
+            .map((text) => text.trim())
+            .sort(),
+          tools: (await editor.frame.locator('.tool').allTextContents()).map((text) => text.trim()),
+          status: await editor.status.textContent(),
+        });
+        const here = await words();
+        const size = page.viewportSize();
+        if (device.phone) await device.rotate('landscape');
+        else {
+          await page.setViewportSize({ width: 393, height: 852 });
+          await page.goto(`/admin/sites/${SITE}/maps?edit=${map.id}`);
+        }
+        await expect(editor.status).toHaveText('Saved');
+        await expect(nodes).toHaveCount(8);
+        expect(await words()).toEqual(here);
+        await journey.look('the same map on another size');
+        if (device.phone) await device.rotate('portrait');
+        else await page.setViewportSize(size!);
+      }),
+    );
 
     await journey.step('N5 changed on both devices: mine goes on top', async () => {
       await page.goto(`/admin/sites/${SITE}/maps?edit=${map.id}`);
@@ -646,6 +648,10 @@ test(
         await expect(page.locator('.toast-message')).toHaveText(
           'Not saved yet. The drawing is kept in this browser.',
         );
+        await expect(page, 'closing leads back to the dive').toHaveURL(
+          new RegExp(`/dive/${DIVE}$`),
+        );
+        await expect(page.getByRole('link', { name: 'Draw on the map' })).toBeVisible();
         await page.goto(`/admin/dives/${DIVE}`);
         await expect(page.getByText('The drawing is not saved yet.')).toBeVisible();
         await expect(button(device, 'Go on drawing')).toBeVisible();
@@ -800,30 +806,32 @@ test(
       for (const word of ['Way in', 'Alpha', 'Entrance']) expect(sheet.join(' | ')).toContain(word);
     });
 
-    await journey.step('O5 the map and the dive as a list, in order', async () => {
-      await page.goto(`/dive/sites/${SITE}`);
-      const dived = page.getByRole('button', { name: new RegExp(`#${DIVE}\\b`) });
-      await press(device, dived);
-      const list = page.locator('details.map-list').first();
-      const summary = list.locator('summary');
-      if (device.phone) await press(device, summary);
-      else {
-        for (let tab = 0; tab < 150; tab += 1) {
-          await page.keyboard.press('Tab');
-          if (await summary.evaluate((element) => element === document.activeElement)) break;
+    await journey.step('O5 the map and the dive as a list, in order', () =>
+      journey.count('O5', async () => {
+        await page.goto(`/dive/sites/${SITE}`);
+        const dived = page.getByRole('button', { name: new RegExp(`#${DIVE}\\b`) });
+        await press(device, dived);
+        const list = page.locator('details.map-list').first();
+        const summary = list.locator('summary');
+        if (device.phone) await press(device, summary);
+        else {
+          for (let tab = 0; tab < 150; tab += 1) {
+            await page.keyboard.press('Tab');
+            if (await summary.evaluate((element) => element === document.activeElement)) break;
+          }
+          await expect(summary, 'reached with the keyboard').toBeFocused();
+          await page.keyboard.press('Enter');
         }
-        await expect(summary, 'reached with the keyboard').toBeFocused();
-        await page.keyboard.press('Enter');
-      }
-      const items = list.locator('ol li');
-      await expect(items).toHaveCount(4);
-      for (const [i, name] of ['Way in', 'Alpha', 'Bravo', 'Charlie'].entries())
-        await expect(items.nth(i)).toContainText(name);
-      await expect(list.locator('h3').first()).toHaveText('The dive');
-      await expect(list.locator('ul li').first()).toContainText('The route: Way in, Alpha');
-      await summary.scrollIntoViewIfNeeded();
-      await journey.look('the map as a list');
-    });
+        const items = list.locator('ol li');
+        await expect(items).toHaveCount(4);
+        for (const [i, name] of ['Way in', 'Alpha', 'Bravo', 'Charlie'].entries())
+          await expect(items.nth(i)).toContainText(name);
+        await expect(list.locator('h3').first()).toHaveText('The dive');
+        await expect(list.locator('ul li').first()).toContainText('The route: Way in, Alpha');
+        await summary.scrollIntoViewIfNeeded();
+        await journey.look('the map as a list');
+      }),
+    );
     await annotate(DIVE, null);
     await cleanUp(SITE);
   },

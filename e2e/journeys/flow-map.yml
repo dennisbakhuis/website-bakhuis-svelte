@@ -1965,6 +1965,8 @@ flows:
     areas:
       [
         site-admin,
+        kit-public,
+        kit-dive,
         kit-admin,
         server-admin,
         server-public,
