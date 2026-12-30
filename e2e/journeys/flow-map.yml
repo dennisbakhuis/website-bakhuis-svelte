@@ -252,7 +252,7 @@ shared:
     - '{vite.config.ts,content.config.js,tsconfig.json}'
     - '{package.json,pnpm-lock.yaml,pnpm-workspace.yaml}'
   harness:
-    - 'e2e/journeys/*.{ts,mjs,json,yml,yaml}'
+    - 'e2e/journeys/!(first-use|first-use-stories).{ts,mjs,json,yml,yaml}'
     - 'e2e/journeys/{Caddyfile,Site.Dockerfile,Site.Dockerfile.dockerignore}'
     - 'e2e/journeys/support/*.ts'
     - 'e2e/journeys/support/device/{engine,session,types}.ts'
@@ -348,6 +348,9 @@ ignore:
   - root: site
     globs: ['e2e/journeys/selection/**']
     reason: Decides what runs, does not change what a journey sees.
+  - root: site
+    globs: ['e2e/journeys/first-use.ts', 'e2e/journeys/first-use-stories.ts']
+    reason: The device and the stories of the first-use testers; no journey imports them.
   - root: kit
     globs: ['**/*.test.ts', '**/__fixtures__/**', '**/__snapshots__/**', 'src/lib/testing/**']
     reason: Unit tests and their data.

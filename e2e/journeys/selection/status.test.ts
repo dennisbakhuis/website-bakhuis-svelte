@@ -16,6 +16,7 @@ import {
   STORIES,
   TASKS,
   type State,
+  updateState,
 } from './state.ts';
 import { workOutStatus } from './status.ts';
 import { World } from './world.ts';
@@ -91,6 +92,22 @@ describe('MET', () => {
   test('also with open polish items', () => {
     openFinding(world.roots.state, bug({ severity: 'polish' }));
     assert.equal(status().verdict, 'MET');
+  });
+
+  test('a story no journey counts is held against the shortest path written with it', () => {
+    const tried = (phone: number, mac: number) => {
+      updateState(world.roots.state, (state) => {
+        for (const counts of Object.values(state.editors.counts)) delete counts!.S3;
+        for (const item of state.editors.firstUse)
+          if (item.task === 'S3') item.actions = item.device === 'phone' ? phone : mac;
+      });
+      return status().open;
+    };
+    assert.deepEqual(tried(9, 7), []);
+    assert.deepEqual(tried(10, 8), [
+      'first use of S3 on the phone: not passed by two agents',
+      'first use of S3 on the mac: not passed by two agents',
+    ]);
   });
 
   const edits: Record<string, (state: State) => void> = {

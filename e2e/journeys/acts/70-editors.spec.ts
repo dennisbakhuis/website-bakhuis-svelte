@@ -446,6 +446,29 @@ test(
   },
 );
 
+/** A phone on its side, and on a Mac a window that is as wide and as low. */
+async function lowScreen(device: Device, low: boolean): Promise<void> {
+  if (device.phone) return device.rotate(low ? 'landscape' : 'portrait');
+  const { page } = device;
+  if (low) fullSizes.set(page, page.viewportSize()!);
+  await page.setViewportSize(low ? { width: 852, height: 393 } : fullSizes.get(page)!);
+}
+const fullSizes = new WeakMap<Page, { width: number; height: number }>();
+
+/** Two fingers that spread on the trackpad of a Mac: Safari tells it in events of its own. */
+const trackpadPinch = (art: Locator, scale: number): Promise<void> =>
+  art.evaluate((element: Element, to: number) => {
+    const box = element.getBoundingClientRect();
+    const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2, rotation: 0 };
+    const send = (type: string, now: number) =>
+      element.dispatchEvent(
+        Object.assign(new Event(type, { bubbles: true, cancelable: true }), { ...at, scale: now }),
+      );
+    send('gesturestart', 1);
+    for (let step = 1; step <= 10; step += 1) send('gesturechange', 1 + ((to - 1) * step) / 10);
+    send('gestureend', to);
+  }, scale);
+
 async function correctAMap(
   { device, journey }: { device: Device; journey: Journey },
   way: 'portrait' | 'landscape',
@@ -457,7 +480,7 @@ async function correctAMap(
   const made = await caveLine(POOL, title);
   await openMaps(device, POOL);
   const editor = editorOf(page, 'Map editor');
-  if (way === 'landscape') await device.rotate('landscape');
+  if (way === 'landscape') await lowScreen(device, true);
   try {
     const edit = page.getByRole('button', { name: `Edit ${title}` });
     await reach(device, edit);
@@ -478,7 +501,7 @@ async function correctAMap(
       });
       await journey.step('delete a line, then undo two steps', async () => {
         // On its side the keyboard leaves no room for the map: a person puts it away.
-        if (way === 'landscape') await hand.done();
+        if (way === 'landscape' && device.phone) await hand.done();
         // Where a length is written on the middle it opens its field instead, and upright the
         // depth of the sixth station is written beside its end.
         const part = device.phone && way === 'portrait' ? 0.5 : 0.25;
@@ -501,7 +524,7 @@ async function correctAMap(
     for (const node of map.nodes.filter((item) => item.id !== 'n3'))
       expect(node).toMatchObject(made.nodes.find((item) => item.id === node.id)!);
   } finally {
-    if (way === 'landscape') await device.rotate('portrait');
+    if (way === 'landscape') await lowScreen(device, false);
     await api.api('DELETE', `maps/${made.id}`);
   }
 }
@@ -516,7 +539,6 @@ test(
   'M4 correct a map, landscape',
   { tag: ['@07-1.4', '@07-2.2', '@07-2.5', '@07-4.1', '@skip:safari'] },
   async ({ device, journey }) => {
-    test.skip(!device.phone, 'a Mac does not turn');
     await correctAMap({ device, journey }, 'landscape');
   },
 );
@@ -640,18 +662,21 @@ test(
   'find a point on the largest map with the phone on its side',
   { tag: ['@07-2.6', '@skip:safari'] },
   async ({ device, journey }) => {
-    test.skip(!device.phone, 'a Mac does not turn');
     test.setTimeout(180_000);
     const { page, hand } = device;
     await openMaps(device, LARGE);
-    await device.rotate('landscape');
+    await lowScreen(device, true);
     try {
       const editor = editorOf(page, 'Map editor');
       const edit = page.getByRole('button', { name: /^Edit / }).first();
       await reach(device, edit);
       await hand.tap(edit);
       await find(device, editor, 'breakdown');
-      const best = editor.frame.locator('.find .best');
+      // The keyboard of a phone on its side leaves room for the best match only.
+      const best = device.phone
+        ? editor.frame.locator('.find .best')
+        : editor.frame.getByRole('option').first();
+      await expect(best).toBeVisible();
       await expect(best).toContainText('Breakdown Room');
       await journey.look('the best match beside the field', { axe: false });
       await hand.tap(best);
@@ -662,7 +687,7 @@ test(
       // Turned while the keyboard slides away, Safari keeps the room of the keyboard, on the next
       // page too. A person does not turn the phone that fast.
       await page.waitForTimeout(1_000);
-      await device.rotate('portrait');
+      await lowScreen(device, false);
     }
   },
 );
@@ -1028,11 +1053,12 @@ async function drawARoute(
     const field = page.getByLabel('Section / line');
     await reach(device, field);
     await hand.tap(field);
-    await page.waitForFunction(
-      'visualViewport.height < document.documentElement.clientHeight - 100',
-    );
+    if (device.phone)
+      await page.waitForFunction(
+        'visualViewport.height < document.documentElement.clientHeight - 100',
+      );
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-    await device.rotate('landscape');
+    await lowScreen(device, true);
   }
   try {
     const draw = async () => {
@@ -1051,7 +1077,7 @@ async function drawARoute(
         await hand.typeOn(NOTE);
         await journey.look(`writing a note, ${way}`, { axe: false });
         await sound(device, editor, { typingOnItsSide: way === 'landscape' });
-        if (way === 'landscape') await hand.done();
+        if (way === 'landscape' && device.phone) await hand.done();
       });
       await journey.step('save', () => save(device, editor));
     };
@@ -1067,7 +1093,7 @@ async function drawARoute(
     expect(stored.turn).toBe(six.at(-1)!.id);
     expect(stored.pins).toMatchObject([{ note: NOTE }]);
   } finally {
-    if (way === 'landscape') await device.rotate('portrait');
+    if (way === 'landscape') await lowScreen(device, false);
   }
   await journey.step('the public page shows it', async () => {
     await page.goto('/dive/640');
@@ -1086,7 +1112,6 @@ test(
   'R1 a route along six stations with a turn and a note, landscape',
   { tag: ['@07-5.1', '@07-6.1', '@07-6.2', '@07-7.1', '@skip:safari'] },
   async ({ device, journey }) => {
-    test.skip(!device.phone, 'a Mac does not turn');
     await drawARoute({ device, journey }, 'landscape');
   },
 );
@@ -1378,7 +1403,6 @@ test.describe('two fingers', () => {
     'a pinch zooms the drawing, not the page, and changes nothing',
     { tag: ['@07-2.6', '@07-6.4', '@skip:safari'] },
     async ({ device, journey }: { device: Device; journey: Journey }) => {
-      test.skip(lane === 'webkit', 'WebKit cannot be sent a pinch');
       const { page, hand } = device;
       await openMaps(device, LARGE);
       const editor = editorOf(page, 'Map editor');
@@ -1391,7 +1415,8 @@ test.describe('two fingers', () => {
       const transform = () => editor.frame.locator('g.view').getAttribute('transform');
       const before = await transform();
       await journey.step('spread two fingers', async () => {
-        await hand.pinch(editor.at(200, 250), 3);
+        if (lane === 'webkit') await trackpadPinch(editor.art, 3);
+        else await hand.pinch(editor.at(200, 250), 3);
         await expect.poll(transform).not.toBe(before);
         expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
         await expect(editor.button('Undo')).toBeDisabled();

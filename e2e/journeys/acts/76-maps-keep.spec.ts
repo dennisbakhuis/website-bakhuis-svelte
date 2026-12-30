@@ -455,7 +455,7 @@ test(
       await page.reload();
       await expect(page.getByText('Your unsaved drawing from')).toBeVisible();
       await journey.look('unsaved work is back');
-      await journey.count('N3', () => press(device, draw));
+      await journey.count('N3', () => press(device, button(device, 'Go on drawing')));
       await expect(nodes).toHaveCount(7);
       await expect(editor.status).toHaveText('Not saved yet');
     });

@@ -460,7 +460,6 @@ test(
       await journey.count('T7', async () => {
         await hand.tap(overlay.button('Place it on the new map'));
         await journey.look('the proposal on the new map', { axe: false });
-        if (device.phone) await hand.tap(await overlay.on(30, 0));
         await hand.drag(await overlay.on(40, 0), await overlay.node(ids[2]!));
         await hand.drag(await overlay.on(20, 0), await overlay.node(ids[1]!));
         await keep(device, overlay);

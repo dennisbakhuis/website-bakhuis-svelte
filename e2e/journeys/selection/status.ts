@@ -2,6 +2,7 @@ import type { Finding, Lane } from '../types.ts';
 import { checkCoverage } from './coverage.ts';
 import { describeChanges, type Snapshot } from './fingerprint.ts';
 import { type Decision, select } from './select.ts';
+import { STORIES as USED_FIRST } from '../first-use-stories.ts';
 import { allowed, readJobs, withinMax } from './jobs.ts';
 import {
   bothEditors,
@@ -132,7 +133,11 @@ export function workOutStatus(
     const code = codeOf(snapshot, task);
     const results = (Object.keys(HAND_LANES) as Hand[]).map((device) => {
       const shortest = state.editors.counts[HAND_LANES[device]]?.[task];
-      const most = shortest ? Math.max(...shortest.runs.map((run) => run.actions)) : 0;
+      // No journey walks a whole story: its own shortest path is written with the story.
+      const written = task.startsWith('S')
+        ? USED_FIRST.find((story) => story.id === task)?.shortest(device === 'phone')
+        : undefined;
+      const most = shortest ? Math.max(...shortest.runs.map((run) => run.actions)) : (written ?? 0);
       const tries = state.editors.firstUse.filter(
         (test) =>
           test.task === task &&
