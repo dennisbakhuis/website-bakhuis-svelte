@@ -190,6 +190,18 @@ async function fingerSized(editor: Editor): Promise<void> {
   expect(wrong).toEqual([]);
 }
 
+/** The controls of the strip that lie over the one beside them. */
+const overlapping = (editor: Editor) =>
+  editor.frame.evaluate((dialog: Element) => {
+    const boxes = [...dialog.querySelectorAll('.overlay-strip button')].map((control) => ({
+      name: control.textContent!.trim(),
+      box: control.getBoundingClientRect(),
+    }));
+    return boxes
+      .filter(({ box }, i) => i > 0 && box.left < boxes[i - 1]!.box.right - 1.5)
+      .map(({ name }) => name);
+  });
+
 // ── Drawing ──
 
 test(
@@ -362,6 +374,10 @@ test(
     await journey.step('I8 add it to the map', () =>
       journey.count('I8', async () => {
         await tap(79, -13);
+        await journey.look('a free piece chosen');
+        expect
+          .soft(await overlapping(editor), 'nothing in the strip lies over the rest')
+          .toEqual([]);
         await hand.tap(editor.button('Add to the map'));
       }),
     );
