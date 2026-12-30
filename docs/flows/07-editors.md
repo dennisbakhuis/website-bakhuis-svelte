@@ -247,7 +247,7 @@ What holds in both:
 - **Steps:**
   1. Tap "Line" or "Area". The strip shows the kinds ("Kind of line", "Kind of area") and "By hand" (07-2.9).
   2. Tap the points. The hint counts them: "3 points, 12 m. Tap on, or Finish."
-  3. Tap "Finish". For a depth contour type the depth, for an area the name: the field is open the first time.
+  3. Tap "Finish". For a depth contour type the depth, for an area the name: the field is open the first time. Not on a phone after sand, coral, reeds or shallows: those say enough, and the keyboard would hide the tools.
 - **Ends:** the line or area, selected, with the tool "Select".
 - **Errors and empty states:** "Finish" is off under two points (a line) or three (an area). Another tool or "Save" finishes the shape too; with fewer points another tool drops it, and "Undo" gives it back.
 - **Phone:** the same.
@@ -675,7 +675,7 @@ What holds in both:
   1. By hand. Mac: hold the button and draw. Phone: tap "By hand" and draw with one finger (or press and hold, then draw).
   2. Along a guide line or contour: tap the line where you joined it, then where you left it. "It follows the ..." stands below. "Straight instead" takes it back.
   3. A round: tap the start again. "Back at the start: <n> m."
-  4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went". The hint of a chosen stretch gives its metres, then "Drag a small dot to bend the route, or say how you went."; once it is by scooter or at the surface, "Drag an end for its length, a small dot to bend the route."
+  4. A leg by scooter or at the surface: tool "Select", tap the leg, choose "Scooter" or "Surface" under "How you went". The hint of a chosen stretch gives its metres, then "Drag a small dot to bend the route, or say how you went."; tapped at a station it says "End here ends the route where you tapped."; once it is by scooter or at the surface, "Drag an end for its length, a small dot to bend the route."
   5. A second part: tap "New part" ("Tap where the new part starts."), then tap on.
 - **Ends:** every part shows its start and end with a dot and a ring, and arrows for the direction. The public map draws a scooter leg as a wide double line and a surface leg as dots, as the editor does, and its legend names those that are there. The text under it says the metres of each, such as "60 m swum, 52 m by scooter.", and the number of parts.
 - **Errors and empty states:** none.
@@ -691,7 +691,7 @@ What holds in both:
 
 - **Starts:** the overlay editor.
 - **Steps:**
-  1. Tap "Mark", then the kind in the strip: "Scooter", "Cylinder", "Jump", "Cookie", "Stop", "Seen", "Photo". "All" shows every mark.
+  1. Tap "Mark", then the kind in the strip: "Scooter", "Cylinder", "Jump", "Cookie", "Stop", "Seen", "Photo". "All" shows every mark. The hint names the sign that is chosen: "Scooter left. Tap where it was."
   2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up". A note that says "scooters left" is offered as that sign, with one tap in place of the depth. With a mark selected its text and depth come first in the strip, before the animals or pictures.
   3. "Seen": choose the animal. "Photo": choose a picture of the dive.
   4. "Details" of a selected mark: "Minute", "Tank" for a cylinder, and another kind of mark.
