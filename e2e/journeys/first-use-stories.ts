@@ -887,7 +887,7 @@ const S5: Story = {
 const S6: Story = {
   id: 'S6',
   words:
-    'Draw dive #641 on the map of the lake. From the Steiger to the Oefenplatform we rode our scooters. We left them at the platform, just left of it, and swam on to the Twents Onderwaterhuis. Afterwards we picked the scooters up again, just right of the platform. The map must show which stretch was by scooter, where the scooters were left and where they were picked up. ' +
+    'Draw dive #641 on the map of the lake. From the Steiger to the Oefenplatform we rode our scooters. We left them at the platform, just left of it, and swam on to the Twents Onderwaterhuis. Afterwards we picked the scooters up again, just right of the platform. Draw the route only up to the Twents Onderwaterhuis, not the way back. The map must show which stretch was by scooter, where the scooters were left and where they were picked up. ' +
     SAVED,
   async start(lane) {
     await clean(lane, LAKE, [641]);
