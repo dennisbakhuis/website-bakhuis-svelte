@@ -763,6 +763,15 @@ test(
         await expect(page.getByText(/marks are on the map/).first()).toBeAttached();
         await page.getByRole('heading', { name: 'On the map' }).scrollIntoViewIfNeeded();
         await journey.look('marks on the public page');
+        const outside = await page.locator('#dive-map').evaluate((card: HTMLElement) => {
+          const flags = [...card.querySelectorAll('.pin .mark')];
+          const map = flags[0]!.closest('svg')!.getBoundingClientRect();
+          return flags.filter((flag) => {
+            const at = flag.getBoundingClientRect();
+            return at.top < map.top || at.left < map.left || at.right > map.right;
+          }).length;
+        });
+        expect(outside, 'marks that are cut off by the edge of the map').toBe(0);
         await expect
           .soft(page.locator('#dive-map'), 'a visitor reads what each mark is')
           .toContainText('Scooter left');
