@@ -187,6 +187,23 @@ test(
       expect(nodeOf(await stored(map), 'c').depth, 'the stored depth').toBe(13.5);
     });
 
+    if (!phone)
+      await journey.step('E9 undo right after typing gives the old depth back', async () => {
+        await hand.press('ControlOrMeta+f');
+        await hand.typeOn('Bus');
+        await hand.press('Escape');
+        await hand.tap(await editor.on(20, 0, { x: 0, y: 120 }));
+        await hand.tap(await editor.on(50, 30));
+        await hand.typeOn('27');
+        await expect(editor.field('Depth, m')).toHaveValue('27');
+        await hand.press('ControlOrMeta+z');
+        await expect(editor.field('Depth, m')).toHaveValue('13.5');
+        await hand.press('ControlOrMeta+z');
+        await expect(editor.frame.getByRole('listbox', { name: 'Results' })).toHaveCount(0);
+        await hand.press('Shift+ControlOrMeta+z');
+        await expect(editor.field('Depth, m')).toHaveValue('13.5');
+      });
+
     await journey.step('E9 the next station is tapped while the keyboard is open', async () => {
       const { x, y } = nodeOf(await stored(map), 'b');
       // A second tap on the same spot would pick the leg under the station.

@@ -446,11 +446,13 @@ test(
       });
       expect(await wholeInView(editor), 'every station is in view').toBe(true);
       if (!phone) {
+        await hand.tap(await editor.on(8, 12));
         await hand.press('+');
         await hand.press('+');
         expect(await wholeInView(editor)).toBe(false);
         await hand.press('0');
         expect(await wholeInView(editor), 'after the key 0').toBe(true);
+        await expect(editor.status, 'and no depth of 0').toHaveText('Saved');
       }
       await journey.look('the whole map');
     });

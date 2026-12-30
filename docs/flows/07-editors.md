@@ -402,7 +402,7 @@ What holds in both:
 - **Steps:**
   1. Zoom: two fingers, or "Zoom in" and "Zoom out". Mac also + and -, and Cmd with the wheel.
   2. Pan: drag on nothing. Mac also two fingers or the wheel, in both directions.
-  3. The whole map: "Whole map" (Mac also 0).
+  3. The whole map: "Whole map" (Mac also 0, whatever is selected).
   4. How long: tap a line; the hint says metres and degrees. "Ruler" and a drag measure any distance ("End the ruler" stops).
   5. Mac: point at a thing; a tag says its name, kind and depth.
 - **Ends:** nothing is changed, "Saved" stays.
@@ -707,7 +707,7 @@ What holds in both:
 
 ### 07-6.8 Correct the shape of a route
 
-- **Starts:** the overlay editor on a saved overlay. It opens in "Select": "Tap the route or a mark to change it, or a point and then End here."
+- **Starts:** the overlay editor on a saved overlay. It opens in "Select": "Tap the route or a mark to change it. To shorten the route, tap its new end."
 - **Steps:**
   1. Move a bend: phone: tap the route, drag the point. Mac: drag the point at once.
   2. Add a bend: tap the route, drag the dot between two points. Mac: drag the middle of a free leg at once.
