@@ -465,6 +465,17 @@ test(
       const look = page.getByRole('dialog', { name: '1 dive needs a look' });
       await expect(look).toContainText('The map was drawn anew');
       await expect(look.getByRole('button', { name: 'Keep it as drawn' })).toBeVisible();
+      const spilt = await look.locator('.buttons .dl-btn').evaluateAll((all: Element[]) =>
+        all
+          .filter((each) => {
+            const text = document.createRange();
+            text.selectNodeContents(each);
+            const [inner, outer] = [text.getBoundingClientRect(), each.getBoundingClientRect()];
+            return inner.top < outer.top || inner.bottom > outer.bottom;
+          })
+          .map((each) => each.textContent!.trim()),
+      );
+      expect(spilt, 'the words of a button fit in it').toEqual([]);
       await journey.look('the review of a dive on a map drawn anew');
     });
     await journey.step('T7 put it on the new map, correct it and save', async () => {
