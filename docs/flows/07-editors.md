@@ -692,7 +692,7 @@ What holds in both:
 - **Starts:** the overlay editor.
 - **Steps:**
   1. Tap "Mark", then the kind in the strip: "Scooter", "Cylinder", "Jump", "Cookie", "Stop", "Seen", "Photo". "All" shows every mark.
-  2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up". With a mark selected its text and depth come first in the strip, before the animals or pictures.
+  2. Tap the spot. After a scooter or a cylinder that was left, the next one reads "Picked up". A note that says "scooters left" is offered as that sign, with one tap in place of the depth. With a mark selected its text and depth come first in the strip, before the animals or pictures.
   3. "Seen": choose the animal. "Photo": choose a picture of the dive.
   4. "Details" of a selected mark: "Minute", "Tank" for a cylinder, and another kind of mark.
 - **Ends:** a sign on the map, the same on the public page, on paper and in the saved picture. The legend there explains the kinds of marks that are used, the text says how many there are, and the numbered list names each one, by the small number on its flag. A plain note keeps its numbered pin.
@@ -707,7 +707,7 @@ What holds in both:
 
 ### 07-6.8 Correct the shape of a route
 
-- **Starts:** the overlay editor on a saved overlay. It opens in "Select": "Tap the route or a mark to change it. Tap a point to end there."
+- **Starts:** the overlay editor on a saved overlay. It opens in "Select": "Tap the route or a mark to change it, or a point and then End here."
 - **Steps:**
   1. Move a bend: phone: tap the route, drag the point. Mac: drag the point at once.
   2. Add a bend: tap the route, drag the dot between two points.
