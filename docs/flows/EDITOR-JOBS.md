@@ -16,7 +16,7 @@ What Dennis does with the two editors, from the smallest edit to a whole map, on
 
 | ID  | Job                                        | Steps                                                                                                     | Max | Today |
 | --- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | --- | ----- |
-| A1  | Open the maps of a site                    | From the site's public page, signed in: "Maps" at the top. Or "Edit map" above the map                    | 2   | ?     |
+| A1  | Open the maps of a site                    | From the site's public page, signed in: "Maps" at the top ("Edit map" is further down)                    | 2   | ?     |
 | A2  | New map of a lake from OpenStreetMap       | "Start from OpenStreetMap"; the shore is there, with "Point" on and "Tap where it is."; go on with C or D | 2   | yes   |
 | A3  | New empty cave map                         | "Blank stick map"; tap the entrance                                                                       | 2   | yes   |
 | A4  | New empty open-water map                   | "Blank site map"; tap the first point                                                                     | 2   | yes   |

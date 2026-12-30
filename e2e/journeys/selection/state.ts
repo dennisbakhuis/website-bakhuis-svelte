@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { STORIES as USED_FIRST } from '../first-use-stories.ts';
 import type { Finding, JourneyResult, Lane, LaneRun, Outcome } from '../types.ts';
 import { isLane, LANES } from './browsers.ts';
 import { describeChanges, type Input, type Inputs, type Snapshot } from './fingerprint.ts';
@@ -572,9 +573,21 @@ export function recordStage(file: string, stage: (typeof STAGES)[number]): void 
   });
 }
 
-/** Fingerprint of the editor a task needs; a story may use both. */
-export const codeOf = (snapshot: Snapshot, task: string): string =>
-  task.startsWith('S') ? bothEditors(snapshot.editors) : (snapshot.editors[editorOf(task)] ?? '');
+/** What a tester is asked and how it is judged: a change here needs new testers as well. */
+export function storyPrint(id: string): string {
+  const story = USED_FIRST.find((item) => item.id === id);
+  if (!story) return '';
+  const { words, start, check, shortest } = story;
+  return sha([words, start, check, shortest(true), shortest(false)].map(String).join('\n'));
+}
+
+/** Fingerprint of the editor a task needs and of the task itself; a story may use both editors. */
+export function codeOf(snapshot: Snapshot, task: string): string {
+  const editor = task.startsWith('S')
+    ? bothEditors(snapshot.editors)
+    : (snapshot.editors[editorOf(task)] ?? '');
+  return editor && sha(`${editor} ${storyPrint(task)}`);
+}
 
 /** Record a first-use test, with snapshots from before and after it. */
 export function recordFirstUse(

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, beforeEach, describe, test } from 'node:test';
+import { STORIES as USED_FIRST } from '../first-use-stories.ts';
 import type { Finding, Lane, Outcome } from '../types.ts';
 import { allowed, readJobs, withinMax } from './jobs.ts';
 import { runSelectionCommand } from './main.ts';
@@ -215,6 +216,19 @@ describe('MET', () => {
     assert.match(text, /R1: phone 0 of 2 agents .*mac 0 of 2 agents/);
     assert.match(text, /S1: phone 0 of 2 agents/);
     assert.match(text, /design review: on older code/);
+  });
+
+  test('a story that is asked or judged in another way needs new testers', () => {
+    const story = USED_FIRST.find(({ id }) => id === 'S3')!;
+    const { words } = story;
+    story.words = 'Draw something else.';
+    try {
+      const text = status().lines.join('\n');
+      assert.match(text, /S3: phone 0 of 2 agents .*mac 0 of 2 agents/);
+      assert.match(text, /S4: phone 2 of 2 agents/);
+    } finally {
+      story.words = words;
+    }
   });
 });
 

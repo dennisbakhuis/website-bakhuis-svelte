@@ -57,7 +57,7 @@ The largest map in the data is "Fenomeno cave lines" on `mex-fenomeno`: 466 stat
 | 76  | Start and keep maps, save and come back, look at a map                                                                      | 07-1.1, 07-1.2, 07-1.4, 07-1.5, 07-1.6, 07-4.1 to 07-4.3, 07-7.1, 07-8.3, 07-8.4 | ios, chrome, webkit | `nld-zandeiland-4` (dive 225), `nld-de-beldert` (dive 533)        |
 | 77  | Overlays on a map that changes, and reading an overlay                                                                      | 07-8.1, 07-8.2, 07-8.3                                                           | ios, chrome, webkit | `nld-bronsbergen` (dives 31, 32, 33, 192, 196)                    |
 
-The IDs M1 to R6 are the tasks of act 70; 71 to 77 are the acts that prove the jobs of `EDITOR-JOBS.md`. M7 and R6 are not in `EDITORS.md`: they cover what M1 to M6 and R1 to R5 leave out. Two fingers are tested in the chrome and ios lanes only (WebKit cannot be sent a pinch), turning the phone in the ios lane only, and pointing without touching in the browsers only.
+The IDs M1 to R6 are the tasks of act 70; 71 to 77 are the acts that prove the jobs of `EDITOR-JOBS.md`. M7 and R6 are not in `EDITORS.md`: they cover what M1 to M6 and R1 to R5 leave out. Two fingers are tested in the chrome and ios lanes only (WebKit cannot be sent a pinch), turning the phone in the ios lane, with a window as low as that in the browsers, and pointing without touching in the browsers only.
 
 Act 50 (`e2e/journeys/acts/50-admin-desktop-editors.spec.ts`) draws a cave map and a route on a laptop with mouse and keys: the key list, the JSON box, the note, survey numbers and the locator map (07-2.13, 07-3.2).
 
