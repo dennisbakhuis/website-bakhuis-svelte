@@ -2,6 +2,7 @@ import type { Locator } from '@playwright/test';
 import {
   admin,
   editMap,
+  editorOf,
   keep,
   openOverlay,
   reach,
@@ -455,10 +456,24 @@ test(
     await expect(overlay.frame.getByText('This map was drawn anew')).toBeVisible();
     const said = await overlay.frame.getByText('This map was drawn anew').boundingBox();
     expect(said!.width, 'the message is not squeezed by its buttons').toBeGreaterThan(200);
+    await expect(overlay.button('Place it on the new map')).toBeVisible();
+    await expect(overlay.button('Keep it as drawn')).toBeVisible();
     await journey.look('the map was drawn anew');
+    await journey.step('T7 the review of the dives says what to do with it', async () => {
+      await page.goto(`/admin/sites/${SITE}/maps`);
+      await press(device, row(device, map.title).getByRole('button', { name: /needs a look/ }));
+      const look = page.getByRole('dialog', { name: '1 dive needs a look' });
+      await expect(look).toContainText('The map was drawn anew');
+      await expect(look.getByRole('button', { name: 'Keep it as drawn' })).toBeVisible();
+      await journey.look('the review of a dive on a map drawn anew');
+    });
     await journey.step('T7 put it on the new map, correct it and save', async () => {
       await journey.count('T7', async () => {
-        await hand.tap(overlay.button('Place it on the new map'));
+        await hand.tap(page.getByRole('link', { name: 'Place it on the new map' }));
+        await expect(page).toHaveURL(new RegExp(`/admin/dives/${FAR}/map`));
+        const overlay = editorOf(page, 'Overlay editor');
+        await expect(overlay.button('Save')).toBeEnabled();
+        await expect(overlay.frame.getByText('This map was drawn anew')).toHaveCount(0);
         await journey.look('the proposal on the new map', { axe: false });
         await hand.drag(await overlay.on(40, 0), await overlay.node(ids[2]!));
         await hand.drag(await overlay.on(20, 0), await overlay.node(ids[1]!));

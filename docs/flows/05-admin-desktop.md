@@ -84,7 +84,7 @@ Not in a journey:
   5. Search, status and sort are in the address (`?q=&status=&sort=&asc=1`), so a filtered list can be bookmarked.
   6. The list loads 100 rows; "Show 100 more" adds the next page. The line above says "Showing 100 of 674 dives".
   7. A click anywhere on a row opens the dive; "View" opens the public page in a new tab. The site and trip under a title are links of their own.
-  8. A dive whose drawing needs a look has the button "Needs a look". It opens "1 dive needs a look": the drawing before and after, what happened, "Open the dive" (its "On the map" section) and, while it still needs a look, "Looks right".
+  8. A dive whose drawing needs a look has the button "Needs a look". It opens "1 dive needs a look": the drawing before and after, what happened, "Open the dive" (its "On the map" section) and, while it still needs a look, "Looks right". When the map was drawn anew: "Place it on the new map" and "Keep it as drawn".
 - **Ends:** the dive form (05-3.2).
 - **Errors and empty states:** "No dives match these filters." with "Clear the filters"; with an empty log "No dives logged yet." with "Log your first dive". A failed "Show more" gives the toast "Could not load more dives".
 - **Phone:** see 06-2.1.

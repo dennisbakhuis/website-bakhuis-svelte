@@ -758,7 +758,7 @@ What holds in both:
 - **Steps:**
   1. Move a station, put a station in a line, or remove one. "Save".
   2. The editor says "Saved. 3 dives follow." When a dive needs a look it says "Saved. 3 dives follow, 1 needs a look." (when none follows: "Saved. 1 dive needs a look.") with "Show it". The message stands in the open editor.
-  3. "Show it" opens "1 dive needs a look": the dive before and after, a line that says what happened, "Open the dive" and "Looks right". "Open the dive" goes to the "On the map" section of the dive. "Looks right" stores the dive as "After" shows it.
+  3. "Show it" opens "1 dive needs a look": the dive before and after, a line that says what happened, "Open the dive" and "Looks right". "Open the dive" goes to the "On the map" section of the dive. "Looks right" stores the dive as "After" shows it. On a map that was drawn anew the buttons are "Place it on the new map" (the drawing of the dive opens with its route put on the new map: 07-8.2) and "Keep it as drawn".
   4. Later: the row of the map has the button "1 dive needs a look", and the list of dives has "Needs a look" on the dive.
   5. To go back: "More", a picture under "Earlier versions", "Bring back", "Save".
 - **Ends:** the routes follow the stations by themselves. A dive that lost a piece keeps the shape it drew. In the overlay editor of that dive: "The map has changed here. This part keeps the shape you drew." with "Looks right".
@@ -778,7 +778,7 @@ What holds in both:
   1. Copy: tap "Copy from a dive" (in the strip of "Select", or under "More"), then a dive. Its route is on this dive as a change; marks and "What happened" of this dive stay. "Save".
   2. Another map: 07-5.2. What has no station becomes a free line or is left out, and the editor says how many points are placed.
   3. All dives of a site: on the site page "All dived lines", then one button per dive to light its line.
-  4. The map was drawn anew: the dive page says "The map was drawn anew since." and shows the old map. In the overlay editor: "This map was drawn anew. The route shows as you drew it." with "Place it on the new map" (then drag the points, "Save") or "Looks right".
+  4. The map was drawn anew: the dive page says "The map was drawn anew since." and shows the old map. In the overlay editor: "This map was drawn anew. The route shows as you drew it." with "Place it on the new map" (then drag the points, "Save") or "Keep it as drawn".
 - **Ends:** the route on the map that was chosen.
 - **Errors and empty states:** "Looking for dives on this map..." and "No other dive is drawn on this map."
 - **Phone:** the same.

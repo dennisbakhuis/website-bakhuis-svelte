@@ -962,8 +962,8 @@ const S7: Story = {
     return `/admin/sites/${MERE}/maps`;
   },
   // Edit, [select], drag, save, show, close (6); More, remove everything, 3 x point + depth, save (10);
-  // show, open dive 32, open drawing, place on the new map, save (5). Estimate: not run.
-  shortest: (phone) => (phone ? 22 : 20),
+  // show, next to dive 32, place on the new map, save (4). Estimate: not run.
+  shortest: (phone) => (phone ? 21 : 19),
   async check(lane) {
     const j = judge();
     const map = (await ownMaps(lane, MERE)).find((found) => found.title === 'Survey line');
