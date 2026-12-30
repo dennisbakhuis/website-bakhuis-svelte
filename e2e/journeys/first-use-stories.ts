@@ -694,7 +694,7 @@ const S2_ROPE = [
 const S2: Story = {
   id: 'S2',
   words:
-    'Tidy up the map "Crowded pool". The boat really lies to the right of the wreck, about as far from it as the bus is from the car. The rope runs below the old tree, not above it; its shape is right. The car was never there. And the word "Bus" should stand above the bus instead of where it is now. ' +
+    'Tidy up the map "Crowded pool". The boat really lies to the right of the wreck, about as far from it as the bus is from the car. The rope runs below the old tree, not above it; its shape is right. The car was never there. And the word "Bus" should stand well above the bus, with some space between them, instead of where it is now. ' +
     SAVED,
   async start(lane) {
     const api = await clean(lane, POOL);
@@ -708,8 +708,8 @@ const S2: Story = {
     });
     return `/admin/sites/${POOL}/maps`;
   },
-  // Edit, [boat], drag, rope, drag, [name], drag, car, delete, save.
-  shortest: (phone) => (phone ? 10 : 8),
+  // Edit, [boat], drag, [rope], drag, [name], drag, car, delete, save.
+  shortest: (phone) => (phone ? 10 : 7),
   async check(lane) {
     const j = judge();
     const map = (await ownMaps(lane, POOL)).find((found) => found.title === 'Crowded pool');

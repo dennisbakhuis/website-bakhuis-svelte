@@ -352,7 +352,7 @@ What holds in both:
 - **Ends:** the shape changed or drawn, "Not saved yet". A drawn stroke becomes a few points.
 - **Errors and empty states:** a line keeps at least two points, an area three.
 - **Phone:** points and dots are picked with one finger. A tap on the depth written on a contour opens the depth field.
-- **Mac:** a line that is not selected pans on a drag. Select it first.
+- **Mac:** a rope, path, wall or pipe moves on a drag at once. A shore, contour or area that is not selected pans: select it first.
 - **Safari:** nothing extra.
 - **Code:** `packages/kit/src/lib/components/map/editor/tools/shape.ts`, `packages/kit/src/lib/components/map/editor/tools/select.ts`, `packages/kit/src/lib/components/map/editor/tools/move.ts`, `packages/kit/src/lib/core/map/hit.ts`
 - **Checked:** by the journeys in `e2e/journeys/acts/73-map-change.spec.ts` and `e2e/journeys/acts/71-map-draw.spec.ts`.
