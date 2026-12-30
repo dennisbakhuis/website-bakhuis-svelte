@@ -439,7 +439,7 @@ What holds in both:
 - **Steps:**
   1. "More", "Add a picture", choose it. It is uploaded to the site, seen by the owner only, fits the view and can be placed.
   2. Drag it into place. Its corner handle turns it.
-  3. Tap two spots you know the distance between, type "Metres between the spots", then Return on the keyboard (or "Done"). A third tap moves the nearer spot.
+  3. Tap two spots you know the distance between, type "Metres between the spots", then Return on the keyboard (or "Done"). A third tap moves the nearer spot. The ring at a corner of the picture turns it.
   4. Beside the drawing: "Hide" or "Show", "Remove", and a slider that fades it.
 - **Ends:** the picture keeps its place and size on the screen. Its place, turn, scale and opacity are saved with the map. A placed picture does not move under a drag. The picture itself is never part of the published drawing.
 - **Errors and empty states:** a refused upload shows the message of the server over the drawing, or "Could not upload the picture".

@@ -111,6 +111,15 @@ async function phoneHands(
   };
 }
 
+/** A tap can open another tab, and the tester sees that one: go on in the tab on the screen. */
+async function followTab(device: Device): Promise<void> {
+  const page = device.page as unknown as { reattach(): void };
+  const seen = await device.page
+    .evaluate(() => document.visibilityState === 'visible')
+    .catch(() => false);
+  if (!seen) page.reattach();
+}
+
 /** Leave the page of the last tester, asking nothing, and forget what it left in the browser. */
 async function leave(device: Device): Promise<void> {
   await device.signIn();
@@ -177,6 +186,7 @@ async function serve(kind: string, folder: string): Promise<void> {
     const reply: Answer = { actions };
     try {
       if (command === 'stop') break;
+      if (phone && command !== 'check' && command !== 'look') await followTab(device);
       if (command === 'check') {
         const id = rest[0] ?? item;
         if (!id) throw new Error('check which item?');
