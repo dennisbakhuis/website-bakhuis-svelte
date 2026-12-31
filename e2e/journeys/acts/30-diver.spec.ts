@@ -1068,6 +1068,19 @@ test(
       await settle(device);
       await journey.look('site photo large', { axe: false });
     });
+
+    await journey.step('a long, thin map keeps to its frame', async () => {
+      await page.goto('/dive/sites/fra-saint-sauveur');
+      const drawn = page.locator('.frame:has(g.nodes)').first();
+      await expect(drawn).toBeVisible();
+      const { width, height } = (await drawn.boundingBox())!;
+      expect(height).toBeLessThanOrEqual(width);
+      const [frame, north] = [
+        await drawn.boundingBox(),
+        await drawn.locator('.compass text').boundingBox(),
+      ];
+      expect(north!.x + north!.width).toBeLessThanOrEqual(frame!.x + frame!.width);
+    });
   },
 );
 
