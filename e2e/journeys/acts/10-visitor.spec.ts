@@ -86,6 +86,24 @@ async function openContact(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle');
 }
 
+/** Waits until a page that is already open asks for nothing more: a full second without a new file. */
+async function loadedAll(page: Page): Promise<void> {
+  const files = () => page.evaluate(() => performance.getEntriesByType('resource').length);
+  let before = -1;
+  await expect
+    .poll(
+      async () => {
+        await page.waitForLoadState('networkidle');
+        const now = await files();
+        const quiet = now === before;
+        before = now;
+        return quiet;
+      },
+      { intervals: [1000], timeout: 30_000 },
+    )
+    .toBe(true);
+}
+
 async function noMailSince(since: Date): Promise<void> {
   const mails = await allMail();
   expect(
@@ -587,10 +605,11 @@ test(
       await expect(
         page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Dive log' }),
       ).toHaveAttribute('aria-current', 'page');
-      // Safari calls a script that a reload cuts off an error, so the globe has to be there first.
+      // The globe reports a tile that a reload cuts off as an error, so its tiles have to be in first.
       await expect(page.locator('canvas.maplibregl-canvas').first()).toBeAttached({
         timeout: 30_000,
       });
+      await loadedAll(page);
       await page.reload();
       // Before its script runs the link goes to the start of the page, not past the log's own menu.
       await page.waitForLoadState('networkidle');
