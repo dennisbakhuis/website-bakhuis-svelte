@@ -320,6 +320,14 @@ test(
       await page.goto('/dive');
       await expect(heading(device, 'Dive log')).toBeVisible();
       await expect(page.getByRole('link', { name: 'Dive words', exact: true })).toBeVisible();
+      const scan = page.getByRole('img', {
+        name: 'Handwritten Dutch remarks on a paper logbook page about my first night dive, with a Lagona Divers stamp of a crocodile in dive gear.',
+      });
+      await expect(scan).toBeVisible();
+      await expect(page.getByRole('link').filter({ has: scan })).toHaveAttribute(
+        'href',
+        '/dive/11',
+      );
       for (const name of ['Log', 'Sites', 'Trips', 'People', 'Gear'])
         await expect(page.getByRole('link', { name, exact: true }).first()).toBeAttached();
       const band = page.locator('section.band');
