@@ -13,23 +13,19 @@ export const divelogConfig: DivelogConfig = {
   siteUrl: 'https://dennisbakhuis.nl',
   titleSuffix: 'Dennis Bakhuis',
   copy: {
-    logLede:
-      'Cold Dutch quarries, French caves on a scooter, Red Sea wrecks. Logged since the first open-water dive — the boring ones too, because the numbers are only honest that way.',
+    logTitle: 'Dive log',
+    logLede: 'All my dives since the first one in 2005.',
     sitesLede:
-      'Every site in the log, grouped by country and region. Each has its own page with the story of the place, a locator map, the dives I did there and, where I have drawn one, a map of the site.',
-    peopleLede:
-      'Nobody dives alone. Everyone here has been on the other end of a buddy check at least once; first names only, unless someone prefers a nickname.',
+      'All sites, grouped by country and region. Each page has a locator map, my dives there and, where I have drawn one, a map of the site.',
+    peopleTitle: 'Dive buddies',
+    peopleLede: 'The people I dived with. First names only, unless someone prefers a nickname.',
     gearTitle: 'What I dive with',
     gearLede:
-      'Setups are the combinations I actually dive; items are the pieces. Each shows how many logged dives it has been on.',
+      'Setups are the combinations I dive with, items are the separate pieces. The number is how many logged dives have that setup.',
   },
 };
 
 export const urls = createUrls(divelogConfig);
 
-/** The home page's dive tile. */
-export const diveTile = {
-  title: 'Diving',
-  blurb:
-    'Cold Dutch water, French caves, a scooter when the line is long enough. Every dive is logged — the boring ones too.',
-};
+/** The home page's dive tile: the numbers speak, so there is no text under the heading. */
+export const diveTile = { title: 'Diving', blurb: '' };

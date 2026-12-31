@@ -13,7 +13,7 @@ export const blogConfig = resolveConfig({
   titleSuffix: site.name,
   kinds: DEFAULT_KINDS.map((k) => (k.kind === 'til' ? { ...k, plural: 'TIL' } : k)),
   author: {
-    bio: 'Data scientist and engineer in Enschede. Physics PhD, cave diver, keeps logs of everything.',
+    bio: `${site.intro} I have a PhD in fluid dynamics and have been writing Python since 2009.`,
     links: [
       { label: 'LinkedIn', href: site.social.linkedin },
       { label: 'GitHub', href: site.social.github },
@@ -22,11 +22,10 @@ export const blogConfig = resolveConfig({
   copy: {
     title: 'Writing',
     kindTitles: { til: 'TIL' },
-    lede: 'Longer articles on Python, machine learning, data engineering and diving, mixed with short TIL notes: one command, one gotcha, one thing that cost an hour.',
+    lede: 'Longer articles and short TIL (today I learned) notes.',
     pageTitle: 'Writing',
-    description:
-      'Articles on Python, machine learning, data engineering and diving, plus short TIL notes.',
-    feedTitle: `${site.name} — writing`,
+    description: `Articles and short TIL notes by ${site.name}.`,
+    feedTitle: `Writing by ${site.name}`,
     feedDescription: `Articles and TIL notes by ${site.name}`,
     backLabel: 'All writing',
     kindBackLabels: { til: 'All TIL' },

@@ -7,7 +7,6 @@
   let { textBlock = $bindable() }: { textBlock?: HTMLElement } = $props();
 
   const words = site.name.split(' ').map((word) => word.split(''));
-  let clock = $state('');
   let heroEl = $state<HTMLElement>();
 
   /** Where the soundings sit on the shoal, as left / bottom percentages; `wide` ones hide on phones. */
@@ -26,22 +25,12 @@
     return { ...s, ...SOUNDING_SPOTS[i % SOUNDING_SPOTS.length], whole, decimal };
   });
 
-  function tick() {
-    clock = new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: site.timezone,
-    }).format(new Date());
-  }
-
   /** The text has settled in its final place: the fish school measures it again. */
   function announceIntroEnd() {
     window.dispatchEvent(new CustomEvent('hero-intro-end'));
   }
 
   onMount(() => {
-    tick();
-    const interval = setInterval(tick, 15_000);
     if (!reducedMotion() && heroEl && !sessionStorage.getItem('intro-played')) {
       sessionStorage.setItem('intro-played', '1');
       const targets = heroEl.querySelectorAll<HTMLElement>('.letter');
@@ -67,7 +56,6 @@
         });
       });
     }
-    return () => clearInterval(interval);
   });
 </script>
 
@@ -91,21 +79,24 @@
         {/each}
       </h1>
 
-      <p class="hero-lede" data-hero>
-        <span class="role">{site.role}.</span>
-        {site.tagline}
-      </p>
+      <p class="hero-lede" data-hero>{site.intro}</p>
 
       <div class="cta" data-hero>
-        <a class="btn btn-solid" href="#work">See my work</a>
+        <a class="btn btn-solid" href="#work">Things I built</a>
         <a class="btn btn-ghost" href={urls.log()}>Dive log</a>
       </div>
 
       <p class="hero-meta" data-hero>
-        {site.location}
-        <span class="num">{site.coordinates}</span>
-        {#if clock}· <span class="num">{clock}</span> local time{/if}
-        · {site.availability}
+        <span class="meta-line">
+          {site.location}
+          <span class="num">{site.coordinates}</span>
+        </span>
+        <span class="meta-line">
+          Project work goes through
+          <a href={site.projects.href} target="_blank" rel="noopener">
+            {site.projects.name}<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>.
+        </span>
       </p>
     </div>
   </div>
@@ -197,14 +188,11 @@
   }
   .hero-lede {
     margin: 0;
-    max-width: 34ch;
+    max-width: 38ch;
     font-size: var(--text-lede);
     line-height: 1.4;
     color: var(--color-text-muted);
     text-wrap: balance;
-  }
-  .role {
-    color: var(--color-text);
   }
   .cta {
     display: flex;
@@ -219,6 +207,19 @@
   }
   .hero-meta .num {
     font-size: 1.02em;
+  }
+  .meta-line {
+    display: block;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .shoal {
