@@ -173,12 +173,12 @@ test(
         '/blog',
       );
       for (const title of [
-        'uv can run a script with inline dependencies',
-        'Why I log every dive (and built a website to do it)',
-        'JSONB containment beats LIKE for tag columns',
+        'A workbench drawn in Python',
+        'My grandfather kept a diary in the navy in 1949',
+        'The house model lasted one day',
       ])
         await expect(page.locator('#likes')).toContainText(title);
-      await expect(page.locator('#likes .tile')).toHaveCount(2);
+      await expect(page.locator('#likes .tiles > .tile')).toHaveCount(2);
       for (const contour of ['20 m', '30 m', '40 m', '5 m · safety stop', '0 m · surfaced'])
         await expect(page.locator('.contour').getByText(contour).first()).toBeAttached();
     });
@@ -593,7 +593,7 @@ test(
     }
 
     await journey.step('back to the front page', async () => {
-      await page.getByRole('link', { name: 'Home' }).click();
+      await page.getByRole('link', { name: 'Home', exact: true }).click();
       await expect(page).toHaveURL(`${SITE_URL}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Dennis Bakhuis');
     });
@@ -658,11 +658,18 @@ test(
       for (const path of ['/dive/sites', '/dive/trips', '/dive/gear', '/dive/674', '/dive/1'])
         expect(priority.get(path)).toBe('0.5');
       expect(paths.filter((path) => /^\/blog\/./.test(path)).sort()).toEqual([
-        '/blog/postgres-jsonb-containment',
-        '/blog/svelte-5-actions-need-cleanup',
-        '/blog/turbulence-to-tensors',
-        '/blog/uv-run-scripts-with-inline-deps',
-        '/blog/why-i-log-every-dive',
+        '/blog/a-photo-of-a-few-mb-needs-a-lot-more-memory-once-opened',
+        '/blog/a-workbench-drawn-in-python',
+        '/blog/i-got-a-locked-box-for-my-birthday',
+        '/blog/i-scraped-wookieepedia-for-may-the-fourth',
+        '/blog/let-new-software-watch-for-a-while-first',
+        '/blog/mark-the-words-you-cannot-read',
+        '/blog/my-first-breath-underwater-was-in-a-pool-of-1-2-metres',
+        '/blog/my-grandfather-kept-a-diary-in-the-navy-in-1949',
+        '/blog/my-workshop-wall-cannot-carry-a-workbench',
+        '/blog/the-house-model-lasted-one-day',
+        '/blog/the-post-i-wrote-as-a-joke-earned-the-most',
+        '/blog/we-started-cave-diving-because-of-foute-vrienden',
       ]);
       expect(paths.filter((path) => /^\/dive\/\d+$/.test(path)).length).toBeGreaterThan(600);
       expect(paths.filter((path) => /^\/dive\/trips\/./.test(path)).length).toBeGreaterThan(20);
