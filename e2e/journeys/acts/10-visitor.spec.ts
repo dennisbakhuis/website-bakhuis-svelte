@@ -447,8 +447,9 @@ test.describe('with reduced motion', () => {
         await expect(page.locator('.fish').first()).toBeVisible();
         expect(await page.locator('.letter[style], [data-hero][style]').count()).toBe(0);
         expect(await page.evaluate(() => sessionStorage.getItem('intro-played'))).toBeNull();
-        for (const counter of await page.locator('.tile-dive dd [aria-hidden]').all())
-          await expect(counter).toHaveText(/^[1-9]/);
+        const numbers = page.locator('.tile-dive dd');
+        await expect(numbers).toHaveCount(6);
+        for (const number of await numbers.all()) await expect(number).toHaveText(/^[1-9]/);
       });
 
       await journey.step('nothing moves', async () => {
@@ -506,7 +507,7 @@ test(
     await journey.step('the first visit fades in and the fish move', async () => {
       await page.goto('/');
       await expect(page.locator('.letter[style]').first()).toBeAttached();
-      await expect(page.locator('.tile-dive dd [aria-hidden]').first()).toHaveText('0');
+      await expect(page.locator('.tile-dive dd').first()).toHaveText(/^[1-9]/);
       const places = () =>
         page.evaluate(() =>
           ['.fish'].map(

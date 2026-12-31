@@ -318,7 +318,7 @@ test(
 
     await journey.step('the log page', async () => {
       await page.goto('/dive');
-      await expect(heading(device, 'Every dive, on the record')).toBeVisible();
+      await expect(heading(device, 'Dive log')).toBeVisible();
       await expect(page.getByRole('link', { name: 'Dive words', exact: true })).toBeVisible();
       for (const name of ['Log', 'Sites', 'Trips', 'People', 'Gear'])
         await expect(page.getByRole('link', { name, exact: true }).first()).toBeAttached();
@@ -334,11 +334,9 @@ test(
         'Diving since',
       ])
         await expect(band.getByText(label, { exact: true })).toBeAttached();
-      const counter = band.locator('.cell', { hasText: 'Dives' }).first();
-      await centre(counter);
-      await expect(counter.locator('dd [aria-hidden="true"]')).toHaveText(String(total), {
-        timeout: 20_000,
-      });
+      const counted = band.locator('.cell', { hasText: 'Dives' }).first();
+      await centre(counted);
+      await expect(counted.locator('dd')).toHaveText(String(total));
       const records = band.locator('a.record');
       await expect(records).toHaveCount(3);
       for (const record of await records.all())
@@ -348,18 +346,19 @@ test(
     });
 
     await journey.step('the charts set filters', async () => {
+      for (const title of ['Dives per year', 'Max depth', 'Dive types'])
+        await expect(heading(device, title)).toBeAttached();
+      await expect(heading(device, 'Hours underwater, cumulative')).toBeHidden();
+      await press(device, page.getByText('More charts', { exact: true }));
       for (const title of [
-        'Dives per year',
-        'Max depth',
+        'Hours underwater, cumulative',
+        'Activity',
         'Bottom time',
         'Water by country',
-        'Dive types',
         'Most dived sites',
         'Dived most with',
-        'Hours underwater, cumulative',
-        'Rhythm',
       ])
-        await expect(heading(device, title)).toBeAttached();
+        await expect(heading(device, title)).toBeVisible();
       const bar = page.getByRole('button', { name: /^2025: \d+ dives/ });
       await press(device, bar);
       await expect(page).toHaveURL(/[?&]from=2025-01-01&to=2025-12-31/);
@@ -369,7 +368,7 @@ test(
     });
 
     await journey.step('the globe, the time band and the word list', async () => {
-      await centre(heading(device, 'Where, when and what'));
+      await centre(heading(device, 'Map and filters'));
       await expect(page.locator('.globe.ready')).toBeAttached({ timeout: 40_000 });
       await centre(page.locator('.globe .stage'));
       await expect(page.locator('.globe .how')).toContainText(
@@ -425,7 +424,7 @@ test(
       ).toBeAttached();
       await fill(device, search, 'zzz-no-such-dive');
       await expect(narrowedTo(0)).toBeAttached();
-      await expect(page.getByText('No dives match — loosen a filter or two.')).toBeAttached();
+      await expect(page.getByText('No dives match these filters.')).toBeAttached();
       await settle(device);
       await journey.look('log without a match', { axe: false });
       await press(device, page.getByRole('button', { name: 'Clear all' }));
@@ -580,9 +579,9 @@ test(
       await expect(page.locator('article.dive')).toContainText(/Perdix #639/);
       await expect(profile).toContainText('Samples');
       await expect(profile).toContainText('hover or touch the chart');
-      await expect(page.locator('article.dive')).toContainText(
-        /From dive computer \(record #639\); never logged on paper/i,
-      );
+      const { body_md } = await publicApi<{ body_md: string }>('/dives/640');
+      expect(body_md).toMatch(/^from dive computer \(record #639\); never logged on paper/i);
+      await expect(page.locator('article.dive')).not.toContainText(/from dive computer/i);
       if (device.lane === 'chrome') {
         const chart = profile.getByRole('img', { name: /^Depth profile/ });
         await centre(chart);
@@ -709,7 +708,7 @@ test(
         heading(device, `${trips.length} trips in ${countries} countries`),
       ).toBeVisible();
       await expect(page.locator('p.lede')).toContainText(
-        `Every run of dives abroad, a few days apart at most: ${dives} dives in all.`,
+        `Dives abroad that are a few days apart at most, ${dives} dives in all.`,
       );
       await expect(heading(device, '2022')).toBeAttached();
       const card = page.locator('a.trip[href="/dive/trips/quercy-causses-2022-09"]');
@@ -823,10 +822,13 @@ test(
   { tag: ['@03-6.1', '@03-6.2', '@03-6.3', '@skip:safari'] },
   async ({ device, journey }) => {
     const { page } = device;
-    const people =
-      await publicApi<
-        { slug: string; name: string; stats: { dives: number; countries: number } }[]
-      >('/people');
+    const people = await publicApi<
+      {
+        slug: string;
+        name: string;
+        stats: { dives: number; countries: number; last_dive: string };
+      }[]
+    >('/people');
     const first = [...people].sort((a, b) => b.stats.dives - a.stats.dives)[0]!;
     const gear = await publicApi<{ setups: { slug: string; name: string; dive_count: number }[] }>(
       '/gear',
@@ -835,44 +837,56 @@ test(
 
     await journey.step('the buddies', async () => {
       await page.goto('/dive/people');
-      await expect(heading(device, `${people.length} people, one log`)).toBeVisible();
+      await expect(heading(device, 'Dive buddies')).toBeVisible();
       await expect(page.locator('p.lede')).toContainText(
-        'first names only, unless someone prefers a nickname',
+        'First names only, unless someone prefers a nickname',
       );
-      const cards = page.locator('a.person');
-      for (const text of [
-        first.name,
-        `${first.stats.dives} dives · `,
-        'since 2005',
-        `${first.stats.countries} countries`,
-      ])
-        await expect(cards.first()).toContainText(text);
+      const table = page.getByRole('table');
+      await expect(table.locator('thead th')).toHaveText([
+        'Name',
+        /Dives$/,
+        'Time',
+        'Countries',
+        'First',
+        'Last',
+      ]);
+      const top = table.locator('tbody tr').first();
+      await expect(top.getByRole('rowheader')).toHaveText(first.name);
+      await expect(top.locator('td')).toHaveText([
+        String(first.stats.dives),
+        /^[\d.]+ h$/,
+        String(first.stats.countries),
+        '2005',
+        first.stats.last_dive.slice(0, 4),
+      ]);
       await settle(device);
       await journey.look('buddies');
     });
 
     await journey.step('sort and filter the buddies', async () => {
-      const sorts = page.getByRole('group', { name: 'Sort people' });
-      await press(device, sorts.getByRole('button', { name: 'A–Z' }));
+      const table = page.getByRole('table');
+      const sortBy = (name: string) => table.getByRole('button', { name, exact: true });
+      const rows = table.locator('tbody tr');
+      await press(device, sortBy('Name'));
       await expect(page).toHaveURL(/[?&]sort=name/);
-      const names = await page.locator('a.person .name').allTextContents();
+      const names = await rows.getByRole('link').allTextContents();
       const sorted = names.map((name) => name.trim());
       expect(sorted).toEqual([...sorted].sort((a, b) => a.localeCompare(b)));
-      await press(device, sorts.getByRole('button', { name: 'Most recent' }));
+      await press(device, sortBy('Last'));
       await expect(page).toHaveURL(/[?&]sort=recent/);
-      await press(device, sorts.getByRole('button', { name: 'Most dives' }));
+      await press(device, sortBy('Dives'));
       await expect(page).toHaveURL(/\/dive\/people$/);
       const country = page.getByRole('combobox', { name: 'Dived together in' });
       await choose(device, country, 'NL');
       const option = (await country.locator('option[value="NL"]').textContent())!;
       const inNetherlands = Number(/\((\d+)\)/.exec(option)![1]);
-      await expect(page.locator('a.person')).toHaveCount(inNetherlands);
+      await expect(rows).toHaveCount(inNetherlands);
       await choose(device, country, '');
-      await expect(page.locator('a.person')).toHaveCount(people.length);
+      await expect(rows).toHaveCount(people.length);
     });
 
     await journey.step('one buddy', async () => {
-      await press(device, page.locator('a.person').first());
+      await press(device, page.getByRole('table').locator('tbody a').first());
       await expect(page).toHaveURL(new RegExp(`/dive/people/${first.slug}$`));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(first.name);
       await expect(page.locator('main h2')).toHaveText([
@@ -903,12 +917,15 @@ test(
       await expect(page.locator('p.lede')).toContainText(
         'Setups are the combinations I dive with, items are the separate pieces.',
       );
-      for (const setup of gear.setups)
-        await expect(page.locator('article.setup', { hasText: setup.name })).toContainText(
-          setup.dive_count ? `${setup.dive_count} dive` : 'not in the log yet',
-        );
+      for (const setup of gear.setups) {
+        const count = page.locator('article.setup', { hasText: setup.name }).locator('.count');
+        if (setup.dive_count) await expect(count).toContainText(`${setup.dive_count} dive`);
+        else await expect(count).toHaveCount(0);
+      }
       await expect(heading(device, 'Items')).toBeAttached();
-      await expect(page.locator('article.item').first()).toContainText(/\d+ dives?|not in the log/);
+      await expect(page.locator('article.item').first().getByRole('heading')).toContainText(/\S/);
+      await expect(page.locator('article.item p.facts', { hasText: /dives?\b/ })).toHaveCount(0);
+      await expect(page.getByText('not in the log yet')).toHaveCount(0);
       await settle(device);
       await journey.look('gear');
     });
@@ -980,7 +997,7 @@ test(
       await settle(device);
       await journey.look('not found');
       await page.getByRole('main').getByRole('link', { name: 'Dive log' }).click();
-      await expect(heading(device, 'Every dive, on the record')).toBeVisible();
+      await expect(heading(device, 'Dive log')).toBeVisible();
     });
 
     await journey.step('a draft is not found for a visitor', async () => {
@@ -1206,7 +1223,7 @@ test(
 
     await journey.step('the flat world map with dots', async () => {
       await page.goto('/dive');
-      await centre(heading(device, 'Where, when and what'));
+      await centre(heading(device, 'Map and filters'));
       await page.waitForTimeout(8_000);
       await expect(page.locator('.globe .fallback svg').first()).toBeVisible();
       await expect(page.locator('.globe.ready')).toHaveCount(0);
