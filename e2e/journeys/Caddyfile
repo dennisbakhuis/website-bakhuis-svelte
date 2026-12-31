@@ -1,0 +1,44 @@
+# The gateway of the journey stack: same split as production, over plain http.
+# Every request lands in /logs/access.log; the harness reads there what each journey asked for.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(record) {
+	log {
+		output file /logs/{args[0]}.log {
+			roll_disabled
+		}
+		format json
+	}
+}
+
+http://:4500 {
+	import record browser
+	@server path /api/v1/* /media/*
+	handle @server {
+		reverse_proxy server:8000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		encode zstd gzip
+		reverse_proxy site:3000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
+
+# What the site itself asks the server for while it renders a page.
+http://:4600 {
+	import record site
+	reverse_proxy server:8000
+}
+
+http://:8525 {
+	reverse_proxy mailpit:8025
+}

@@ -12,6 +12,9 @@
   {#if page.status === 404}
     <h1>Nothing at this depth</h1>
     <p class="lede">The page you were looking for has moved, or never existed.</p>
+  {:else if page.status === 410}
+    <h1>This link no longer works</h1>
+    <p class="lede">{page.error?.message}</p>
   {:else}
     <h1>Something went wrong</h1>
     <p class="lede">{page.error?.message}</p>

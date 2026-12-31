@@ -23,7 +23,7 @@
   let thanks = $state<HTMLElement>();
 
   const FAILURES: Record<FormFailureCode, string> = {
-    rate_limited: 'Too many messages in a row — please try again in a few minutes.',
+    rate_limited: 'Too many messages in a row — please try again later, or message me on ',
     cap_failed: 'The human check expired. Tick it again and resend.',
     submission_failed: 'Sending failed. Try again in a minute, or message me on ',
   };
@@ -46,9 +46,11 @@
         sentTo = $form.name.trim().split(/\s+/)[0] || 'you';
       } else if (result.type === 'failure') {
         failure = (result.data as { code?: FormFailureCode } | undefined)?.code;
-      } else if (result.type === 'error') {
-        failure = 'submission_failed';
       }
+    },
+    // The default handler throws, which leaves the form on "Sending" for good.
+    onError() {
+      failure = 'submission_failed';
     },
   });
 
@@ -174,7 +176,7 @@
 
   {#if failure}
     <p class="form-summary" role="alert">
-      {FAILURES[failure]}{#if failure === 'submission_failed'}
+      {FAILURES[failure]}{#if failure === 'rate_limited' || failure === 'submission_failed'}
         <a href={goHref('linkedin', 'contact-error')} data-sveltekit-reload>LinkedIn</a>.{/if}
     </p>
   {/if}

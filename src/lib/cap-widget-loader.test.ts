@@ -34,8 +34,12 @@ describe('installed widget', () => {
   const widget = readFileSync('node_modules/cap-widget/src/cap.js', 'utf8');
 
   it('asks for no wasm file the loader does not serve', () => {
-    const files = [...widget.matchAll(/@cap\.js\/wasm@[^/]+\/browser\/([\w.]+)/g)].map((m) => m[1]);
-    expect([...new Set(files)].sort()).toEqual(['cap_wasm_bg.wasm', 'hashwx.wasm']);
+    const asked = [...widget.matchAll(/"([\w.]+\.wasm)", "(\w+)"/g)].map((m) => [m[1], m[2]]);
+    expect(asked.sort()).toEqual([
+      ['cap_wasm_bg.wasm', 'CAP_CUSTOM_WASM_URL'],
+      ['hashwx.wasm', 'CAP_CUSTOM_HASHWX_URL'],
+    ]);
+    expect(widget.match(/[\w.]+\.wasm\b/g)).toHaveLength(asked.length);
   });
 
   it('expects the wasm version that is installed', () => {

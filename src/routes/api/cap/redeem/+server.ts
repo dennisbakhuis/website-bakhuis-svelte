@@ -2,13 +2,19 @@ import { error } from '@sveltejs/kit';
 import { validateChallenge } from 'capjs-core';
 import type { RequestHandler } from './$types';
 import { isCapEnabled, getCapSecret } from '#lib/server/cap.js';
+import { capLimiter } from '#lib/server/rate-limiter.js';
 import { consumeNonce, storeToken } from '#lib/server/cap-store.js';
 
 export const prerender = false;
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+  const { request } = event;
   if (!isCapEnabled()) {
     error(404, 'Cap is not enabled on this server');
+  }
+
+  if (await capLimiter.isLimited(event)) {
+    error(429, 'too many requests');
   }
 
   let body: { token?: unknown; solutions?: unknown };
