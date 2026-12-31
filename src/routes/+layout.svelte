@@ -6,7 +6,14 @@
   import '@blog/kit/styles/blog.css';
   import { page } from '$app/state';
   import { site } from '#lib/site.js';
-  import { metaFor, canonicalUrl, personLD, jsonLdScript, ogImageFor } from '#lib/seo.js';
+  import {
+    metaFor,
+    canonicalUrl,
+    cvPersonLD,
+    personLD,
+    jsonLdScript,
+    ogImageFor,
+  } from '#lib/seo.js';
   import { urls } from '#lib/divelog-config.js';
   import { blogConfig, blogUrls } from '#lib/blog-config.js';
   import { goHref } from '#lib/go-targets.js';
@@ -42,15 +49,20 @@
     document.documentElement.dataset.zone = zone;
   });
   const overHero = $derived(isHome && scrollY < 80);
+  // `variantMeta`: a page that tells one address in more than one way (the CV) names the one shown.
   const meta = $derived(
-    page.status === 200 ? metaFor(page.url.pathname, page.data.meta) : undefined,
+    page.status === 200
+      ? (page.data.variantMeta ?? metaFor(page.url.pathname, page.data.meta))
+      : undefined,
   );
   const canonical = $derived(canonicalUrl(page.url.pathname));
   const ogImage = $derived(ogImageFor(page.url.pathname, meta));
-  const jsonLd = jsonLdScript(personLD());
+  const isCv = $derived(page.url.pathname === '/cv');
+  const jsonLd = $derived(jsonLdScript(isCv ? cvPersonLD() : personLD()));
   const nav = [
     { href: urls.log(), label: 'Dive log' },
     { href: blogUrls.list(), label: 'Writing' },
+    { href: '/cv', label: 'CV' },
     { href: '/contact', label: 'Contact' },
   ];
 
@@ -97,7 +109,7 @@
       title={blogConfig.copy.feedTitle}
       href={blogUrls.feed()}
     />
-    {#if isHome}
+    {#if isHome || isCv}
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON.stringify output with `<` escaped -->
       {@html jsonLd}
     {/if}
@@ -167,6 +179,7 @@
         <a href={blogUrls.list()}>Writing</a>
         <a href={blogUrls.list({ kind: 'til' })}>TIL</a>
         <a href={blogUrls.feed()}>RSS</a>
+        <a href="/cv">CV</a>
       </div>
       <div class="footer-col">
         <h3>Elsewhere</h3>
@@ -299,7 +312,7 @@
       display: none;
     }
   }
-  @media (max-width: 400px) {
+  @media (max-width: 430px) {
     .header-inner:has(.owner-pill) {
       gap: 10px;
     }
@@ -313,7 +326,6 @@
       min-width: 30px;
     }
   }
-
   main {
     flex: 1 0 auto;
   }
@@ -389,6 +401,23 @@
     .primary-nav {
       gap: 14px;
       font-size: var(--text-label);
+    }
+  }
+
+  /* The narrowest phones: four links still share the row with the name. */
+  @media (max-width: 379px) {
+    .header-inner,
+    .header-inner:has(.owner-pill) {
+      gap: 8px;
+    }
+    .brand,
+    .header-inner:has(.owner-pill) .brand {
+      font-stretch: 88%;
+    }
+    .primary-nav,
+    .header-inner:has(.owner-pill) .primary-nav {
+      gap: 8px;
+      font-size: var(--text-micro);
     }
   }
 </style>

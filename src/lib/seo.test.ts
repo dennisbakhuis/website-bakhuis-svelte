@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SITE_URL,
   canonicalUrl,
+  cvPersonLD,
   diveMetaFor,
   jsonLdScript,
   metaFor,
@@ -49,6 +51,16 @@ describe('seo', () => {
     expect(personLD()).not.toHaveProperty('email');
   });
 
+  it('adds work, studies and languages on the CV, and no contact details', () => {
+    const person = cvPersonLD();
+    expect(JSON.stringify(person)).not.toContain('Enschede');
+    expect(person).toMatchObject({ '@type': 'Person', mainEntityOfPage: `${SITE_URL}/cv` });
+    expect(person.alumniOf).toHaveLength(3);
+    expect(person).not.toHaveProperty('email');
+    expect(person).not.toHaveProperty('telephone');
+    expect(person).not.toHaveProperty('birthDate');
+  });
+
   it('keeps the blog list meta', () => {
     expect(pageMeta['/blog']).toEqual({
       title: 'Writing — Dennis Bakhuis',
@@ -67,6 +79,7 @@ describe('dive meta', () => {
       '/dive/sites',
       '/dive/trips',
       '/blog',
+      '/cv',
       '/contact',
       '/privacy',
     ]);

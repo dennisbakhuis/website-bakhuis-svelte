@@ -179,7 +179,7 @@ This replaces the dark developer portfolio (navy with one cyan accent, mono caps
 
 A white chart and its bathymetric tints: cool paper, four equal-L* blue bands, one blue ink for action and one magenta for position.
 
-The zone is set as `data-zone="surface|depth"` on `<html>` (by `hooks.server.ts` for the first paint, by the root layout on client navigation; see `src/lib/zone.ts`). `:root` equals SURFACE, so any page or embed without a zone still works. Any element may carry `data-zone` to switch a block to the other zone, because each zone defines the complete `--color-*` set. SURFACE: `/`, `/blog/**`, `/til/**`, `/contact`, `/privacy`, every error page. DEPTH: `/dive/**`, `/admin/**`.
+The zone is set as `data-zone="surface|depth"` on `<html>` (by `hooks.server.ts` for the first paint, by the root layout on client navigation; see `src/lib/zone.ts`). `:root` equals SURFACE, so any page or embed without a zone still works. Any element may carry `data-zone` to switch a block to the other zone, because each zone defines the complete `--color-*` set. SURFACE: `/`, `/blog/**`, `/til/**`, `/cv`, `/contact`, `/privacy`, every error page. DEPTH: `/dive/**`, `/admin/**`.
 
 ### Primary
 
@@ -374,6 +374,20 @@ Plain italic Archivo text at label size in `text-muted`, separated by middots; a
 ### Numbers (cartouche)
 
 Stats sit in a ruled cartouche: one 1.5px `text` border around the group, 1px `border-strong` dividers between cells, values in sounding italic (34–52px), captions at label size. Not tiles, not a hero-metric template.
+
+### Version switch (`/cv`)
+
+Three links in one box with a 1.5px `text` border on `bg-elevated`, 48px high: Business, Both, Academia. The version shown is `text` with a 4px `accent2` bar at the foot, the others are `link`. The PDF button stands next to it at the same height, 12px away. The group sits directly under the name, so it stays in its place when the version changes, and it sticks under the header. Nothing moves on a switch: the other version is simply there, and the entry that was being read stays where it was on the screen.
+
+### One left edge (`/cv`)
+
+The page has a column of 136px for the years and one column for everything that is read. The name, the switch, the line under the name, the section heads, the titles of the entries, the languages and the buttons at the foot all start on the same left edge; only the years (sounding italic) hang left of it, on the line of their title. The ink rule above a section runs over both columns. From 860px down the year column is gone and the years stand under their title.
+
+### Both versions side by side (`/cv?view=both`)
+
+One line of years with the facts of an entry once (title, employer, years) and the two tellings in two equal columns under it, a hairline between them. "For business" and "For academia" stand once, in the sticky bar above the columns; a row does not repeat them for the eye, only for a screen reader. Where a version adds nothing to the title its column stays empty, and a screen reader is told so. From 860px down the two tellings stand under each other, each with its label and a dashed hairline between them. The side projects have their own section in every version. No handle to drag and no gauge: the switch is the only control.
+
+The three questions in the TenneT entry are set in the display face at 20px between hairlines, one step above the body and no more.
 
 ### Inputs
 

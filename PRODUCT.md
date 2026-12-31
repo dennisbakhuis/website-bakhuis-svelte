@@ -46,8 +46,8 @@ Nobody else has this data: a complete personal dive log with real dive-computer 
 ## Evidence on Hand
 
 - Dive data, profiles, site maps and photos in the private `website-bakhuis-content` repo and the public `divelog-sites` commons.
-- Work items in `src/lib/site.ts`: TenneT grid analytics, pigeonXT, Python 10 Minutes a Day, the PhD in turbulence.
-- No CV PDF in the repo yet; do not invent one. Until there is one, the "CV" link points to LinkedIn.
+- Work items in `src/lib/site.ts`: pigeonXT, Python 10 Minutes a Day, the PhD in turbulence.
+- The CV is the page `/cv`, in a business and an academic version that can also stand side by side, from one source (`src/lib/cv.ts`). It prints to a clean A4 PDF; there is no PDF in the repo. No address, phone number, e-mail address, birth date or photo on it.
 - No testimonials, client logos or metrics beyond the dive log; do not fabricate any.
 
 ## Product Principles

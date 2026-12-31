@@ -46,8 +46,9 @@ export type WorkItem = {
   featured?: boolean;
 };
 
-/** The CV is LinkedIn until there is a PDF. */
-export const cvLink: WorkLink = { label: 'CV on LinkedIn', go: 'linkedin', from: 'home-cv' };
+/** Under the work cards: the CV on this site, and LinkedIn next to it. */
+export const cvLink: WorkLink = { label: 'My CV', href: '/cv' };
+export const linkedInLink: WorkLink = { label: 'LinkedIn', go: 'linkedin', from: 'home-cv' };
 
 export const work: WorkItem[] = [
   {
@@ -67,14 +68,6 @@ export const work: WorkItem[] = [
     ],
   },
   {
-    title: 'Grid analytics at TenneT',
-    description:
-      'ML systems and data pipelines for the Dutch–German high-voltage grid: forecasting, anomaly detection and the plumbing that keeps them honest.',
-    tags: ['ML', 'Data engineering'],
-    year: '2021 – now',
-    links: [{ label: 'Profile on LinkedIn', go: 'linkedin', from: 'home-work' }],
-  },
-  {
     title: 'pigeonXT',
     description:
       'A Jupyter widget for fast, keyboard-driven labelling of text and images. Used by data teams that would rather label than build labelling tools.',
@@ -89,9 +82,23 @@ export const work: WorkItem[] = [
     ],
   },
   {
+    title: 'ovenbird',
+    description:
+      'An open-source controller for heat pumps. Once a minute it decides which water temperature the pump should run on, and it tells you why in plain language.',
+    tags: ['Open source'],
+    year: '2026',
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/dennisbakhuis/ovenbird',
+        external: true,
+      },
+    ],
+  },
+  {
     title: 'Python 10 Minutes a Day',
     description:
-      'A 40-part series on Towards Data Science taking readers from zero to comfortable Python, ten minutes at a time.',
+      'A 25-part series on Towards Data Science taking readers from zero to comfortable Python, ten minutes at a time.',
     tags: ['Writing', 'Teaching'],
     year: '2020',
     links: [
@@ -103,11 +110,11 @@ export const work: WorkItem[] = [
     ],
   },
   {
-    title: 'PhD — turbulence',
+    title: 'PhD in turbulence',
     description:
       'Experimental fluid dynamics at the University of Twente: bubbles, boundary layers and a lot of laser light. Where the data habit started.',
     tags: ['Physics', 'Research'],
-    year: '2011 – 2016',
+    year: '2015 – 2019',
     links: [
       {
         label: 'Thesis at the University of Twente',
