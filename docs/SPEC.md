@@ -90,6 +90,7 @@ documented in the divelog repo: [FORMAT.md](../../divelog/docs/FORMAT.md),
 /til,  /til/[slug]    301 → /blog?kind=til and /blog/[slug] (TIL notes are a blog filter)
 /projects             (optional) Selected work / open-source cards
 /uses                 (optional) Dev setup — desk, editor, tools (dive gear lives under /dive/gear)
+/cv                   CV in two versions, business (default) and `?view=academia`, or both side by side with `?view=both`; prints to A4
 /contact              Contact form (Cap + rate limit + SMTP as in the other sites)
 /admin/**             Owner-only editing UI (§7). Not linked from the public site, `noindex`
 /api/**               FastAPI (proxied by Caddy to the backend container)
@@ -331,7 +332,7 @@ src/                 SvelteKit
   lib/divelog.server.ts   createDivelog bound to BACKEND_URL
   lib/blog-config.ts      the blog's personal config: names, site URL, copy, kinds
   lib/blog.ts        createBlog over the lazily globbed $content (CONTENT_DIR, @blog/kit)
-  lib/components/    home/ (Hero, Bubbles, Fish, DepthGauge), ContactForm
+  lib/components/    home/ (Hero, Fish, DepthGauge), ContactForm
   lib/anim/          site-only anime.js helpers: descent scroll, fish
   lib/server/        email, cap, umami, rate limiter
   lib/styles/        theme.css (the site's tokens; the kit's tokens.css + divelog.css map --dl-* onto them)

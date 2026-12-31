@@ -10,8 +10,8 @@
 <section class="error container narrow">
   <p class="status num">{page.status}</p>
   {#if page.status === 404}
-    <h1>Nothing at this depth</h1>
-    <p class="lede">The page you were looking for has moved, or never existed.</p>
+    <h1>Page not found</h1>
+    <p class="lede">This page does not exist, or it has moved.</p>
   {:else if page.status === 410}
     <h1>This link no longer works</h1>
     <p class="lede">{page.error?.message}</p>
@@ -20,7 +20,7 @@
     <p class="lede">{page.error?.message}</p>
   {/if}
   <div class="cta-row">
-    <a class="btn btn-solid" href="/">Back to the surface</a>
+    <a class="btn btn-solid" href="/">Home</a>
     <a class="btn btn-ghost" href={urls.log()}>Dive log</a>
   </div>
 </section>

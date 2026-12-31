@@ -4,21 +4,21 @@ import { blog } from './blog';
 import { blogConfig, blogUrls } from './blog-config';
 
 describe('blog', () => {
-  it('collects the articles and TIL notes newest first', async () => {
+  it('collects the articles and TIL notes, newest story first', async () => {
     const posts = await blog.posts();
     expect(posts.ofKind('blog').length).toBeGreaterThan(0);
     expect(posts.ofKind('til').length).toBeGreaterThan(0);
     expect(posts.all.length).toBe(posts.ofKind('blog').length + posts.ofKind('til').length);
-    const dates = posts.all.map((p) => p.date);
-    expect(dates).toEqual([...dates].sort().reverse());
+    const years = posts.all.map((p) => (p.period ?? p.date.slice(0, 4)).slice(-4));
+    expect(years).toEqual([...years].sort().reverse());
   });
 
   it('serves posts under /blog, loading one at a time', async () => {
-    const post = await blog.post('why-i-log-every-dive');
+    const post = await blog.post('we-started-cave-diving-because-of-foute-vrienden');
     expect(post?.kind).toBe('blog');
-    expect(post?.path).toBe('/blog/why-i-log-every-dive');
+    expect(post?.path).toBe('/blog/we-started-cave-diving-because-of-foute-vrienden');
     expect(post?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect((await blog.post('postgres-jsonb-containment'))?.kind).toBe('til');
+    expect((await blog.post('mark-the-words-you-cannot-read'))?.kind).toBe('til');
     expect(await blog.post('no-such-post')).toBeUndefined();
   });
 

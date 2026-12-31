@@ -1,6 +1,5 @@
 <section class="page container narrow prose">
-  <h1>What this site knows about you</h1>
-  <p>Very little, on purpose.</p>
+  <h1>Privacy</h1>
   <h2>Analytics</h2>
   <p>
     Page views are counted server-side with a self-hosted
@@ -12,13 +11,13 @@
   <p>
     What you type in the contact form is e-mailed to me and kept in my mailbox. The proof-of-work
     check (<a href="https://capjs.js.org" rel="noopener">Cap</a>) runs in your browser and sends no
-    personal data anywhere. Submissions are rate-limited per IP address; those addresses are not
+    personal data anywhere. Submissions are rate-limited per IP address. Those addresses are not
     stored beyond a ten-minute window.
   </p>
   <h2>Dive log</h2>
   <p>
-    The dive log is my own data. Dive buddies appear by first name only unless they have asked to be
-    shown differently, and precise coordinates of sensitive sites are withheld.
+    The dive log is my own data. Dive buddies appear by first name only, unless they have asked to
+    be shown differently. Precise coordinates of sensitive sites are withheld.
   </p>
   <h2>Hosting</h2>
   <p>This site runs on a server in Germany (Hetzner). Server logs are rotated within days.</p>

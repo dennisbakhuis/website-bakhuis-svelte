@@ -16,16 +16,14 @@
 
 <section class="page container">
   <div class="intro">
-    <h1>Say hello</h1>
+    <h1>Contact</h1>
     <p class="lede">
-      Projects, talks, a question about something I wrote, or a dive trip that needs one more diver
-      — all welcome.
+      For a question or a message, use the form. Project work goes through
+      <a href={site.projects.href} target="_blank" rel="noopener">
+        {site.projects.name}<span class="visually-hidden"> (opens in a new tab)</span>
+      </a>, my IT consultancy in Enschede.
     </p>
     <dl class="facts">
-      <div>
-        <dt>Replies</dt>
-        <dd>Usually within a day or two</dd>
-      </div>
       <div>
         <dt>Based in</dt>
         <dd>{site.location}</dd>
@@ -73,7 +71,7 @@
   .lede {
     color: var(--color-text-muted);
     font-size: var(--text-lede);
-    max-width: 30ch;
+    max-width: 32ch;
     text-wrap: pretty;
   }
 

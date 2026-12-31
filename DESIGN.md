@@ -179,7 +179,7 @@ This replaces the dark developer portfolio (navy with one cyan accent, mono caps
 
 A white chart and its bathymetric tints: cool paper, four equal-L* blue bands, one blue ink for action and one magenta for position.
 
-The zone is set as `data-zone="surface|depth"` on `<html>` (by `hooks.server.ts` for the first paint, by the root layout on client navigation; see `src/lib/zone.ts`). `:root` equals SURFACE, so any page or embed without a zone still works. Any element may carry `data-zone` to switch a block to the other zone, because each zone defines the complete `--color-*` set. SURFACE: `/`, `/blog/**`, `/til/**`, `/contact`, `/privacy`, every error page. DEPTH: `/dive/**`, `/admin/**`.
+The zone is set as `data-zone="surface|depth"` on `<html>` (by `hooks.server.ts` for the first paint, by the root layout on client navigation; see `src/lib/zone.ts`). `:root` equals SURFACE, so any page or embed without a zone still works. Any element may carry `data-zone` to switch a block to the other zone, because each zone defines the complete `--color-*` set. SURFACE: `/`, `/blog/**`, `/til/**`, `/cv`, `/contact`, `/privacy`, every error page. DEPTH: `/dive/**`, `/admin/**`.
 
 ### Primary
 
@@ -375,17 +375,31 @@ Plain italic Archivo text at label size in `text-muted`, separated by middots; a
 
 Stats sit in a ruled cartouche: one 1.5px `text` border around the group, 1px `border-strong` dividers between cells, values in sounding italic (34–52px), captions at label size. Not tiles, not a hero-metric template.
 
+### Version switch (`/cv`)
+
+Three links in one box with a 1.5px `text` border on `bg-elevated`, 48px high: Business, Both, Academia. The version shown is `text` with a 4px `accent2` bar at the foot, the others are `link`. The PDF button stands next to it at the same height, 12px away. The group sits directly under the name, so it stays in its place when the version changes, and it sticks under the header. Nothing moves on a switch: the other version is simply there, and the entry that was being read stays where it was on the screen.
+
+### One left edge (`/cv`)
+
+The page has a column of 136px for the years and one column for everything that is read. The name, the switch, the line under the name, the section heads, the titles of the entries, the languages and the buttons at the foot all start on the same left edge; only the years (sounding italic) hang left of it, on the line of their title. The ink rule above a section runs over both columns. From 860px down the year column is gone and the years stand under their title.
+
+### Both versions side by side (`/cv?view=both`)
+
+One line of years with the facts of an entry once (title, employer, years) and the two tellings in two equal columns under it, a hairline between them. "For business" and "For academia" stand once, in the sticky bar above the columns; a row does not repeat them for the eye, only for a screen reader. Where a version adds nothing to the title its column stays empty, and a screen reader is told so. From 860px down the two tellings stand under each other, each with its label and a dashed hairline between them. The side projects have their own section in every version. No handle to drag and no gauge: the switch is the only control.
+
+The three questions in the TenneT entry are set in the display face at 20px between hairlines, one step above the body and no more.
+
 ### Inputs
 
 `bg-elevated` field, 1px `border-control` (≥3:1), 2px radius, 44px tall; label above at label size; focus ring as everywhere; errors in `error` with the message naming the fix.
 
 ### Signature: the depth gauge
 
-A chart border: the alternating black-and-white neatline (1.5px `text` rail on `bg-elevated`, alternating `text` segments) graduated in metres down the right edge, ticks at 10/20/30/40 with 12px sounding labels, a magenta (`accent2`) triangular needle, the readout in sounding italic (20px, unit 13px) with a 12px italic state. It follows a dive profile, not a straight line: descend to 44.4 m by .72 of the page, ascend from .72, a safety stop at 5 m from .80 to .84, surface at .86, then "surfaced, 0.0 m" over the contact (Surface interval). On phones it is a slim rail with the readout above it, no tick labels, and it hides over the contact block.
+A chart border: the alternating black-and-white neatline (1.5px `text` rail on `bg-elevated`, alternating `text` segments) graduated in metres down the right edge, ticks at 10/20/30/40 with 12px sounding labels, a magenta (`accent2`) triangular needle, the readout in sounding italic (20px, unit 13px) with a 12px italic state. It follows a dive profile, not a straight line: descend to the deepest logged depth over the list of work, then ascend through four short rungs (20 m, 10 m, a safety stop at 5 m, 2 m; 32px each, the stop 56px), then "surfaced, 0.0 m" over the line with the surface interval. The rungs only carry the profile, so they stay short. On phones it is a slim rail with the readout above it, no tick labels, and it hides over the contact block.
 
-### Signature: fish, divers, bubbles and the cave
+### Signature: fish, divers and the cave
 
-They stay (Dennis confirmed). They are recoloured to the palette: silhouettes take the ink of the band they swim in (chart ink on paper, depth ink below the contour) at reduced opacity, never a third hue; bubbles are hairline circles; the cave is a deliberate subject drawn as a chart line in `accent`, not a grey blob. The school keeps off the hero text block. `prefers-reduced-motion` stills every one of them: the school hangs in one frame clear of the text, and the bubbles and divers do not move.
+They stay (Dennis confirmed). They are recoloured to the palette: silhouettes take the ink of the band they swim in (chart ink on paper, depth ink below the contour) at reduced opacity, never a third hue; the cave is a deliberate subject drawn as a chart line in `accent`, not a grey blob. The school keeps off the hero text block. `prefers-reduced-motion` stills every one of them: the school hangs in one frame clear of the text, and the divers do not move. The drifting bubbles are retired (December 2026); nothing else on the front page moves by itself.
 
 ### Code
 
@@ -411,7 +425,10 @@ They stay (Dennis confirmed). They are recoloured to the palette: silhouettes ta
 - **Don't** render tags, filters or nav items as pills (`border-radius: 999px`).
 - **Don't** use monospace for numbers, labels or "technical" flavour; JetBrains Mono is for code.
 - **Don't** set anything functional under 12px.
-- **Don't** nest cards, and don't build pages from same-size icon-and-text card grids.
+- **Don't** nest cards, and don't build pages from same-size icon-and-text card grids. A list of work is one bigger item and a ruled list.
+- **Don't** write a slogan as a heading or a button. Headings on the front page are plain labels at `--text-h2`.
+- **Don't** put skill or technology tags on the front page; tags are for dives.
+- **Don't** add decoration that moves by itself on the front page. The fish are the only one.
 - **Don't** add shadows, glows or halos; no `box-shadow` except the hairline ring.
 - **Don't** bring amber back. The website has no warm token, and the divelog kit keeps `--dl-color-warm` only as a deprecated alias of `accent2` for older hosts.
 - **Don't** put `text-faint`, `accent2`, `error` or tag colours on `surface-2`.

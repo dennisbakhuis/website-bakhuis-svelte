@@ -268,7 +268,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 
 - **Starts:** `/dive/gear` ("Gear" in the bar, "Dive gear" in the footer).
 - **Steps:**
-  1. "<- Dive log", the heading "What I dive with" and "Setups are the combinations I actually dive; items are the pieces. Each shows how many logged dives it has been on."
+  1. "<- Dive log", the heading "What I dive with" and "Setups are the combinations I dive with, items are the separate pieces. Each shows the number of dives it was used on."
   2. A card per setup ("Backmount, drysuit", "118 dives ->", a line of text and its pieces). "118 dives ->" opens the log filtered on that setup; a setup without dives says "not in the log yet".
   3. "Items": every piece by kind, with its number of dives and a note. Retired pieces are listed under "Past gear".
 - **Ends:** the log with `?setup=`.
@@ -282,7 +282,7 @@ Not in a journey: nothing. No dive in the data has a photo, so a test of its own
 
 - **Starts:** a wrong address under `/dive`: `/dive/9999`, `/dive/0`, `/dive/abc`, `/dive/sites/nope`, `/dive/trips/nope`, `/dive/regions/nope`, `/dive/people/nope`. Slugs are exact: `/dive/sites/FRA-RESSEL` is not found.
 - **Steps:**
-  1. The answer has status 404 and the site's error page: "404", "Nothing at this depth", "The page you were looking for has moved, or never existed.", and the links "Back to the surface" and "Dive log".
+  1. The answer has status 404 and the site's error page: "404", "Page not found", "This page does not exist, or it has moved.", and the links "Home" and "Dive log".
 - **Ends:** the reader goes to the front page or the log.
 - **Errors and empty states:** when the log server cannot be reached the same page shows the error of the server (code only).
 - **Phone:** nothing.

@@ -5,12 +5,11 @@ export const SITE_URL = 'https://dennisbakhuis.nl';
 
 export const site = {
   name: 'Dennis Bakhuis',
-  role: 'Data scientist & engineer',
-  tagline: 'Turning turbulent data into things that work.',
+  role: 'AI & Emerging Technology Expert',
+  intro: 'I do corporate AI and I dive.',
   location: 'Enschede, the Netherlands',
   coordinates: '52°13′N 6°54′E',
-  timezone: 'Europe/Amsterdam',
-  availability: 'Open to interesting projects',
+  projects: { name: 'Dinkellabs', href: 'https://dinkellabs.com' },
   social: {
     linkedin: 'https://linkedin.com/in/dennisbakhuis',
     github: 'https://github.com/dennisbakhuis',
@@ -18,18 +17,6 @@ export const site = {
     bluesky: '',
   },
 } as const;
-
-export const skills = [
-  'Python',
-  'Machine learning',
-  'LLMs & GenAI',
-  'Data engineering',
-  'MLOps',
-  'Rust',
-  'Docker',
-  'Svelte',
-  'Open source',
-] as const;
 
 /** A link on the home page: an address, or an outbound target counted through /go/<target>. */
 export type WorkLink = { label: string } & (
@@ -39,22 +26,23 @@ export type WorkLink = { label: string } & (
 export type WorkItem = {
   title: string;
   description: string;
-  tags: string[];
   year: string;
   /** The first link is the title's; every link is also shown as a visible cue. */
   links: WorkLink[];
+  /** The one item that is set bigger, above the list. */
   featured?: boolean;
 };
 
-/** The CV is LinkedIn until there is a PDF. */
-export const cvLink: WorkLink = { label: 'CV on LinkedIn', go: 'linkedin', from: 'home-cv' };
+/** Under the list of work: the CV on this site, then LinkedIn and GitHub. */
+export const cvLink: WorkLink = { label: 'My CV', href: '/cv' };
+export const linkedInLink: WorkLink = { label: 'LinkedIn', go: 'linkedin', from: 'home-cv' };
+export const githubLink: WorkLink = { label: 'GitHub', go: 'github', from: 'home-cv' };
 
 export const work: WorkItem[] = [
   {
     title: 'divelog',
     description:
-      'The dive log on this site, as open source: a SvelteKit kit, a Python server and self-hosted vector maps. Every dive since 2005, real computer profiles and 203 hand-traced site maps.',
-    tags: ['SvelteKit', 'Python', 'Maps', 'Open source'],
+      'The dive log on this site, as open source: a SvelteKit kit and a Python server, with self-hosted vector maps. It holds every dive since 2005, the profiles from my dive computer and 203 drawn site maps.',
     year: '2026',
     featured: true,
     links: [
@@ -63,22 +51,26 @@ export const work: WorkItem[] = [
         href: 'https://github.com/dennisbakhuis/divelog',
         external: true,
       },
-      { label: 'The live log', href: urls.log() },
+      { label: 'The dive log', href: urls.log() },
     ],
   },
   {
-    title: 'Grid analytics at TenneT',
+    title: 'ovenbird',
     description:
-      'ML systems and data pipelines for the Dutch–German high-voltage grid: forecasting, anomaly detection and the plumbing that keeps them honest.',
-    tags: ['ML', 'Data engineering'],
-    year: '2021 – now',
-    links: [{ label: 'Profile on LinkedIn', go: 'linkedin', from: 'home-work' }],
+      'A controller for heat pumps. Once a minute it decides which water temperature the pump should run on, and it says why.',
+    year: '2026',
+    links: [
+      {
+        label: 'Source on GitHub',
+        href: 'https://github.com/dennisbakhuis/ovenbird',
+        external: true,
+      },
+    ],
   },
   {
     title: 'pigeonXT',
     description:
-      'A Jupyter widget for fast, keyboard-driven labelling of text and images. Used by data teams that would rather label than build labelling tools.',
-    tags: ['Open source', 'Python'],
+      'A Jupyter widget to label text and images quickly, with the keyboard. It was a fun tool.',
     year: '2020',
     links: [
       {
@@ -90,9 +82,7 @@ export const work: WorkItem[] = [
   },
   {
     title: 'Python 10 Minutes a Day',
-    description:
-      'A 40-part series on Towards Data Science taking readers from zero to comfortable Python, ten minutes at a time.',
-    tags: ['Writing', 'Teaching'],
+    description: 'A Python course in 25 parts on Towards Data Science, ten minutes per part.',
     year: '2020',
     links: [
       {
@@ -103,11 +93,10 @@ export const work: WorkItem[] = [
     ],
   },
   {
-    title: 'PhD — turbulence',
+    title: 'PhD in fluid dynamics',
     description:
-      'Experimental fluid dynamics at the University of Twente: bubbles, boundary layers and a lot of laser light. Where the data habit started.',
-    tags: ['Physics', 'Research'],
-    year: '2011 – 2016',
+      'At the University of Twente: experiments on turbulent flow with bubbles, particles and rough walls.',
+    year: '2015 – 2019',
     links: [
       {
         label: 'Thesis at the University of Twente',
@@ -115,46 +104,6 @@ export const work: WorkItem[] = [
         external: true,
       },
     ],
-  },
-];
-
-export type Like = {
-  id: 'diving' | 'writing' | 'tinkering';
-  title: string;
-  blurb: string;
-  href?: string;
-};
-
-export const likes: Like[] = [
-  {
-    id: 'diving',
-    title: 'Diving',
-    blurb: 'Cold Dutch water, French caves, a scooter when the line is long enough.',
-    href: urls.log(),
-  },
-  {
-    id: 'writing',
-    title: 'Writing',
-    blurb: 'Longer articles and short TIL notes.',
-    href: '/blog',
-  },
-  {
-    id: 'tinkering',
-    title: 'Tinkering',
-    blurb: 'Open source and a house full of sensors.',
-  },
-];
-
-/** The two halves of the Tinkering tile: what Dennis builds when nobody asks. */
-export const tinkering: { title: string; text: string; link?: WorkLink }[] = [
-  {
-    title: 'Open source',
-    text: 'Small tools that scratch a real itch: pigeonXT, the divelog kit and server, and the odd script.',
-    link: { label: 'Projects on GitHub', go: 'github', from: 'home-likes' },
-  },
-  {
-    title: 'Home automation',
-    text: 'Home Assistant, a heat pump that reports to Grafana, too many sensors.',
   },
 ];
 
