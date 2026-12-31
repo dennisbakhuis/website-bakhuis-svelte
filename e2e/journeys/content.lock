@@ -1,3 +1,3 @@
 # Test data: the commits every run copies (docs/flows/SELECTION.md). Move with `pnpm journeys content update`.
-content: 38322291ba2134f3c3197440f31e12ec30c0a3c1
-commons: 8422cf614591e73db482c7095bf702182827c107
+content: d3f13f0aba747a185d2093350219ec11737a712a
+commons: 355247d7e2d215197a2b059e8a0ceb293631ae99
