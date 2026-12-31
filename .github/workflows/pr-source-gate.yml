@@ -3,7 +3,7 @@ name: PR source gate
 # Branch protection enforces "require a pull request before merging" on
 # main, but GitHub has no native setting for "PR head_ref must equal X".
 # This workflow fills that gap: a PR targeting main must originate from
-# the `dev` branch, or the check fails — and the failing check blocks
+# the `dev` branch of this repository, or the check fails — and the failing check blocks
 # the merge button when this workflow is configured as a required
 # status check on main.
 
@@ -12,9 +12,7 @@ on:
     branches: [main]
     types: [opened, reopened, synchronize, edited]
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
 
 jobs:
   guard:
@@ -24,12 +22,13 @@ jobs:
       - name: Reject PRs to main from branches other than dev
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
-          if [ "$HEAD_REF" = "dev" ]; then
+          if [ "$HEAD_REF" = "dev" ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then
             echo "✓ PR head is dev — allowed."
             exit 0
           fi
-          echo "::error::PRs into main must originate from the 'dev' branch. This PR's head is '$HEAD_REF'."
+          echo "::error::PRs into main must originate from the 'dev' branch of $GITHUB_REPOSITORY. This PR's head is '$HEAD_REF' of '$HEAD_REPO'."
           echo "Promote your changes through dev first, then open a dev → main PR."
           exit 1
 
@@ -38,9 +37,11 @@ jobs:
     # Catch that pre-merge so we don't have to chase a follow-up bump PR.
     name: VERSION must be bumped
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout PR head
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Fetch base ref

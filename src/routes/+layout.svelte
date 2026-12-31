@@ -26,6 +26,12 @@
     if (!reducedMotion()) void import('animejs');
   });
 
+  // app.html loads a page ahead on hover. A finger has no hover: Safari sends its hover just before
+  // the click, and drops the click when the page changes in between.
+  onMount(() => {
+    if (matchMedia('(hover: none)').matches) document.body.dataset.sveltekitPreloadData = 'false';
+  });
+
   let scrollY = $state(0);
   const isHome = $derived(page.url.pathname === '/');
   const isAdmin = $derived(page.url.pathname.startsWith(urls.admin.base));

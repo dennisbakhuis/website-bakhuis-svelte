@@ -4,7 +4,7 @@ import { zod4 as zod } from 'sveltekit-superforms/adapters';
 import { contactSchema, type FormFailureCode } from '#lib/forms/contact-schema.js';
 import { verifyCapToken } from '#lib/server/cap.js';
 import { sendContactEmail } from '#lib/server/email.js';
-import { contactLimiter } from '#lib/server/rate-limiter.js';
+import { contactLimiter, contactTotalLimiter } from '#lib/server/rate-limiter.js';
 import { trackEvent } from '#lib/server/umami.js';
 
 export const contactAction: Action = async (event) => {
@@ -37,6 +37,13 @@ export const contactAction: Action = async (event) => {
   if (!(await verifyCapToken(form.data.capToken))) {
     track('form_cap_failed');
     return fail(400, { form, code: 'cap_failed' satisfies FormFailureCode });
+  }
+
+  // Counted only here, so that requests which never send mail use none of it.
+  if (await contactTotalLimiter.isLimited(event)) {
+    console.warn('contact form reached its total for this hour');
+    track('form_rate_limited');
+    return fail(429, { form, code: 'rate_limited' satisfies FormFailureCode });
   }
 
   try {

@@ -92,6 +92,27 @@ describe('trackEvent', () => {
     expect(body.payload).not.toHaveProperty('name');
   });
 
+  it.each([
+    [
+      'https://dennisbakhuis.nl/dive/12?sign=secret#sign=secret',
+      'https://dennisbakhuis.nl/dive/12',
+    ],
+    ['https://name:secret@example.org/a?q=secret', 'https://example.org/a'],
+    ['/dive/12?sign=secret', ''],
+  ])('sends the referrer %s as "%s"', async (referrer, sent) => {
+    const { trackEvent } = await loadModule();
+
+    await trackEvent({
+      url: '/dive/12?sign=secret',
+      hostname: 'dennisbakhuis.nl',
+      userAgent: BROWSER_UA,
+      referrer,
+    });
+
+    expect(lastRequest().body.payload).toMatchObject({ url: '/dive/12', referrer: sent });
+    expect(lastRequest().init.body).not.toContain('secret');
+  });
+
   it('posts a named custom event with its data payload', async () => {
     const { trackEvent } = await loadModule();
 

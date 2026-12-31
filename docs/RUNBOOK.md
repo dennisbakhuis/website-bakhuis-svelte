@@ -121,7 +121,7 @@ are for working on the kits; `../divelog` also serves the dev backend and the `d
 `"@divelog/kit": "github:dennisbakhuis/divelog#v<version>&path:packages/kit"` in `package.json`.
 pnpm fetches that subdirectory and runs the kit's `prepare` script (`svelte-kit sync &&
 svelte-package`), which builds `dist/`; `pnpm-workspace.yaml` allows that script under
-`onlyBuiltDependencies`. The lockfile pins the tag's commit, so `--frozen-lockfile` installs
+`allowBuilds`, for exactly the commit of the release. The lockfile pins the tag's commit, so `--frozen-lockfile` installs
 the same code everywhere. The site sets everything personal in `src/lib/divelog-config.ts`
 (names, URL, title suffix, page copy, the home tile's text); the kit's defaults are neutral.
 
@@ -132,8 +132,9 @@ and `vite.config.ts` passes the `[[dive:…]]` / `[[site:…]]` resolvers (`src/
 The `blog/`, `feed.xml` and `til/` routes are a few lines each around the kit's helpers.
 
 **Updating the kits**: tag a release in the kit's repository, bump the tag in `package.json`
-(`#v0.4.0` → `#v0.5.0`), run `pnpm install` and commit `package.json` with the changed
-`pnpm-lock.yaml`. Builds need network access to GitHub for the install, and git in the image
+(`#v0.4.0` → `#v0.5.0`), run `pnpm install`, which stops and names the new commit, put that key
+under `allowBuilds` in `pnpm-workspace.yaml`, run it again and commit the three files. pnpm
+refuses a package version that is less than a day old: hacked releases are mostly found by then. Builds need network access to GitHub for the install, and git in the image
 that installs (the Dockerfile's builder stage has it).
 
 **The posts** are compiled into the frontend at build time from `CONTENT_DIR` (default
@@ -244,6 +245,16 @@ of magic links) and the git committer identity of its commits are set the same w
 `.env.example` and `docker-compose.yml` carry `example.org` placeholders only. The server side
 (compose file, environment templates, data checkouts, the content repository's read-write
 deploy key) is documented in the infrastructure repo.
+
+**Behind the proxy.** `ADDRESS_HEADER=x-forwarded-for` and `XFF_DEPTH=1` (adapter-node) must
+be set for both site containers, and the proxy must write that header: the limits of the contact
+form and of the bot check count by visitor address (an IPv6 address by its /64). The form also
+sends at most 20 mails an hour in all, at most 10 tries an hour from one address. With `SMTP_USERNAME` set, mail goes only over TLS unless
+the mail server is local.
+
+**Workflows.** Actions are pinned by commit, with the release in a comment; raise a pin with
+`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`. The NetBird release the deploy job
+installs is pinned by version and SHA-256 in `docker-publish.yml`.
 
 **Environment variables.** `src/env.ts` declares every variable the site reads; SvelteKit
 reads them when the server starts, so one image serves both environments. A new variable needs

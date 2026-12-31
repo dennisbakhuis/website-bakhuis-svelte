@@ -13,17 +13,20 @@ const NONCE_PREFIX = 'nonce:';
 const TOKEN_PREFIX = 'token:';
 
 const PRUNE_INTERVAL_MS = 60_000;
+export const MAX_ENTRIES = 10_000;
 
 let pruneTimer: ReturnType<typeof setInterval> | null = null;
 
+function prune(): void {
+  const now = Date.now();
+  for (const [key, expiresAt] of store) {
+    if (expiresAt <= now) store.delete(key);
+  }
+}
+
 function startPruneTimer(): void {
   if (pruneTimer) return;
-  pruneTimer = setInterval(() => {
-    const now = Date.now();
-    for (const [key, expiresAt] of store) {
-      if (expiresAt <= now) store.delete(key);
-    }
-  }, PRUNE_INTERVAL_MS);
+  pruneTimer = setInterval(prune, PRUNE_INTERVAL_MS);
   pruneTimer.unref?.();
 }
 
@@ -33,6 +36,9 @@ export async function consumeNonce(sigHex: string, ttlMs: number): Promise<boole
   const now = Date.now();
   const existing = store.get(key);
   if (existing !== undefined && existing > now) return false;
+  if (store.size >= MAX_ENTRIES) prune();
+  // Full of live entries: refuse, so none is dropped and then accepted twice.
+  if (store.size >= MAX_ENTRIES) return false;
   store.set(key, now + ttlMs);
   return true;
 }

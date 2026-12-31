@@ -42,6 +42,22 @@ export function referrerHost(referrer: string | undefined): string {
 }
 
 /**
+ * A referrer as it may leave the site: without query, fragment or login, and
+ * '' when it does not parse. A query can hold a key to a page, such as the
+ * `sign` token of a buddy's link.
+ */
+function bareReferrer(referrer: string | undefined): string {
+  if (!referrer) return '';
+  try {
+    const url = new URL(referrer);
+    url.username = url.password = url.search = url.hash = '';
+    return url.toString();
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Sends an event to the Umami analytics API.
  *
  * Silent no-op when UMAMI_API_URL is unset. Bot user agents are filtered,
@@ -69,10 +85,10 @@ export async function trackEvent(event: UmamiEvent): Promise<void> {
     payload: {
       website: UMAMI_WEBSITE_ID ?? '',
       ...(event.name ? { name: event.name } : {}),
-      url: event.url,
+      url: event.url.split(/[?#]/)[0],
       hostname: event.hostname,
       language: 'nl',
-      referrer: event.referrer ?? '',
+      referrer: bareReferrer(event.referrer),
       ...(event.data ? { data: event.data } : {}),
       // payload.ip overrides Umami's header-based IP detection (checked
       // before x-forwarded-for), so visitor geolocation reflects the client
