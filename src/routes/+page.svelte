@@ -145,23 +145,36 @@
               />
             </a>
             <figcaption>
-              My first dive, 26 June 2005 at Bussloo. I saw not much more than sand and a couple of
-              plants.
+              My first dive outside a pool, 26 June 2005 at Bussloo. I saw not much more than sand
+              and a couple of plants.
             </figcaption>
           </figure>
         </div>
         <div class="about-body">
           <p>
-            I have worked on AI at TenneT, the grid operator, since 2022. At the moment that is
-            mostly agentic AI.
+            My background is in fluid dynamics, with a PhD from the University of Twente. Work in
+            academia was not easy to get, so I became a data scientist. The field interested me, and
+            it had quite some overlap with the data processing and modelling I did for my
+            experiments. It was a fantastic choice, as so much has happened since.
           </p>
           <p>
-            I have a PhD in fluid dynamics from the University of Twente and have been writing
-            Python since 2009.
+            I trained language models, learned how to get models into production and built larger
+            systems around them. At TenneT, the grid operator, I started with a pipeline that
+            validates documents and then worked on an AI gateway with a chat frontend. Now I am in
+            an innovation team, and my biggest project is agentic AI and how to use it in a secure
+            way. The technical part of that is limited. Most of the work is alignment and
+            governance.
           </p>
           <p>
-            I made my first dive in 2005 and have been doing GUE and technical diving since 2012.
-            Sidemount is new. I write articles and short
+            The first time I breathed underwater was in a pool at Center Parcs, 1.2 m deep. My
+            parents had given my girlfriend (now my wife) and me an experience package, and we could
+            choose between this, climbing and other things. I always found caves fascinating, but I
+            thought diving in them was crazy. Then two friends did a cave diving course and started
+            sharing their adventures, and a few years later we did the same. We blame it on "foute
+            vrienden" (bad friends). By now we have also been in about 20 dry caves.
+          </p>
+          <p>
+            I write articles and short
             <a href={blogUrls.list({ kind: 'til' })}>TIL</a> notes under
             <a href={blogUrls.list()}>Writing</a>.
           </p>
