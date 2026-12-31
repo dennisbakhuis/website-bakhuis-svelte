@@ -1,6 +1,6 @@
 {
   "name": "website-bakhuis-svelte",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,7 +22,7 @@
   "dependencies": {
     "@blog/kit": "github:dennisbakhuis/blog#v0.5.0&path:packages/kit",
     "@cap.js/wasm": "^0.0.8",
-    "@divelog/kit": "github:dennisbakhuis/divelog#v0.10.0&path:packages/kit",
+    "@divelog/kit": "github:dennisbakhuis/divelog#v0.10.1&path:packages/kit",
     "@fontsource-variable/archivo": "^6.0.1",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",

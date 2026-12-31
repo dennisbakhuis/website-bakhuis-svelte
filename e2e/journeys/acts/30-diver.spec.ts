@@ -187,7 +187,9 @@ test(
       await press(device, facts.getByRole('button', { name: 'halocline' }));
       await expect(page.getByRole('tooltip')).toBeVisible();
       await expect(page.locator('.map canvas').first()).toBeAttached({ timeout: 30_000 });
-      await expect(main.locator('.dl-prose h3').first()).toBeVisible();
+      await expect(main.locator('.dl-prose p').first()).toContainText(
+        'Mayan Blue is a fantastic spot',
+      );
       for (const person of detail.people)
         await expect(main.locator(`a.person[href="/dive/people/${person.slug}"]`)).toContainText(
           person.name,
@@ -218,10 +220,10 @@ test(
       await expect(
         sources.getByRole('link', { name: 'Cave Ha, Mayan Blue Cenote' }),
       ).toBeAttached();
-      await expect(sources).toContainText('Revision 2 · changed 18 Oct 2026');
+      await expect(sources).toContainText('Revision 4 · changed 31 Dec 2026');
       await expect(sources).toContainText(/Site data © .*contributors.*ODbL.*CC BY-SA 4\.0/);
       await press(device, sources.getByText('History', { exact: true }));
-      await expect(sources.locator('li .rev')).toHaveText(['r2', 'r1']);
+      await expect(sources.locator('li .rev')).toHaveText(['r4', 'r3', 'r2', 'r1']);
       await expect(sources).toContainText('Imported from the personal log');
     });
 
@@ -978,8 +980,8 @@ test(
     });
 
     await journey.step('a site without a drawn map', async () => {
-      await page.goto('/dive/sites/nld-vinkeveen');
-      await expect(page.locator('section.site')).toContainText('52.2153, 4.9348');
+      await page.goto('/dive/sites/nld-sporthal');
+      await expect(page.locator('section.site')).toContainText('52.0676, 4.3253');
       await expect(heading(device, /^\d+ maps?$/)).toHaveCount(0);
       await expect(page.getByRole('group', { name: 'Map view' })).toHaveCount(0);
     });
@@ -1001,7 +1003,10 @@ test(
       }
       await expect(page.getByText('404', { exact: true })).toBeVisible();
       await expect(page.getByText('This page does not exist, or it has moved.')).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+      await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
+        'href',
+        '/',
+      );
       await settle(device);
       await journey.look('not found');
       await page.getByRole('main').getByRole('link', { name: 'Dive log' }).click();

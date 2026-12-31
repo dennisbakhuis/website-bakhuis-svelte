@@ -3,6 +3,7 @@ import { UMAMI_API_URL } from '$app/env/private';
 import { divelog } from '#lib/divelog.server.js';
 import { handleDivelog } from '@divelog/kit/server';
 import { trackEvent, referrerHost } from '#lib/server/umami.js';
+import { movedTo } from '#lib/moved.js';
 import { stampZone } from '#lib/zone.js';
 
 // Endpoints that are machinery rather than pages: the container healthcheck,
@@ -26,6 +27,9 @@ const handleSite: Handle = async ({ event, resolve }) => {
   if (pathname === '/health') {
     return resolve(event);
   }
+
+  const moved = movedTo(pathname);
+  if (moved) return new Response(null, { status: 301, headers: { location: moved } });
 
   const response = await resolve(event, {
     transformPageChunk: ({ html }) => stampZone(html, pathname),

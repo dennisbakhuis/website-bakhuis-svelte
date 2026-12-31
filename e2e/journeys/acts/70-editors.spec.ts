@@ -244,8 +244,8 @@ test(
   { tag: ['@07-1.1', '@07-1.2', '@07-2.1', '@07-4.1', '@skip:safari'] },
   async ({ device, journey }) => {
     const { page, hand } = device;
-    await removingNewMaps('nld-vinkeveen', async (before) => {
-      await openMaps(device, 'nld-vinkeveen');
+    await removingNewMaps('nld-zandeiland-12', async (before) => {
+      await openMaps(device, 'nld-zandeiland-12');
       const editor = editorOf(page, 'Map editor');
       await journey.count('M1', async () => {
         await journey.step('start from OpenStreetMap', async () => {
@@ -270,7 +270,7 @@ test(
           await journey.look('saved');
         });
       });
-      const map = await api.newestMap('nld-vinkeveen', before);
+      const map = await api.newestMap('nld-zandeiland-12', before);
       const way = map.nodes.filter((node) => node.type !== 'object');
       expect(map.kind).toBe('sitemap');
       expect(way.map((node) => node.type)).toEqual(['entry', 'station', 'station']);

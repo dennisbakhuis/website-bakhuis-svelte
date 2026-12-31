@@ -1,14 +1,16 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { BUDDY } from './paths.ts';
 
 /**
  * What the real log lacks and the journeys need, added to the run's copies: a buddy with a mail
- * address, a commons site nobody dived yet, and a site whose commons record moved on.
+ * address, a commons site nobody dived yet, a site whose commons record moved on, and a large
+ * cave map of the log's own: the editor changes no commons map, and the real ones moved there.
  */
 
 const BUDDY_FILE = 'people/evelien.md';
 export const BUDDY_NAME = 'Evelien';
+const LARGE_MAP = 'maps/drawn/mex-fenomeno-1.json';
 export const ADOPTABLE = { id: 'fra-journey-spring', name: 'Source de Test' };
 
 const adoptable = `---
@@ -50,4 +52,9 @@ function edit(file: string, from: string | RegExp, to: string): void {
 export function addFixtures(content: string, commons: string): void {
   edit(path.join(content, BUDDY_FILE), /\n---\s*$/, `\nemail: ${BUDDY}\n---\n`);
   writeFileSync(path.join(commons, 'sites', `${ADOPTABLE.id}.md`), adoptable);
+  const shared = path.join(commons, LARGE_MAP);
+  if (existsSync(shared)) {
+    mkdirSync(path.join(content, path.dirname(LARGE_MAP)), { recursive: true });
+    renameSync(shared, path.join(content, LARGE_MAP));
+  }
 }
