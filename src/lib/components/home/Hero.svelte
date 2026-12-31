@@ -79,10 +79,7 @@
         {/each}
       </h1>
 
-      <p class="hero-lede" data-hero>
-        <span class="role">{site.role} at {site.employer}.</span>
-        {site.intro}
-      </p>
+      <p class="hero-lede" data-hero>{site.intro}</p>
 
       <div class="cta" data-hero>
         <a class="btn btn-solid" href="#work">Things I built</a>
@@ -196,10 +193,6 @@
     line-height: 1.4;
     color: var(--color-text-muted);
     text-wrap: balance;
-  }
-  .role {
-    display: block;
-    color: var(--color-text);
   }
   .cta {
     display: flex;

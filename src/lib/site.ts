@@ -6,8 +6,7 @@ export const SITE_URL = 'https://dennisbakhuis.nl';
 export const site = {
   name: 'Dennis Bakhuis',
   role: 'AI & Emerging Technology Expert',
-  employer: 'TenneT',
-  intro: 'I also dive, and every dive since 2005 is in the dive log on this site.',
+  intro: 'I do corporate AI and I dive.',
   location: 'Enschede, the Netherlands',
   coordinates: '52°13′N 6°54′E',
   projects: { name: 'Dinkellabs', href: 'https://dinkellabs.com' },

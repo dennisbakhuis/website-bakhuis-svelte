@@ -164,7 +164,7 @@
     <div class="footer-inner container">
       <div class="footer-col">
         <p class="footer-name">{site.name}</p>
-        <p class="footer-role">{site.role} at {site.employer}</p>
+        <p class="footer-role">{site.role}</p>
         <p class="footer-meta num">
           v{version}
           {#if data.owner}

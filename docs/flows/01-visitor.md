@@ -24,7 +24,7 @@ Not in a journey:
 
 - **Starts:** `/`, from a link or a typed address.
 - **Steps:**
-  1. The page opens on a light "surface" band. The name "Dennis Bakhuis" is set letter by letter, with the line "AI & Emerging Technology Expert at TenneT. I also dive, and every dive since 2005 is in the dive log on this site.", the buttons "Things I built" and "Dive log", a line with the town and the coordinates, and "Project work goes through Dinkellabs." with a link to `https://dinkellabs.com`. On the first visit in a browser tab the letters and the lines fade in; later visits in the same tab skip that.
+  1. The page opens on a light "surface" band. The name "Dennis Bakhuis" is set letter by letter, with the line "I do corporate AI and I dive.", the buttons "Things I built" and "Dive log", a line with the town and the coordinates, and "Project work goes through Dinkellabs." with a link to `https://dinkellabs.com`. On the first visit in a browser tab the letters and the lines fade in; later visits in the same tab skip that.
   2. Small depth numbers on the hero are real depths from the log. A school of fish swims over the page.
   3. A gauge is fixed on the right edge. At the top it reads "0.0 m" and "surface".
   4. The visitor scrolls. The bands get darker: "20 m" with "About" and three short paragraphs, "30 m" with "Diving and writing" (a "Diving" tile with the log's numbers and "Open the log", and a "Writing" tile with the three newest posts and "All writing"), "40 m", then the darkest band with "Things I built".

@@ -110,7 +110,7 @@ test(
       await expect(end.locator('a[rel="next"]')).toHaveCount(0);
       await expect(end).toContainText('Written by Dennis Bakhuis');
       await expect(end).toContainText(
-        'I work on AI at TenneT and have a PhD in fluid dynamics. Python since 2009, diving since 2005.',
+        'I do corporate AI and I dive. I have a PhD in fluid dynamics and have been writing Python since 2009.',
       );
       const author = end.locator('.blog-author-links a');
       await expect(author).toHaveText(['LinkedIn', 'GitHub', 'RSS feed']);

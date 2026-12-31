@@ -31,7 +31,7 @@ export const cvMeta: Record<CvMode, PageMeta> = {
 export const pageMeta: Record<string, PageMeta> = {
   '/': {
     title: `${site.name} — ${site.role}`,
-    description: `${site.role} at ${site.employer}, with a PhD in fluid dynamics. On this site: my dive log with every dive since 2005, articles and short TIL notes.`,
+    description: `${site.intro} On this site: my dive log with every dive since 2005, articles and short TIL notes.`,
   },
   ...diveMetaFor(urls, site.name),
   [blogUrls.base]: blogPageMeta(blogConfig),

@@ -13,7 +13,7 @@ export const blogConfig = resolveConfig({
   titleSuffix: site.name,
   kinds: DEFAULT_KINDS.map((k) => (k.kind === 'til' ? { ...k, plural: 'TIL' } : k)),
   author: {
-    bio: `I work on AI at ${site.employer} and have a PhD in fluid dynamics. Python since 2009, diving since 2005.`,
+    bio: `${site.intro} I have a PhD in fluid dynamics and have been writing Python since 2009.`,
     links: [
       { label: 'LinkedIn', href: site.social.linkedin },
       { label: 'GitHub', href: site.social.github },

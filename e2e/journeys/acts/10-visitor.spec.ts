@@ -124,9 +124,7 @@ test(
       await page.goto('/');
       await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Dennis Bakhuis');
       const hero = page.locator('.hero-text');
-      await expect(hero).toContainText(
-        /AI & Emerging Technology Expert at TenneT\.\s+I also dive, and every dive since 2005 is in the dive log on this site\./,
-      );
+      await expect(hero).toContainText('I do corporate AI and I dive.');
       await expect(hero).toContainText(/Enschede, the Netherlands\s+52°13′N 6°54′E/);
       await expect(hero).toContainText(/Project work goes through\s+Dinkellabs/);
       await expect(hero.getByRole('link', { name: /^Dinkellabs/ })).toHaveAttribute(
@@ -163,7 +161,7 @@ test(
         'Things I built',
       ]);
       await expect(page.locator('#about')).toContainText(
-        'I have worked on AI at TenneT, the grid operator, since 2022.',
+        'My background is in fluid dynamics, with a PhD from the University of Twente.',
       );
       await expect(page.locator('main .tag')).toHaveCount(0);
       await expect(page.getByRole('link', { name: 'Open the log' })).toHaveAttribute(
@@ -270,7 +268,7 @@ test(
         ]);
       expect(tops[0]).toBe(tops[1]);
       const footer = page.locator('footer');
-      await expect(footer).toContainText('AI & Emerging Technology Expert at TenneT');
+      await expect(footer).toContainText('AI & Emerging Technology Expert');
       await expect(footer).toContainText(/v\d+\.\d+\.\d+/);
       await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
       expect(await linksIn(page, 'footer')).toEqual([

@@ -41,7 +41,7 @@ Nobody else has this data: a complete personal dive log with real dive-computer 
 - Real data over decoration: numbers, profiles and maps are genuine.
 - Drawn site maps are a signature asset.
 - Voice: Dennis's own. English, first person, short and plain. Headings and buttons are plain labels ("About", "Things I built", "Page not found"). No slogans and no diving wordplay in interface text; a dive term stays only where it is data (the surface interval since the last dive, the phases on the gauge). Nothing is stated that is not a known fact.
-- Title: "AI & Emerging Technology Expert" at TenneT, the same on every page.
+- Line under the name: "I do corporate AI and I dive." Title: "AI & Emerging Technology Expert". TenneT may be named in the About text and on the CV, never as a tagline.
 - Anti-reference: the generic dark developer portfolio (navy plus one cyan accent, monospaced caps eyebrows above every heading, two-tone headlines, pills everywhere).
 
 ## Evidence on Hand
