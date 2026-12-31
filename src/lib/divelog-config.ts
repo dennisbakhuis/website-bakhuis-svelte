@@ -13,13 +13,15 @@ export const divelogConfig: DivelogConfig = {
   siteUrl: 'https://dennisbakhuis.nl',
   titleSuffix: 'Dennis Bakhuis',
   copy: {
+    logTitle: 'Dive log',
     logLede: 'All my dives since the first one in 2005.',
     sitesLede:
       'All sites, grouped by country and region. Each page has a locator map, my dives there and, where I have drawn one, a map of the site.',
+    peopleTitle: 'Dive buddies',
     peopleLede: 'The people I dived with. First names only, unless someone prefers a nickname.',
     gearTitle: 'What I dive with',
     gearLede:
-      'Setups are the combinations I dive with, items are the separate pieces. Each shows the number of dives it was used on.',
+      'Setups are the combinations I dive with, items are the separate pieces. The number is how many logged dives have that setup.',
   },
 };
 
