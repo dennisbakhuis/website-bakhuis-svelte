@@ -195,8 +195,8 @@ importers:
         specifier: ^0.0.8
         version: 0.0.8
       '@divelog/kit':
-        specifier: github:dennisbakhuis/divelog#v0.8.0&path:packages/kit
-        version: https://codeload.github.com/dennisbakhuis/divelog/tar.gz/3e8aca92713ca89a9206997f2ed04e5285057941#path:packages/kit(@resvg/resvg-js@2.6.2)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)))(maplibre-gl@6.23.1)(svelte@5.63.0(@typescript-eslint/types@8.77.0))
+        specifier: github:dennisbakhuis/divelog#v0.9.0&path:packages/kit
+        version: https://codeload.github.com/dennisbakhuis/divelog/tar.gz/13058f78805e4fde4f1d7c68e4ff817da585d858#path:packages/kit(@resvg/resvg-js@2.6.2)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)))(maplibre-gl@6.23.1)(svelte@5.63.0(@typescript-eslint/types@8.77.0))
       '@fontsource-variable/archivo':
         specifier: ^6.0.1
         version: 6.0.1
@@ -353,9 +353,9 @@ packages:
   '@cap.js/wasm@0.0.8':
     resolution: {integrity: sha512-rX+4/v2sz4GKLnygXHOS89O7c4GM2qNQcDJP6Y2cyGwoKjg83bsfWHt1TWr9GBzHpFADvju5fvLWYds21nS8sA==}
 
-  '@divelog/kit@https://codeload.github.com/dennisbakhuis/divelog/tar.gz/3e8aca92713ca89a9206997f2ed04e5285057941#path:packages/kit':
-    resolution: {gitHosted: true, integrity: sha512-FqtwMx2g1L3kPHB3Th9b9zMqzDzT9Ik2lraRhTM0o/9gAk0rJqLo33idmeYTBKWp56XZzpN3/1m76vAZ460Dyw==, path: packages/kit, tarball: https://codeload.github.com/dennisbakhuis/divelog/tar.gz/3e8aca92713ca89a9206997f2ed04e5285057941}
-    version: 0.8.0
+  '@divelog/kit@https://codeload.github.com/dennisbakhuis/divelog/tar.gz/13058f78805e4fde4f1d7c68e4ff817da585d858#path:packages/kit':
+    resolution: {gitHosted: true, integrity: sha512-YGdjfXVCpMYZCUtU2l4SSHUq+vvbyE5cDYSb1J1Twuarb6VqzJx95ugameK849YnWKHUEO9KfZve6d3X3/EpGA==, path: packages/kit, tarball: https://codeload.github.com/dennisbakhuis/divelog/tar.gz/13058f78805e4fde4f1d7c68e4ff817da585d858}
+    version: 0.9.0
     engines: {node: '>=26.9.0'}
     peerDependencies:
       '@resvg/resvg-js': ^2.6.2
@@ -2670,7 +2670,7 @@ snapshots:
 
   '@cap.js/wasm@0.0.8': {}
 
-  '@divelog/kit@https://codeload.github.com/dennisbakhuis/divelog/tar.gz/3e8aca92713ca89a9206997f2ed04e5285057941#path:packages/kit(@resvg/resvg-js@2.6.2)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)))(maplibre-gl@6.23.1)(svelte@5.63.0(@typescript-eslint/types@8.77.0))':
+  '@divelog/kit@https://codeload.github.com/dennisbakhuis/divelog/tar.gz/13058f78805e4fde4f1d7c68e4ff817da585d858#path:packages/kit(@resvg/resvg-js@2.6.2)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)))(maplibre-gl@6.23.1)(svelte@5.63.0(@typescript-eslint/types@8.77.0))':
     dependencies:
       '@protomaps/basemaps': 5.7.2
       '@sveltejs/kit': 3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.6(@types/node@26.6.12)))(svelte@5.63.0(@typescript-eslint/types@8.77.0))(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12))

@@ -2,7 +2,7 @@
 # allows that per commit, so a new release of a kit needs its new commit here (docs/RUNBOOK.md).
 allowBuilds:
   '@blog/kit@https://codeload.github.com/dennisbakhuis/blog/tar.gz/a3c1814153f6e2087235c2080ec64163845f893c#path:packages/kit': true
-  '@divelog/kit@https://codeload.github.com/dennisbakhuis/divelog/tar.gz/3e8aca92713ca89a9206997f2ed04e5285057941#path:packages/kit': true
+  '@divelog/kit@https://codeload.github.com/dennisbakhuis/divelog/tar.gz/13058f78805e4fde4f1d7c68e4ff817da585d858#path:packages/kit': true
 # javascript-obfuscator (through capjs-core) pins 11.0.4, which has known vulnerabilities. Drop
 # this when it asks for 11.0.8 or newer.
 overrides:
