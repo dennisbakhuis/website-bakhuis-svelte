@@ -13,7 +13,7 @@ import { compose, restartService } from '../support/stack.ts';
 
 const CONTACT = 'contact@example.org';
 const DAY_MS = 86_400_000;
-const LIMITED = 'Too many messages in a row — please try again later, or message me on LinkedIn.';
+const LIMITED = 'Too many messages in a row. Try again later, or message me on LinkedIn.';
 const SUMMARY = 'Check the highlighted fields and try again.';
 const FAILED = 'Sending failed. Try again in a minute, or message me on LinkedIn.';
 
@@ -125,12 +125,15 @@ test(
       await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Dennis Bakhuis');
       const hero = page.locator('.hero-text');
       await expect(hero).toContainText(
-        'Data scientist & engineer. Turning turbulent data into things that work.',
+        /AI & Emerging Technology Expert at TenneT\.\s+I also dive, and every dive since 2005 is in the dive log on this site\./,
       );
-      await expect(hero).toContainText(
-        /Enschede, the Netherlands\s+52°13′N 6°54′E\s+·\s+\d\d:\d\d\s+local time\s+·\s+Open to interesting projects/,
+      await expect(hero).toContainText(/Enschede, the Netherlands\s+52°13′N 6°54′E/);
+      await expect(hero).toContainText(/Project work goes through\s+Dinkellabs/);
+      await expect(hero.getByRole('link', { name: /^Dinkellabs/ })).toHaveAttribute(
+        'href',
+        'https://dinkellabs.com',
       );
-      await expect(hero.getByRole('link', { name: 'See my work' })).toHaveAttribute(
+      await expect(hero.getByRole('link', { name: 'Things I built' })).toHaveAttribute(
         'href',
         '#work',
       );
@@ -139,7 +142,7 @@ test(
       await expect(page.locator('.sounding')).toHaveCount(8);
       await expect(page.locator('.sounding:visible')).toHaveCount(device.phone ? 5 : 8);
       await expect(page.locator('.fish')).toHaveCount(16);
-      await expect(page.locator('.bubble')).toHaveCount(14);
+      await expect(page.locator('.bubble')).toHaveCount(0);
       await expect(gauge(page)).toHaveAttribute('aria-label', 'Depth gauge: 0.0 metres, surface');
       await expect
         .poll(() =>
@@ -155,11 +158,14 @@ test(
 
     await journey.step('the depths', async () => {
       await expect(page.getByRole('heading', { level: 2 })).toContainText([
-        'From physics PhD to making data useful',
-        "The bit that isn't on LinkedIn",
-        "Selected things I've built",
+        'About',
+        'Diving and writing',
+        'Things I built',
       ]);
-      await expect(page.locator('#about .tag').first()).toBeVisible();
+      await expect(page.locator('#about')).toContainText(
+        'I have worked on AI at TenneT, the grid operator, since 2022.',
+      );
+      await expect(page.locator('main .tag')).toHaveCount(0);
       await expect(page.getByRole('link', { name: 'Open the log' })).toHaveAttribute(
         'href',
         '/dive',
@@ -174,8 +180,7 @@ test(
         'JSONB containment beats LIKE for tag columns',
       ])
         await expect(page.locator('#likes')).toContainText(title);
-      await expect(page.locator('#likes')).toContainText('Tinkering');
-      await expect(page.locator('.deepest')).toHaveText(/Deepest sounding\s+44\.4 m/);
+      await expect(page.locator('#likes .tile')).toHaveCount(2);
       for (const contour of ['20 m', '30 m', '40 m', '5 m · safety stop', '0 m · surfaced'])
         await expect(page.locator('.contour').getByText(contour).first()).toBeAttached();
     });
@@ -202,12 +207,13 @@ test(
 
     await journey.step('jump to the work', async () => {
       await scrollToEnd(page, 'top');
-      await hand.tap(page.getByRole('link', { name: 'See my work' }));
+      await hand.tap(page.getByRole('link', { name: 'Things I built' }));
       await expect(page).toHaveURL(`${SITE_URL}/#work`);
       await expect
         .poll(() => page.locator('#work').evaluate((el) => el.getBoundingClientRect().top))
         .toBeLessThan(120);
-      await expect(page.locator('#work .work-card')).toHaveCount(5);
+      await expect(page.locator('#work .work-lead')).toHaveCount(1);
+      await expect(page.locator('#work .work-item')).toHaveCount(4);
       const newTab = (words: string, href: string) => [
         `${words} (opens in a new tab)`,
         href,
@@ -215,9 +221,9 @@ test(
       ];
       expect(await linksIn(page, '#work')).toEqual([
         newTab('Source on GitHub', 'https://github.com/dennisbakhuis/divelog'),
-        ['The live log', '/dive', null],
-        newTab('Source on GitHub', 'https://github.com/dennisbakhuis/pigeonXT'),
+        ['The dive log', '/dive', null],
         newTab('Source on GitHub', 'https://github.com/dennisbakhuis/ovenbird'),
+        newTab('Source on GitHub', 'https://github.com/dennisbakhuis/pigeonXT'),
         newTab('Read the series', 'https://towardsdatascience.com/tagged/python-10-minutes-a-day'),
         newTab(
           'Thesis at the University of Twente',
@@ -225,8 +231,9 @@ test(
         ),
         ['My CV', '/cv', null],
         newTab('LinkedIn', '/go/linkedin?from=home-cv'),
+        newTab('GitHub', '/go/github?from=home-cv'),
       ]);
-      await journey.look('front page work cards', { axe: false });
+      await journey.look('front page work list', { axe: false });
     });
 
     await journey.step('back at the surface', async () => {
@@ -263,7 +270,7 @@ test(
         ]);
       expect(tops[0]).toBe(tops[1]);
       const footer = page.locator('footer');
-      await expect(footer).toContainText('Turning turbulent data into things that work.');
+      await expect(footer).toContainText('AI & Emerging Technology Expert at TenneT');
       await expect(footer).toContainText(/v\d+\.\d+\.\d+/);
       await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
       expect(await linksIn(page, 'footer')).toEqual([
@@ -284,9 +291,7 @@ test(
     await journey.step('the privacy page', async () => {
       await page.locator('footer').getByRole('link', { name: 'Privacy' }).click();
       await expect(page).toHaveURL(`${SITE_URL}/privacy`);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'What this site knows about you',
-      );
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
       const main = page.locator('main');
       await expect(main.getByRole('heading', { level: 2 })).toHaveText([
         'Analytics',
@@ -309,12 +314,16 @@ test(
         .getByRole('navigation', { name: 'Site' })
         .getByRole('link', { name: 'Contact' })
         .click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Say hello');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Contact');
       await expect(
         page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Contact' }),
       ).toHaveAttribute('aria-current', 'page');
       const main = page.locator('main');
-      await expect(main).toContainText('Usually within a day or two');
+      await expect(main).toContainText('For a question or a message, use the form.');
+      await expect(main.getByRole('link', { name: /^Dinkellabs/ })).toHaveAttribute(
+        'href',
+        'https://dinkellabs.com',
+      );
       await expect(main).toContainText('Enschede, the Netherlands');
       expect((await linksIn(page, '.facts')).map(([, href]) => href)).toEqual([
         '/go/linkedin?from=contact',
@@ -400,9 +409,7 @@ test(
       await tapSend();
       const sent = page.locator('.sent');
       await expect(sent).toContainText('Message sent');
-      await expect(sent).toContainText(
-        'Thanks, Journey. It is in my inbox now; I usually answer within a day or two.',
-      );
+      await expect(sent).toContainText('Thanks, Journey. Your message is in my inbox.');
       await expect(sent).toBeFocused();
       await expect(page.locator('form')).toBeHidden();
       expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toContain(
@@ -450,7 +457,7 @@ test.describe('with reduced motion', () => {
         await page.waitForTimeout(1000);
         const places = () =>
           page.evaluate(() =>
-            [...document.querySelectorAll('.fish, .bubble')].map((el) => {
+            [...document.querySelectorAll('.fish')].map((el) => {
               const box = el.getBoundingClientRect();
               return `${box.x.toFixed(1)} ${box.y.toFixed(1)}`;
             }),
@@ -478,7 +485,7 @@ test.describe('with reduced motion', () => {
         expect(onTheName).toBe(0);
         const hidden = await page.evaluate(
           () =>
-            [...document.querySelectorAll('.tile, .work-card, main h2')].filter(
+            [...document.querySelectorAll('.tile, .work-lead, .work-item, main h2')].filter(
               (el) => getComputedStyle(el).opacity !== '1',
             ).length,
         );
@@ -498,13 +505,13 @@ test(
     const { page } = device;
     await device.signedOut();
 
-    await journey.step('the first visit fades in, fish and bubbles move', async () => {
+    await journey.step('the first visit fades in and the fish move', async () => {
       await page.goto('/');
       await expect(page.locator('.letter[style]').first()).toBeAttached();
       await expect(page.locator('.tile-dive dd [aria-hidden]').first()).toHaveText('0');
       const places = () =>
         page.evaluate(() =>
-          ['.fish', '.bubble'].map(
+          ['.fish'].map(
             (selector) => document.querySelector(selector)!.getAttribute('style') ?? '',
           ),
         );
@@ -513,7 +520,6 @@ test(
       await page.waitForTimeout(1000);
       const after = await places();
       expect(after[0]).not.toBe(before[0]);
-      expect(after[1]).not.toBe(before[1]);
     });
 
     await journey.step('a later visit skips the intro', async () => {
@@ -533,14 +539,9 @@ test(
 
     await journey.step('the links on the pages', async () => {
       await page.goto('/');
-      await expect(page.getByRole('link', { name: /^Projects on GitHub/ })).toHaveAttribute(
-        'href',
-        '/go/github?from=home-likes',
-      );
-      await expect(page.getByRole('link', { name: /^Projects on GitHub/ })).toHaveAttribute(
-        'target',
-        '_blank',
-      );
+      const github = page.locator('#work').getByRole('link', { name: /^GitHub/ });
+      await expect(github).toHaveAttribute('href', '/go/github?from=home-cv');
+      await expect(github).toHaveAttribute('target', '_blank');
       await page.goto('/contact');
       for (const [words, target] of [
         ['LinkedIn (opens LinkedIn)', 'linkedin'],
@@ -578,13 +579,11 @@ test(
       await journey.step(`the error page of ${pathname}`, async () => {
         expect((await ask(pathname)).status).toBe(404);
         await page.goto(pathname);
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing at this depth');
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
         const main = page.locator('main');
         await expect(main).toContainText('404');
-        await expect(main).toContainText(
-          'The page you were looking for has moved, or never existed.',
-        );
-        await expect(main.getByRole('link')).toHaveText(['Back to the surface', 'Dive log']);
+        await expect(main).toContainText('This page does not exist, or it has moved.');
+        await expect(main.getByRole('link')).toHaveText(['Home', 'Dive log']);
         await expect(page).toHaveTitle('404 — Dennis Bakhuis');
         await expect(page.locator('header')).toBeVisible();
         await expect(page.locator('footer')).toBeAttached();
@@ -594,8 +593,8 @@ test(
       });
     }
 
-    await journey.step('back to the surface', async () => {
-      await page.getByRole('link', { name: 'Back to the surface' }).click();
+    await journey.step('back to the front page', async () => {
+      await page.getByRole('link', { name: 'Home' }).click();
       await expect(page).toHaveURL(`${SITE_URL}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Dennis Bakhuis');
     });
@@ -708,7 +707,7 @@ test(
       expect(person).toMatchObject({
         '@type': 'Person',
         name: 'Dennis Bakhuis',
-        jobTitle: 'Data scientist & engineer',
+        jobTitle: 'AI & Emerging Technology Expert',
         address: { addressLocality: 'Enschede' },
       });
       expect(person.sameAs).toHaveLength(3);

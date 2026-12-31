@@ -332,7 +332,7 @@ src/                 SvelteKit
   lib/divelog.server.ts   createDivelog bound to BACKEND_URL
   lib/blog-config.ts      the blog's personal config: names, site URL, copy, kinds
   lib/blog.ts        createBlog over the lazily globbed $content (CONTENT_DIR, @blog/kit)
-  lib/components/    home/ (Hero, Bubbles, Fish, DepthGauge), ContactForm
+  lib/components/    home/ (Hero, Fish, DepthGauge), ContactForm
   lib/anim/          site-only anime.js helpers: descent scroll, fish
   lib/server/        email, cap, umami, rate limiter
   lib/styles/        theme.css (the site's tokens; the kit's tokens.css + divelog.css map --dl-* onto them)

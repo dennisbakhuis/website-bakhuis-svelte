@@ -123,7 +123,7 @@
 {#if !isAdmin}
   <header class={['site-header', { 'on-hero': overHero, descending: isHome && !overHero }]}>
     <div class="header-inner container">
-      <a class="brand" href="/" aria-label="{site.name} — home">
+      <a class="brand" href="/" aria-label="{site.name}, home">
         <span class="brand-name">{site.name}</span>
       </a>
       <nav class="primary-nav" aria-label="Site">
@@ -136,7 +136,7 @@
           <a
             class="owner-pill"
             href={editHref}
-            title="Signed in as the owner — open the editor"
+            title="Signed in as the owner: open the editor"
             aria-label="Owner: open the editor"
           >
             <svg class="owner-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -164,7 +164,7 @@
     <div class="footer-inner container">
       <div class="footer-col">
         <p class="footer-name">{site.name}</p>
-        <p class="footer-tagline">{site.tagline}</p>
+        <p class="footer-role">{site.role} at {site.employer}</p>
         <p class="footer-meta num">
           v{version}
           {#if data.owner}
@@ -373,7 +373,7 @@
     margin: 0 0 4px;
     font-size: var(--text-base);
   }
-  .footer-tagline {
+  .footer-role {
     max-width: 30ch;
     text-wrap: balance;
   }

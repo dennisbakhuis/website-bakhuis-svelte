@@ -71,7 +71,7 @@ src/
   lib/blog.ts       the posts: $content (CONTENT_DIR) globbed and handed to @blog/kit
   lib/anim/         anime.js helpers (descent, fish)
   lib/cv.ts         the CV: every job, study, skill and paper once, told for business and for academia
-  lib/components/   home/ (hero, gauge, fish, bubbles), cv/, contact form
+  lib/components/   home/ (hero, gauge, fish), cv/, contact form
   lib/server/       cap, e-mail, rate limiter, umami
   env.ts            every environment variable the site reads
   routes/           /, dive/ + admin/ (kit catch-alls), blog/ + feed.xml (thin kit wrappers), til/ (redirects), cv, contact, …

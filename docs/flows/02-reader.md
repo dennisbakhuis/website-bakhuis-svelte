@@ -72,7 +72,7 @@ Not in a journey:
 ### 02-1.4 A post that does not exist
 
 - **Starts:** `/blog/<slug>` for a slug with no post, or with a post that is a draft (drafts are stripped from the build).
-- **Steps:** the answer has status 404 and shows the site's error page: "404", "Nothing at this depth", "Back to the surface", "Dive log".
+- **Steps:** the answer has status 404 and shows the site's error page: "404", "Page not found", "Home", "Dive log".
 - **Ends:** see 01-4.1. There is no link back to the list on the error page; "Writing" in the header is the way.
 - **Errors and empty states:** this is one.
 - **Phone:** nothing.
@@ -144,7 +144,7 @@ Not in a journey:
 
 - **Starts:** "RSS" in the footer, "RSS feed" in the filters or under a post, the feed link in every page's head, or a feed reader that has `/feed.xml`.
 - **Steps:**
-  1. `/feed.xml` is RSS 2.0, titled "Dennis Bakhuis - writing", with the newest 30 posts of both kinds.
+  1. `/feed.xml` is RSS 2.0, titled "Writing by Dennis Bakhuis", with the newest 30 posts of both kinds.
   2. Each item has the title (TIL notes with "TIL: "), the link and a permanent id on the production host, the date at 08:00 UTC, the summary, the whole post as HTML and one category per tag.
   3. The feed may be cached for an hour.
 - **Ends:** the reader's feed app shows the posts in full.

@@ -191,7 +191,7 @@ test(
       journey.expectErrors(ADMIN_404);
       for (const pathname of ['dives/999999', 'sites/nld-no-such-site', 'people/nobody-here']) {
         await page.goto(`/admin/${pathname}`);
-        await expect(page.getByText('Nothing at this depth')).toBeVisible();
+        await expect(page.getByText('Page not found')).toBeVisible();
       }
     });
 

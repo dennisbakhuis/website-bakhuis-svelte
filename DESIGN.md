@@ -395,11 +395,11 @@ The three questions in the TenneT entry are set in the display face at 20px betw
 
 ### Signature: the depth gauge
 
-A chart border: the alternating black-and-white neatline (1.5px `text` rail on `bg-elevated`, alternating `text` segments) graduated in metres down the right edge, ticks at 10/20/30/40 with 12px sounding labels, a magenta (`accent2`) triangular needle, the readout in sounding italic (20px, unit 13px) with a 12px italic state. It follows a dive profile, not a straight line: descend to 44.4 m by .72 of the page, ascend from .72, a safety stop at 5 m from .80 to .84, surface at .86, then "surfaced, 0.0 m" over the contact (Surface interval). On phones it is a slim rail with the readout above it, no tick labels, and it hides over the contact block.
+A chart border: the alternating black-and-white neatline (1.5px `text` rail on `bg-elevated`, alternating `text` segments) graduated in metres down the right edge, ticks at 10/20/30/40 with 12px sounding labels, a magenta (`accent2`) triangular needle, the readout in sounding italic (20px, unit 13px) with a 12px italic state. It follows a dive profile, not a straight line: descend to the deepest logged depth over the list of work, then ascend through four short rungs (20 m, 10 m, a safety stop at 5 m, 2 m; 32px each, the stop 56px), then "surfaced, 0.0 m" over the line with the surface interval. The rungs only carry the profile, so they stay short. On phones it is a slim rail with the readout above it, no tick labels, and it hides over the contact block.
 
-### Signature: fish, divers, bubbles and the cave
+### Signature: fish, divers and the cave
 
-They stay (Dennis confirmed). They are recoloured to the palette: silhouettes take the ink of the band they swim in (chart ink on paper, depth ink below the contour) at reduced opacity, never a third hue; bubbles are hairline circles; the cave is a deliberate subject drawn as a chart line in `accent`, not a grey blob. The school keeps off the hero text block. `prefers-reduced-motion` stills every one of them: the school hangs in one frame clear of the text, and the bubbles and divers do not move.
+They stay (Dennis confirmed). They are recoloured to the palette: silhouettes take the ink of the band they swim in (chart ink on paper, depth ink below the contour) at reduced opacity, never a third hue; the cave is a deliberate subject drawn as a chart line in `accent`, not a grey blob. The school keeps off the hero text block. `prefers-reduced-motion` stills every one of them: the school hangs in one frame clear of the text, and the divers do not move. The drifting bubbles are retired (December 2026); nothing else on the front page moves by itself.
 
 ### Code
 
@@ -425,7 +425,10 @@ They stay (Dennis confirmed). They are recoloured to the palette: silhouettes ta
 - **Don't** render tags, filters or nav items as pills (`border-radius: 999px`).
 - **Don't** use monospace for numbers, labels or "technical" flavour; JetBrains Mono is for code.
 - **Don't** set anything functional under 12px.
-- **Don't** nest cards, and don't build pages from same-size icon-and-text card grids.
+- **Don't** nest cards, and don't build pages from same-size icon-and-text card grids. A list of work is one bigger item and a ruled list.
+- **Don't** write a slogan as a heading or a button. Headings on the front page are plain labels at `--text-h2`.
+- **Don't** put skill or technology tags on the front page; tags are for dives.
+- **Don't** add decoration that moves by itself on the front page. The fish are the only one.
 - **Don't** add shadows, glows or halos; no `box-shadow` except the hairline ring.
 - **Don't** bring amber back. The website has no warm token, and the divelog kit keeps `--dl-color-warm` only as a deprecated alias of `accent2` for older hosts.
 - **Don't** put `text-faint`, `accent2`, `error` or tag colours on `surface-2`.

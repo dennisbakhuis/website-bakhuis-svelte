@@ -64,8 +64,7 @@ describe('seo', () => {
   it('keeps the blog list meta', () => {
     expect(pageMeta['/blog']).toEqual({
       title: 'Writing — Dennis Bakhuis',
-      description:
-        'Articles on Python, machine learning, data engineering and diving, plus short TIL notes.',
+      description: 'Articles and short TIL notes by Dennis Bakhuis.',
     });
   });
 });

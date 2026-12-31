@@ -110,7 +110,7 @@ test(
       await expect(end.locator('a[rel="next"]')).toHaveCount(0);
       await expect(end).toContainText('Written by Dennis Bakhuis');
       await expect(end).toContainText(
-        'Data scientist and engineer in Enschede. Physics PhD, cave diver, keeps logs of everything.',
+        'I work on AI at TenneT and have a PhD in fluid dynamics. Python since 2009, diving since 2005.',
       );
       const author = end.locator('.blog-author-links a');
       await expect(author).toHaveText(['LinkedIn', 'GitHub', 'RSS feed']);
@@ -161,7 +161,9 @@ test(
     await journey.step('the whole list', async () => {
       await openList(page);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Writing');
-      await expect(page.locator('.blog-lede')).toContainText('Longer articles on Python');
+      await expect(page.locator('.blog-lede')).toContainText(
+        'Longer articles and short TIL (today I learned) notes.',
+      );
       await expect(count(page)).toHaveText(/^\s*5\s+posts\s*$/);
       await expect(page.locator('.blog-year')).toHaveText(['2026']);
       await expect(page.locator('.blog-post-title')).toHaveText(
@@ -317,11 +319,8 @@ test(
     for (const pathname of ['/blog/nope', '/til/zzz']) {
       await journey.step(`a post that is gone, ${pathname}`, async () => {
         await page.goto(pathname);
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing at this depth');
-        await expect(page.locator('main').getByRole('link')).toHaveText([
-          'Back to the surface',
-          'Dive log',
-        ]);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+        await expect(page.locator('main').getByRole('link')).toHaveText(['Home', 'Dive log']);
         await journey.look(`missing post ${pathname}`);
       });
     }
@@ -352,7 +351,7 @@ test(
       expect(headers.get('content-type')).toContain('application/rss+xml');
       expect(headers.get('cache-control')).toContain('max-age=3600');
       expect(body).toContain('<rss version="2.0"');
-      expect(body).toContain('<title>Dennis Bakhuis — writing</title>');
+      expect(body).toContain('<title>Writing by Dennis Bakhuis</title>');
       const items = [...body.matchAll(/<item>(.*?)<\/item>/gs)].map((match) => match[1]!);
       const field = (item: string, name: string) =>
         new RegExp(`<${name}[^>]*>(.*?)</${name}>`, 's').exec(item)?.[1] ?? '';

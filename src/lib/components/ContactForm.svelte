@@ -23,7 +23,7 @@
   let thanks = $state<HTMLElement>();
 
   const FAILURES: Record<FormFailureCode, string> = {
-    rate_limited: 'Too many messages in a row — please try again later, or message me on ',
+    rate_limited: 'Too many messages in a row. Try again later, or message me on ',
     cap_failed: 'The human check expired. Tick it again and resend.',
     submission_failed: 'Sending failed. Try again in a minute, or message me on ',
   };
@@ -99,7 +99,7 @@
       <path d="M14 25 L21 32 L34 17" />
     </svg>
     <h2>Message sent</h2>
-    <p>Thanks, {sentTo}. It is in my inbox now; I usually answer within a day or two.</p>
+    <p>Thanks, {sentTo}. Your message is in my inbox.</p>
     <button type="button" class="btn btn-ghost" onclick={writeAnother}>Write another</button>
   </div>
 {/if}

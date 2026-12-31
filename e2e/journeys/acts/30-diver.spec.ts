@@ -901,7 +901,7 @@ test(
       await expect(heading(device, 'What I dive with')).toBeVisible();
       await expect(page.getByRole('link', { name: '← Dive log' })).toBeVisible();
       await expect(page.locator('p.lede')).toContainText(
-        'Setups are the combinations I actually dive; items are the pieces.',
+        'Setups are the combinations I dive with, items are the separate pieces.',
       );
       for (const setup of gear.setups)
         await expect(page.locator('article.setup', { hasText: setup.name })).toContainText(
@@ -972,16 +972,11 @@ test(
       ]) {
         const answer = await page.goto(path);
         expect(answer?.status(), path).toBe(404);
-        await expect(heading(device, 'Nothing at this depth')).toBeVisible();
+        await expect(heading(device, 'Page not found')).toBeVisible();
       }
       await expect(page.getByText('404', { exact: true })).toBeVisible();
-      await expect(
-        page.getByText('The page you were looking for has moved, or never existed.'),
-      ).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Back to the surface' })).toHaveAttribute(
-        'href',
-        '/',
-      );
+      await expect(page.getByText('This page does not exist, or it has moved.')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
       await settle(device);
       await journey.look('not found');
       await page.getByRole('main').getByRole('link', { name: 'Dive log' }).click();
@@ -1001,7 +996,7 @@ test(
       try {
         const answer = await page.goto(`/dive/${number}`);
         expect(answer?.status()).toBe(404);
-        await expect(heading(device, 'Nothing at this depth')).toBeVisible();
+        await expect(heading(device, 'Page not found')).toBeVisible();
       } finally {
         await ownerApi(device.lane, 'DELETE', `/api/v1/admin/dives/${number}`);
       }
@@ -1028,7 +1023,7 @@ test(
       expect((await fetch(`${SITE_URL}/dive/og/site/nope.png`)).status).toBe(404);
       const lost = await page.goto('/dive/sites/nope/map');
       expect(lost?.status()).toBe(404);
-      await expect(heading(device, 'Nothing at this depth')).toBeVisible();
+      await expect(heading(device, 'Page not found')).toBeVisible();
       await page.goto('/dive/sites/fra-ressel/map');
       await expect(page).toHaveURL(/\/admin\/login|\/admin.*sign|\/login/);
       await settle(device);

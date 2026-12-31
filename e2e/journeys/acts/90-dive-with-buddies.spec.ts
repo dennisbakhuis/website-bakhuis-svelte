@@ -1551,7 +1551,7 @@ test(
       });
 
       await journey.step('the mailed link still leads the buddy to the dive', async () => {
-        // In the first round this link answered 404 "Nothing at this depth", with the request open.
+        // In the first round this link answered 404 "Page not found", with the request open.
         const old = new URL(links.second);
         expect(old.pathname).toBe(`/dive/${renumbered - 500}`);
         await device.signedOut();

@@ -31,18 +31,18 @@ export const cvMeta: Record<CvMode, PageMeta> = {
 export const pageMeta: Record<string, PageMeta> = {
   '/': {
     title: `${site.name} — ${site.role}`,
-    description: `${site.name}: data scientist and engineer with a physics PhD, based in the Netherlands. Machine learning, data engineering, diving and writing.`,
+    description: `${site.role} at ${site.employer}, with a PhD in fluid dynamics. On this site: my dive log with every dive since 2005, articles and short TIL notes.`,
   },
   ...diveMetaFor(urls, site.name),
   [blogUrls.base]: blogPageMeta(blogConfig),
   '/cv': cvMeta[DEFAULT_CV_MODE],
   '/contact': {
     title: `Contact — ${site.name}`,
-    description: 'Get in touch about projects, talks, or diving.',
+    description: `A contact form. Project work goes through ${site.projects.name}.`,
   },
   '/privacy': {
     title: `Privacy — ${site.name}`,
-    description: 'What this site stores about you (very little) and why.',
+    description: 'What this site stores about visitors, and why.',
   },
 };
 

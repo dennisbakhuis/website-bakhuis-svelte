@@ -67,7 +67,7 @@ Not in a journey:
   2. Public dive log pages show an owner bar while signed in: on a dive "Edit", "Draw on the map" (only with a site), "Write diary" or "Edit diary", and "+ New dive"; on a site "Edit site", "Maps" and "+ Log a dive here"; on the log "Edit dives" and "+ New dive".
   3. When the session has ended: a page load redirects to the login page with `?next=`; a save of a dive shows "You are signed out. Your changes are kept in this browser. Sign in from another tab, then come back here and save." next to the Save button, a save in the map editor "You are signed out. Your drawing is kept in this browser. Sign in from another tab, then come back here and save.", the overlay editor "You are signed out. Your drawing is kept on this Mac." with "Log in", other forms "Not signed in"; the form stays as it is.
 - **Ends:** after signing in again the browser always lands on `/admin`; `next` is not used (open question 1).
-- **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Nothing at this depth". A backend error shows "Backend error: <message>" or "Backend unreachable".
+- **Errors and empty states:** an unknown admin address, dive, site, person, trip or region shows the site's own 404 page "Page not found". A backend error shows "Backend error: <message>" or "Backend unreachable".
 - **Phone:** see 06-1.2.
 - **Safari:** nothing in the code.
 - **Code:** `packages/kit/src/lib/routes/admin/AdminShell.svelte`, `packages/kit/src/lib/components/shell/OwnerBar.svelte`, `packages/kit/src/lib/server/api.ts`, `packages/kit/src/lib/server/load.ts`, `src/routes/admin/`
