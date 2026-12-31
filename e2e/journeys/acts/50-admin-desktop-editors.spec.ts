@@ -340,7 +340,7 @@ test(
     const { page } = device;
     page.setDefaultTimeout(15_000);
     await device.signIn();
-    await page.goto('/admin/sites/nld-vinkeveen/maps');
+    await page.goto('/admin/sites/nld-sporthal/maps');
     await page.getByRole('button', { name: 'Blank site map' }).click();
     const editor = editorOf(page, 'Map editor');
     const picture = editor.frame.locator('svg image');

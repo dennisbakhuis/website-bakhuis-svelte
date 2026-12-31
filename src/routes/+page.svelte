@@ -7,6 +7,7 @@
   import { DivelogProvider } from '@divelog/kit';
   import { formatDate, latestMatches } from '@divelog/kit/core';
   import { DiveTile } from '@divelog/kit/widgets';
+  import Doodle from '#lib/components/home/Doodle.svelte';
   import Hero from '#lib/components/home/Hero.svelte';
   import DepthGauge from '#lib/components/home/DepthGauge.svelte';
   import Fish from '#lib/components/home/Fish.svelte';
@@ -132,23 +133,7 @@
       <div class="about-grid">
         <div class="about-head">
           <h2>About</h2>
-          <figure class="logbook">
-            <a href={urls.dive(1)}>
-              <img
-                src="/logbook/first-dive-w800.webp"
-                srcset="/logbook/first-dive-w800.webp 800w, /logbook/first-dive-w1600.webp 1600w"
-                sizes="(max-width: 860px) 90vw, 420px"
-                width="800"
-                height="320"
-                loading="lazy"
-                alt="Part of a Dutch paper logbook page for dives 1 and 2: 26-6-05, Bussloo, 8 metres, 2 metres of visibility, a dive profile and two handwritten lines."
-              />
-            </a>
-            <figcaption>
-              My first dive outside a pool, 26 June 2005 at Bussloo. I saw not much more than sand
-              and a couple of plants.
-            </figcaption>
-          </figure>
+          <Doodle />
         </div>
         <div class="about-body">
           <p>
@@ -324,20 +309,6 @@
 </div>
 
 <style>
-  .logbook {
-    margin: 0 0 24px;
-    max-width: 420px;
-  }
-  .logbook img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .logbook figcaption {
-    margin-top: 10px;
-    font-size: var(--text-label);
-    color: var(--color-text-muted);
-  }
   .descent {
     position: relative;
     --gauge-clear: 150px;

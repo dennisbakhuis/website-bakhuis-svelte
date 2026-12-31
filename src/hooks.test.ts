@@ -34,4 +34,18 @@ describe('handle', () => {
     const response = await open('/dive/12');
     expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
   });
+
+  it.each([
+    ['/dive/sites/nld-vinkeveen', '/dive/sites/nld-zandeiland-4'],
+    ['/dive/sites/nld-zoetersbout-zijpe/', '/dive/sites/nld-zoetersbout'],
+    ['/blog/why-i-log-every-dive', '/blog'],
+  ])('sends %s on to %s', async (from, to) => {
+    const response = await open(from);
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(to);
+  });
+
+  it('answers a page that never moved itself', async () => {
+    expect((await open('/dive/sites/constructor')).status).toBe(200);
+  });
 });
