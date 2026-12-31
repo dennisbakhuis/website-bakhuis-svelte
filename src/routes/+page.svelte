@@ -162,8 +162,8 @@
             systems around them. At TenneT, the grid operator, I started with a pipeline that
             validates documents and then worked on an AI gateway with a chat frontend. Now I am in
             an innovation team, and my biggest project is agentic AI and how to use it in a secure
-            way. The technical part of that is limited. Most of the work is alignment and
-            governance.
+            way. I built a full prototype to learn what such a system needs, but getting everyone
+            aligned and arranging the governance is more work than building it.
           </p>
           <p>
             The first time I breathed underwater was in a pool at Center Parcs, 1.2 m deep. My
